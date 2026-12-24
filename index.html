@@ -776,27 +776,39 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
  #ricoWeatherAtlas .ricoPartMapPin.rico82Pin .ricoWeatherTemp{font-size:15px!important;padding:3px 4px!important}
 }
 </style>
+<style id="rwLayout1013">
+#rwNav{margin:14px 0 6px}.rwNavRow{display:flex;flex-wrap:wrap;gap:7px}.rwNavMore{margin-top:7px;padding-top:7px;border-top:1px solid #cfe0ea}.rwNavMore[hidden]{display:none}
+#rwNav button{min-height:44px;padding:9px 13px;border-radius:13px;border:1px solid #bddde9;background:#e9f5fb;color:#154765;font-size:14px;font-weight:800;white-space:nowrap}
+#rwNav button:focus-visible{outline:3px solid #f5a623;outline-offset:2px}.dark #rwNav button{background:#1b3849;color:#e5f4ff;border-color:#386075}
+#rwNav button[hidden]{display:none}#place{min-width:0;width:100%}.actionPrimary{grid-template-columns:minmax(0,1fr) auto auto!important}.dark .rwPlaceMore>summary{color:#9fd0ff}.dark #status,.dark label[for=place]{color:#c3d3e2}.rwRain{display:block}.rwRain b{font-weight:750}.rwControlTitle{font-size:16px;margin:0 0 4px}
+.rwPlaceMore{margin-top:6px}.rwPlaceMore>summary{padding:10px 0}#rwControlPanel{scroll-margin-top:14px}#rwVisualHost .rv66-toolbar{margin:12px 0 4px}
+@media(max-width:620px){#rwNav .rwNavRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#rwNav button{padding:9px 4px;font-size:12px}.hero>p{display:none}}
+</style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v101.2</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><details class="heroMore"><summary>Meer</summary><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="freshPill">Nog geen nieuwe data</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div></section>
-<nav class="quickJump" aria-label="Snel naar onderdelen"><span class="quickJumpLabel">Snel naar</span><button type="button" data-jump="todayGlancePanel">Vandaag</button><button type="button" data-jump="weatherTextPanel">Weerbericht</button><button type="button" data-jump="ricoRandstadOverview">🏙️ Randstad</button><button type="button" data-jump="nationalScanPanel">Landelijk</button><button type="button" data-jump="longRangePanel">6 weken</button><button type="button" data-jump="climatePanel">Klimaat</button><button type="button" data-jump="editorialDeskPanel">Redactie</button><button type="button" data-jump="v97Cockpit">Cockpit</button><button type="button" data-jump="ricoEnergyPanel">☀️ Energie</button></nav>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v101.3</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+
 <section class="panel">
 <div class="grid">
-<div class="field full"><label>Plaatsnaam</label><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input id="place" type="text" value="Houten" placeholder="Bijv. Houten, De Bilt of Amersfoort"><button class="ghost" id="findPlace" type="button">Zoek plaats</button></div><div class="ricoweer-place-picker"><label for="ricoPreset">Kies direct een plaats in Nederland</label><select id="ricoPreset"><option value="">— Kies een plaats —</option></select><div class="note">De volledige lokale modelmix en alle bestaande vergelijkingen worden voor de gekozen plaats geladen. Andere plaatsen kun je blijven zoeken.</div></div><div class="quickplaces" id="quickPlaces"><button class="placechip" data-place="Houten">Houten</button><button class="placechip hidden" id="homePlace" type="button">⌂ Thuis</button><button class="placechip" id="savePlace" type="button">☆ Bewaar plaats</button></div><div class="quickplaces"><button class="placechip" id="useGps" type="button">📍 Mijn locatie</button></div><details class="miniDetails"><summary>Locatie beheren</summary><div class="quickplaces"><button class="placechip" id="setHome" type="button">⌂ Maak thuisplaats</button><button class="placechip" id="clearRecent" type="button">Recent wissen</button></div></details><div class="quickplaces" id="recentPlaces"><span class="recentlabel">Recent:</span></div><div class="note" id="placeInfo">Houten · coördinaten worden automatisch gebruikt</div></div>
+<div class="field full"><label for="place">Plaatsnaam</label><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input id="place" type="text" value="Houten" placeholder="Bijv. Houten, De Bilt of Amersfoort"><button class="ghost" id="findPlace" type="button">Zoek plaats</button></div><details class="miniDetails rwPlaceMore"><summary>Andere plaats, favorieten en mijn locatie</summary><div class="ricoweer-place-picker"><label for="ricoPreset">Kies direct een plaats in Nederland</label><select id="ricoPreset"><option value="">— Kies een plaats —</option></select><div class="note">De volledige lokale modelmix en alle bestaande vergelijkingen worden voor de gekozen plaats geladen. Andere plaatsen kun je blijven zoeken.</div></div><div class="quickplaces" id="quickPlaces"><button class="placechip" data-place="Houten">Houten</button><button class="placechip hidden" id="homePlace" type="button">⌂ Thuis</button><button class="placechip" id="savePlace" type="button">☆ Bewaar plaats</button></div><div class="quickplaces"><button class="placechip" id="useGps" type="button">📍 Mijn locatie</button></div><details class="miniDetails"><summary>Locatie beheren</summary><div class="quickplaces"><button class="placechip" id="setHome" type="button">⌂ Maak thuisplaats</button><button class="placechip" id="clearRecent" type="button">Recent wissen</button></div></details><div class="quickplaces" id="recentPlaces"><span class="recentlabel">Recent:</span></div></details><div class="note" id="placeInfo">Houten · coördinaten worden automatisch gebruikt</div></div>
 <input id="lat" type="hidden" value="52.019260"><input id="lon" type="hidden" value="5.172830">
-</div><details class="modelSettings"><summary id="modelSettingsSummary">⚙ Mix beste modellen · nieuwste runs</summary><div class="grid modelSettingsGrid">
+</div>
+<div class="actionPrimary"><button class="primary" id="load">Gegevens ophalen</button><button class="ghost todayQuick" id="todayDetailBtn" type="button" title="Vandaag uitgebreid bekijken">☀ Vandaag</button><button class="ghost" id="refreshAll" type="button" title="Alles opnieuw ophalen">↻</button></div>
+
+
+<div class="bar"><span id="prog"></span></div><div class="status" id="status">Auto gebruikt per model de nieuwste beschikbare run.</div>
+</section>
+<section class="panel nowPanel hidden" id="nowPanel"><div class="previewHead"><div><div style="font-weight:900;font-size:18px">📍 Nu & komende uren</div><div class="note">Meteen zichtbaar bij openen · actuele modelmix voor de gekozen plaats.</div></div><div class="smallstatus" id="nowUpdated"></div></div><div class="nowGrid"><div class="nowIcon" id="nowIcon">—</div><div><div class="nowTemp" id="nowTemp">—</div><div class="nowState" id="nowState">—</div><div class="nowWind" id="nowWind">—</div></div></div><div class="walkBox" id="walkBox">Uurverwachting wordt geladen…</div><div class="nowMeta" id="nowMeta"></div></section>
+<nav id="rwNav" aria-label="Snel naar onderdelen"></nav>
+
+
+<div class="modelForecastLabel"><b>Modelverwachting</b><span id="modelForecastFrom">vanaf vandaag · tik op een dag voor uurdetails</span></div><section id="results" class="cards"></section>
+<section class="panel" id="rwControlPanel"><h2 class="rwControlTitle">Modelkeuze, vergelijken en delen</h2><details class="modelSettings"><summary id="modelSettingsSummary">⚙ Mix beste modellen · nieuwste runs</summary><div class="grid modelSettingsGrid">
 <div class="field"><label>Model</label><select id="model"><option value="mix">Mix beste modellen</option><option value="gfs">GFS Global</option><option value="gem">GEM Global (Canada · in modelmix)</option><option value="ecmwf">ECMWF IFS</option><option value="aifs">ECMWF AIFS</option><option value="icon">ICON-EU</option><option value="icon_d2">ICON-D2 2 km</option><option value="ukmo">UKMO Global 10 km</option><option value="arome">AROME France</option><option value="arpege">ARPEGE Europe</option><option value="harmonie">KNMI HARMONIE NL 2 km</option><option value="harmonie_eu">KNMI HARMONIE Europe</option><option value="dmi_harmonie">DMI HARMONIE Europe</option></select></div>
 <div class="field"><label>Run (UTC)</label><select id="run"><option value="auto" selected>Auto · nieuwste runs</option><option>00</option><option>06</option><option>12</option><option>18</option></select></div>
 <div class="field full"><label>Datum modelrun</label><input id="date" type="date"></div>
-</div></details>
-<div class="actionPrimary"><button class="primary" id="load">Gegevens ophalen</button><button class="ghost todayQuick" id="todayDetailBtn" type="button" title="Vandaag uitgebreid bekijken">☀ Vandaag</button><button class="ghost" id="refreshAll" type="button" title="Alles opnieuw ophalen">↻</button></div>
-<div class="quickActions"><button class="ghost" id="plumeOpen" type="button">📈 Pluimen</button><button class="ghost" id="riskOpen" type="button">🎯 Dagkansen</button><button class="ghost" id="copyWeatherText" type="button" disabled>✍️ Weertekst</button><button class="ghost" id="compareOpen" type="button">↔ Plaatsen</button></div>
-<details class="toolDetails"><summary>Meer · exporteren & delen</summary><div class="toolGrid"><button class="ghost" id="csv" disabled>Excel/CSV</button><button class="secondary" id="png" disabled>Website-PNG</button><button class="secondary" id="fivepng" disabled>5-daagse PNG</button><button class="ghost" id="shareFive" type="button" disabled>↗ Deel 5-daagse</button><button class="ghost" id="shareModeOpen" type="button" disabled>📱 Deelmodus</button><button class="ghost" id="sitePack" type="button" disabled>🌐 Sitepakket</button><button class="ghost" id="copySummary" type="button" disabled>📋 Meerdaagse tekst</button><a class="secondary ricoWidgetLaunch" href="./widgetkaart.html" target="_blank" rel="noopener">🌤️ WordPress-zijbalkwidget</a><button class="ghost" id="exportSettings" type="button">⬇ Instellingen</button><button class="ghost" id="importSettings" type="button">⬆ Instellingen</button><input id="importSettingsFile" type="file" accept="application/json" class="hidden"><button class="ghost hidden" id="install">📲 App installeren</button></div></details>
-<div class="bar"><span id="prog"></span></div><div class="status" id="status">Auto gebruikt per model de nieuwste beschikbare run.</div>
-</section>
+</div></details><div class="quickActions"><button class="ghost" id="plumeOpen" type="button">📈 Pluimen</button><button class="ghost" id="riskOpen" type="button">🎯 Dagkansen</button><button class="ghost" id="copyWeatherText" type="button" disabled>✍️ Weertekst</button><button class="ghost" id="compareOpen" type="button">↔ Plaatsen</button></div><details class="toolDetails"><summary>Meer · exporteren & delen</summary><div class="toolGrid"><button class="ghost" id="csv" disabled>Excel/CSV</button><button class="secondary" id="png" disabled>Website-PNG</button><button class="secondary" id="fivepng" disabled>5-daagse PNG</button><button class="ghost" id="shareFive" type="button" disabled>↗ Deel 5-daagse</button><button class="ghost" id="shareModeOpen" type="button" disabled>📱 Deelmodus</button><button class="ghost" id="sitePack" type="button" disabled>🌐 Sitepakket</button><button class="ghost" id="copySummary" type="button" disabled>📋 Meerdaagse tekst</button><a class="secondary ricoWidgetLaunch" href="./widgetkaart.html" target="_blank" rel="noopener">🌤️ WordPress-zijbalkwidget</a><button class="ghost" id="exportSettings" type="button">⬇ Instellingen</button><button class="ghost" id="importSettings" type="button">⬆ Instellingen</button><input id="importSettingsFile" type="file" accept="application/json" class="hidden"><button class="ghost hidden" id="install">📲 App installeren</button></div></details></section>
 <section class="panel runPanelCompact" id="runPanel"><details class="runDetails"><summary><b>Modelruns</b> · tijden & beschikbaarheid</summary><div class="note">Tik open voor de volgende modelstarts. Lokale tijd staat vooraan; UTC tussen haakjes.</div><div id="runSchedule" class="runs"></div><div class="note">Regionale modellen zijn doorgaans eerder beschikbaar dan globale modellen.</div></details></section>
-<div class="rv65-visual-tip"><span aria-hidden="true">🗺️</span><span><strong>Visueel overzicht:</strong> verwachting en kaarten direct zichtbaar; analyses, tekst en statistieken open je alleen wanneer nodig.</span></div><section class="panel nowPanel hidden" id="nowPanel"><div class="previewHead"><div><div style="font-weight:900;font-size:18px">📍 Nu & komende uren</div><div class="note">Meteen zichtbaar bij openen · actuele modelmix voor de gekozen plaats.</div></div><div class="smallstatus" id="nowUpdated"></div></div><div class="nowGrid"><div class="nowIcon" id="nowIcon">—</div><div><div class="nowTemp" id="nowTemp">—</div><div class="nowState" id="nowState">—</div><div class="nowWind" id="nowWind">—</div></div></div><div class="walkBox" id="walkBox">Uurverwachting wordt geladen…</div><div class="nowMeta" id="nowMeta"></div></section>
-<div class="modelForecastLabel"><b>Modelverwachting</b><span id="modelForecastFrom">vanaf vandaag · tik op een dag voor uurdetails</span></div><section id="results" class="cards"></section>
 <section class="panel rwExplorer" id="rwExplorerPanel"><details id="rwExplorerDetails"><summary>🧭 Modellen bekijken en vergelijken</summary><div class="rwExplorerIntro">Bekijk de geladen modelmix en afzonderlijke modellen voor dezelfde plaats en datums. De vergelijking gebruikt opgeslagen modelruns en doet geen extra API-aanvragen.</div><div class="rwExplorerTabs"><button type="button" data-rw-mode="mix" class="active">Modelmix</button><button type="button" data-rw-mode="single">Los model</button><button type="button" data-rw-mode="compare">Vergelijken</button></div><div class="rwExplorerPick" id="rwExplorerPick"><label>Model 1<select id="rwExplorerA"></select></label><label id="rwExplorerBWrap">Model 2<select id="rwExplorerB"></select></label><label id="rwExplorerCWrap">Model 3<select id="rwExplorerC"></select></label></div><div id="rwExplorerCards" class="rwExplorerCards"></div><div id="rwExplorerCharts" class="rwExplorerCharts"></div><div id="rwExplorerAnalysis"></div><div id="rwExplorerTableWrap" class="rwExplorerTableWrap"></div><div id="rwExplorerHint" class="rwExplorerHint"></div></details></section>
 <section class="panel climateStoriesPanel hidden" id="climateStoriesPanel"><details class="rv65-fold" data-rv65="climateStoriesPanel"><summary>📚 Klimaatverhalen<span class="rv65-hint">Tik voor details</span></summary><div class="rv65-foldbody"><div class="climateStoriesHead"><div><div class="climateStoriesTitle">📚 Klimatologische verhaal</div><div class="note">Klimaatsignalen zonder redactionele dubbels. De Bilt · normaal 1996–2025 · historie sinds 1901.</div></div><span class="climateStoryPill" id="climateStoriesStatus">wacht op modelmix</span></div><div id="climateStoriesLead" class="climateStoriesLead"><b>Nog geen verhaal</b><span>Na het ophalen van de modelmix zoekt de app automatisch naar bijzondere dagen, reeksen, seizoensgrenzen en periode-records.</span></div><div id="climateStoriesGrid" class="climateStoriesGrid"></div></div></details></section>
 <section class="panel" id="weatherTextPanel"><details class="rv65-fold" data-rv65="weatherTextPanel"><summary>📝 Uitgebreid weerbericht<span class="rv65-hint">Tik voor details</span></summary><div class="rv65-foldbody"><div class="previewHead"><div><div style="font-weight:850;font-size:17px">📝 Weerbericht</div><div class="note">Geschreven verwachting op basis van de actuele modelmix, uurverloop, neerslag, wind en modelzekerheid.</div></div><div><label for="weatherDays" style="display:block;margin-bottom:4px">Aantal dagen</label><select id="weatherDays" class="forecastSelect"><option value="5">5 dagen</option><option value="6">6 dagen</option><option value="7" selected>7 dagen</option><option value="10">10 dagen</option><option value="15">15 dagen</option></select></div><div class="smallstatus" id="weatherTextUpdated"></div></div><div id="weatherHeadline" class="weatherHeadline">Nog geen weerbericht</div><div id="weatherText" class="weatherTextBox">Haal de modelgegevens op; daarna verschijnt hier automatisch de geschreven verwachting.</div><div class="weatherTextActions"><button class="ghost" id="copyWeatherInline" type="button">📋 Kopieer tekst</button></div><div class="note">Dezelfde periode wordt gebruikt voor de meerdaagse verwachting.</div></div></details></section>
@@ -1187,7 +1199,17 @@ let foregroundCheckBusy=false;function showStoredMixImmediately(){
   setStatus(`Opgeslagen modelmix · ${age<60?age+' minuten':(age/60).toFixed(1)+' uur'} oud · PWA-spaarstand: geen nieuwe API-verzoeken bij openen`,100);
  }catch(e){console.warn('Opgeslagen modelmix tonen',e)}
 }
-window.addEventListener('load',()=>setTimeout(showStoredMixImmediately,100));
+window.addEventListener('load',()=>setTimeout(()=>{
+ showStoredMixImmediately();
+ if($('model').value!=='mix')return;
+ if(lastRows?.length){
+  // Recente mix: het Nu-paneel komt dan uit de lokale API-cache (3 uur geldig).
+  const s=getFullMixCache(3*3600000);if(s)renderNowPanel().catch(console.warn);
+  return;
+ }
+ // Nog niets opgeslagen voor deze plaats: een keer automatisch ophalen.
+ if(navigator.onLine&&!forecastRateLimitedToday())$('load').click();
+},100));
 // PWA spaarstand: landelijke kaart en scan onmiddellijk uit opslag tonen,
 // zonder netwerkverzoek bij het openen of terugkeren naar de app.
 window.addEventListener('load',()=>setTimeout(()=>{
@@ -1434,7 +1456,7 @@ function centralForecastText(r){
  if(rain<0.1){
    let base=({sun:'Veel zon',mostly_sunny:'Vrij zonnig',partly:'Zon en wolken',mostly_cloudy:'Veel bewolking, weinig zon',cloud:'Geheel bewolkt'})[t]||'Veel bewolking';
    // Alleen bij een duidelijke minderheid (maar droge mediaan) kort nuanceren.
-   if(dayPop>=40)return base+', kleine kans op een bui';
+   if(dayPop>=40)return base+(dayPop>=60?', kans op een bui':', kleine kans op een bui');
    return base;
  }
  if(t==='rain')return 'Perioden met regen';
@@ -1613,11 +1635,19 @@ function temperatureMilestones(rows){
  for(const t of tests){let prev=t.fn(rows[0]);for(let i=1;i<rows.length;i++){const now=t.fn(rows[i]);if(now&&!prev){out.push({kind:t.kind,text:`🌡️ vanaf ${dayShort(rows[i].date)} ${t.text}`});break}prev=now}}
  return out.slice(0,4)
 }
+// Weerbeeld en tekst gaan over overdag; toon daarom overdag en hele dag apart als ze verschillen.
+function rainMetaHtml(r){
+ const mm=v=>v<0.05?'droog':v<1?v.toFixed(1).replace('.',',')+' mm':Math.round(v)+' mm',pc=v=>Math.round(v)+'%';
+ const P=Number.isFinite(r.precip),D=Number.isFinite(r.dayPrecip),K=Number.isFinite(r.pop),k=Number.isFinite(r.dayPop);
+ const split=(P&&D&&Math.abs(r.precip-r.dayPrecip)>=0.5)||(K&&k&&Math.abs(r.pop-r.dayPop)>=15);
+ if(!split)return `<br>💧 ${P?mm(r.precip):'—'}<br>☂ ${K?pc(r.pop):'—'}<br>`;
+ return `<span class="rwRain"><b>overdag</b> 💧 ${D?mm(r.dayPrecip):'—'} · ☂ ${k?pc(r.dayPop):'—'}</span><span class="rwRain"><b>hele dag</b> 💧 ${P?mm(r.precip):'—'} · ☂ ${K?pc(r.pop):'—'}</span>`;
+}
 function show(rows){
  const c=$('results');c.innerHTML='';const isMix=$('model').value==='mix',singleName=!isMix?($('model').selectedOptions[0]?.textContent||'Gekozen model'):'';
- for(const r of rows){let d=new Date(r.date+'T12:00:00');let winter=isWinterDate(r.date);let extra=`☂ ${Number.isFinite(r.pop)?Math.round(r.pop)+'%':'—'}<br>UV ${Number.isFinite(r.uv)?Math.round(r.uv):'—'}${Number.isFinite(r.uv)&&r.uv>=6?' · insmeren':''}`;const wl=windSummary(r);if(wl)extra+=`<br>${wl}`;if(precipitationPhaseNote(r))extra+=`<br>${precipitationPhaseNote(r)}`;if(Number.isFinite(r.thunderChance)&&r.thunderChance>0)extra+=`<br>⛈ onweerssignaal`;if(Number.isFinite(r.hailChance)&&r.hailChance>0)extra+=`<br>🧊 hagelsignaal`;
+ for(const r of rows){let d=new Date(r.date+'T12:00:00');let winter=isWinterDate(r.date);let extra=`UV ${Number.isFinite(r.uv)?Math.round(r.uv):'—'}${Number.isFinite(r.uv)&&r.uv>=6?' · insmeren':''}`;const wl=windSummary(r);if(wl)extra+=`<br>${wl}`;if(precipitationPhaseNote(r))extra+=`<br>${precipitationPhaseNote(r)}`;if(Number.isFinite(r.thunderChance)&&r.thunderChance>0)extra+=`<br>⛈ onweerssignaal`;if(Number.isFinite(r.hailChance)&&r.hailChance>0)extra+=`<br>🧊 hagelsignaal`;
  const comparison=isMix&&!r._aggregateOnly?agreementBadge(r):'';let source='';if(isMix&&r.count){const stat=r.count>=3?'mediaan + range':r.count===2?'centrale waarde + range':'1 model beschikbaar';source=`<div class="modelCount">${mixSourceLabel(r)} · ${stat}</div>`;}else if(isMix&&r._aggregateOnly)source='<div class="modelCount">laatste opgeslagen mixsamenvatting</div>';else if(!isMix)source=`<div class="modelCount">${singleName}</div>`;const spread=isMix&&r.count>=2&&Number.isFinite(r.txLow)&&Number.isFinite(r.txHigh)?`<div class="spread">TX ${Math.round(r.txLow)}–${Math.round(r.txHigh)}° · TN ${Math.round(r.tnLow)}–${Math.round(r.tnHigh)}°</div>`:'';
- c.insertAdjacentHTML('beforeend',`<article class="card clickable ${r.date===nlToday()?'todayCard '+(nlHourNow()>=18?'pastToday':''):''}" data-date="${r.date}"><div class="day">${NL[d.getDay()]}</div><div class="date">${d.toLocaleDateString('nl-NL',{day:'2-digit',month:'2-digit'})}</div><div class="icon">${forecastIcon(r)}</div><div class="weatherLabel" style="font-size:12px;font-weight:700;color:#30465f;min-height:30px;text-align:center;margin-top:-4px">${forecastText(r)}</div>${comparison}${source}<div class="temps"><span class="max">${Math.round(r.max)}°</span> / <span class="min">${Math.round(r.min)}°</span></div>${trendForDate(r.date)?`<div class="trendBadge ${trendForDate(r.date).includes('▲')?'up':trendForDate(r.date).includes('▼')?'down':''}">${trendForDate(r.date)}</div>`:''}${spread}<div class="meta">☀ ${Number.isFinite(r.sun)?Math.round(r.sun):'—'} u<br>💧 ${Number.isFinite(r.precip)?(r.precip<0.05?'droog':Math.round(r.precip)+' mm'):'—'}<br>${extra}</div></article>`)}
+ c.insertAdjacentHTML('beforeend',`<article class="card clickable ${r.date===nlToday()?'todayCard':''}" data-date="${r.date}"><div class="day">${NL[d.getDay()]}</div><div class="date">${d.toLocaleDateString('nl-NL',{day:'2-digit',month:'2-digit'})}</div><div class="icon">${forecastIcon(r)}</div><div class="weatherLabel" style="font-size:12px;font-weight:700;color:#30465f;min-height:30px;text-align:center;margin-top:-4px">${forecastText(r)}</div>${comparison}${source}<div class="temps"><span class="max">${Math.round(r.max)}°</span> / <span class="min">${Math.round(r.min)}°</span></div>${trendForDate(r.date)?`<div class="trendBadge ${trendForDate(r.date).includes('▲')?'up':trendForDate(r.date).includes('▼')?'down':''}">${trendForDate(r.date)}</div>`:''}${spread}<div class="meta">☀ ${Number.isFinite(r.sun)?Math.round(r.sun):'—'} u${rainMetaHtml(r)}${extra}</div></article>`)}
  syncVisibleDayCards(rows).catch(e=>console.warn('Dagkaarten synchroniseren',e));
 }
 function dayShort(date){const d=new Date(date+'T12:00:00');return NL[d.getDay()]+' '+d.toLocaleDateString('nl-NL',{day:'2-digit',month:'2-digit'})}
@@ -1735,7 +1765,7 @@ function mixDateFromData(data,date){
  const keys=mixKeysForOffset(off,date,maps);
  const vals=keys.map(k=>maps[k]?.[date]).filter(Boolean);if(!vals.length)return null;
  const probVals=vals.map(v=>v.pop).filter(Number.isFinite),wet=vals.filter(v=>v.precip>=0.1).length,dry=vals.filter(v=>v.precip<0.1).length,precipAgreement=pct(wet,vals.length),apiPop=probVals.length?probVals.reduce((a,b)=>a+b,0)/probVals.length:null;
- const finalPop=dry===vals.length?0:(Number.isFinite(apiPop)?Math.max(apiPop,precipAgreement??0):precipAgreement),tx=vals.map(v=>v.max).filter(Number.isFinite),tn=vals.map(v=>v.min).filter(Number.isFinite);
+ const finalPop=dry===vals.length?0:(Number.isFinite(apiPop)?Math.max(apiPop,precipAgreement??0):precipAgreement),tx=vals.map(v=>v.max).filter(Number.isFinite),tn=vals.map(v=>v.min).filter(Number.isFinite),dayPop=pct(vals.filter(v=>daytimePrecip(v)>=0.1).length,vals.length);
  const r={date,max:modelMedian(vals,'max'),min:modelMedian(vals,'min'),txLow:tx.length?Math.min(...tx):null,txHigh:tx.length?Math.max(...tx):null,tnLow:tn.length?Math.min(...tn):null,tnHigh:tn.length?Math.max(...tn):null,precip:modelMedian(vals,'precip'),dayPrecip:modelMedian(vals,'dayPrecip'),sun:modelMedian(vals,'sun'),pop:finalPop,dayPop,uv:modelMedian(vals,'uv'),wind:modelMedian(vals,'wind'),gust:maxv(vals,'gust'),snow:modelMedian(vals,'snow'),snowChance:pct(vals.filter(v=>Number.isFinite(v.snow)&&v.snow>0.1).length,vals.filter(v=>Number.isFinite(v.snow)).length),thunderChance:pct(vals.filter(v=>v.thunder===true).length,vals.length),hailChance:pct(vals.filter(v=>v.hail===true).length,vals.length),count:vals.length,agreement:modelAgreement(vals),modelKeys:keys};r.type=centralWeatherType(r);return r;
 }
 function allModelsDryForDate(date){
@@ -2580,7 +2610,7 @@ function daypartMixVisual(rows,dayMix){
    const lateShowerSignal=lateWet&&((Number(dayMix?.precip)||0)>=.5||dayPop>=40||hourlyRain>=.1);
    const broadShowerSignal=dayPop>=60&&((Number(dayMix?.precip)||0)>=.3||hourlyRain>=.1);
    if(lateShowerSignal||broadShowerSignal){type='sunshowers';text+=lateWet&&!earlyWet?', later kans op een bui':', kans op een bui'}
-   else if(dayPop>=40)text+=', kleine kans op een bui';
+   else if(dayPop>=40)text+=dayPop>=60?', kans op een bui':', kleine kans op een bui';
    return{type,text};
  }
  if(medianRain>=4&&wetFrac>=.35)return{type:'rain',text:'Perioden met regen'};
@@ -6455,47 +6485,45 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
-<script>
-/* v64: compact visual navigation. No API calls, no data transformations. */
+<script id="rwNavScript">
+/* v101.3: een navigatiebalk. Vijf hoofdonderdelen, de rest achter 'Meer'. */
 (()=>{
- const groups=[
-  ['🌤️ Vandaag','results'],['🗺️ Nederland','nationalScanPanel'],
-  ['🌊 Storm','ricoCoastStorm'],['📊 Kansen','rv57Panel'],
-  ['📈 Modellen','runPanel'],['⚙️ Techniek','rv60Tools']
- ];
- function init(){
-  if(document.getElementById('rv64Jump'))return;
-  const host=document.querySelector('main')||document.querySelector('#results')?.parentElement||document.body;
-  const nav=document.createElement('nav');nav.id='rv64Jump';nav.setAttribute('aria-label','Snel naar onderdelen');
-  nav.innerHTML='<div class="rv64-heading">SNEL NAAR</div>';
-  const bar=document.createElement('div');bar.className='rv64-jump';
-  for(const [label,id] of groups){
-   const target=document.getElementById(id);
-   if(!target)continue;
-   const btn=document.createElement('button');btn.type='button';btn.textContent=label;
-   btn.addEventListener('click',()=>{
-    const t=document.getElementById(id);if(!t)return;
-    let parent=t.closest('details');if(parent)parent.open=true;
-    if(t.tagName==='DETAILS')t.open=true;
-    const inner=t.querySelector(':scope > details');if(inner)inner.open=true;
-    if(t.classList.contains('hidden')){const opener=document.querySelector('[data-target="'+id+'"]');if(opener)opener.click()}
-    t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-    setTimeout(()=>window.dispatchEvent(new Event('resize')),200);
-   });bar.appendChild(btn);
-  }
-  if(!bar.children.length)return;
-  nav.appendChild(bar);
-  const first=host.querySelector('.panel')||host.firstElementChild;
-  if(first)host.insertBefore(nav,first);else host.appendChild(nav);
+ const main=[['🌤️ Vandaag','nowPanel'],['📅 Dagen','results'],['🗺️ Nederland','nationalScanPanel'],['📊 Kansen','rv57Panel'],['📝 Weerbericht','weatherTextPanel']];
+ const more=[['☀️ Dag in beeld','todayGlancePanel'],['🏙️ Randstad','ricoRandstadOverview'],['🌊 Storm','ricoCoastStorm'],['🔭 6 weken','longRangePanel'],['🌡️ Klimaat','climatePanel'],['⚡ Energie','ricoEnergyPanel'],['🛰️ Cockpit','v97Cockpit'],['📈 Modelruns','runPanel'],['✍️ Redactie','editorialDeskPanel'],['⚙️ Techniek','rv60Tools']];
+ function go(id){
+  let t=document.getElementById(id);if(!t)return;
+  if(t.classList.contains('hidden')){const o=document.querySelector('[data-target="'+id+'"]');if(o)o.click()}
+  if(!t.getClientRects().length&&!t.closest('details:not([open])'))t=document.getElementById('results');
+  for(let p=t.closest('details');p;p=p.parentElement?.closest('details'))p.open=true;
+  const inner=t.querySelector(':scope > details');if(inner)inner.open=true;
+  // Kaarten laden pas tijdens het scrollen en verschuiven de pagina; spring daarom direct en lijn nog twee keer uit.
+  const align=()=>{const y=t.getBoundingClientRect().top;if(Math.abs(y)>24)t.scrollIntoView({behavior:'auto',block:'start'})};
+  let moved=false;const stop=()=>{moved=true};['wheel','touchstart','keydown'].forEach(e=>window.addEventListener(e,stop,{once:true,passive:true}));
+  align();setTimeout(()=>{window.dispatchEvent(new Event('resize'));if(!moved)align()},250);setTimeout(()=>{if(!moved)align()},900);
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,400));else setTimeout(init,400);
+ function init(){
+  const nav=document.getElementById('rwNav');if(!nav||nav.children.length)return;
+  const row=document.createElement('div'),extra=document.createElement('div');
+  row.className='rwNavRow';extra.className='rwNavRow rwNavMore';extra.id='rwNavMore';extra.hidden=true;
+  const add=(box,list)=>list.forEach(([label,id])=>{if(!document.getElementById(id))return;const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.go=id;b.addEventListener('click',()=>go(id));box.appendChild(b)});
+  add(row,main);add(extra,more);
+  const m=document.createElement('button');m.type='button';m.textContent='Meer ▾';m.setAttribute('aria-expanded','false');m.setAttribute('aria-controls','rwNavMore');
+  m.addEventListener('click',()=>{extra.hidden=!extra.hidden;
+   // Toon alleen onderdelen die nu op de pagina staan.
+   extra.querySelectorAll('button').forEach(b=>{const t=document.getElementById(b.dataset.go);b.hidden=!t||(!t.getClientRects().length&&!t.closest('details:not([open])')&&!document.querySelector('[data-target="'+b.dataset.go+'"]'))});
+   m.setAttribute('aria-expanded',String(!extra.hidden));m.textContent=extra.hidden?'Meer ▾':'Minder ▴'});
+  row.appendChild(m);nav.append(row,extra);
+ }
+ // Na 700 ms: enkele panelen worden pas door andere scripts aangemaakt.
+ const later=()=>setTimeout(init,700);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',later);else later();
 })();
 </script>
 <script id="rv66-visual-script">
 (function(){
  function init(){
   if(document.getElementById('rv66Toolbar'))return;
-  var anchor=document.querySelector('.quickJump');if(!anchor)return;
+  var anchor=document.getElementById('rwVisualHost')||document.querySelector('.quickJump');if(!anchor)return;
   var bar=document.createElement('div');bar.className='rv66-toolbar';bar.id='rv66Toolbar';
   var info=document.createElement('div');info.innerHTML='<strong>🎨 Ricoweer · visuele weergave</strong><small>Meer nadruk op kaarten, cijfers en overzicht. Alle details blijven beschikbaar.</small>';
   var btn=document.createElement('button');btn.type='button';btn.id='rv66Mode';
