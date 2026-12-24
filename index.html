@@ -789,10 +789,10 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 #results .card .temps.rwWide,.previewDay .temps.rwWide{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;line-height:1.2;text-align:center}#results .card .temps.rwWide span,.previewDay .temps.rwWide span{display:block;width:100%;text-align:center}#results .card .temps.rwWide .max,.previewDay .temps.rwWide .max{font-size:24px!important}#results .card .temps.rwWide .min,.previewDay .temps.rwWide .min{font-size:18px!important}#ricoMapSection .ricomapPanel{margin:0;padding:0;border:0}.rwFarDay .rv67-tx{font-size:12px!important;white-space:nowrap}.rwFarDay .rv67-tn{font-size:12px!important}.rwFarDay .rv67-tempbar{opacity:.72}
 #rmTitle{font-size:15px;font-weight:650;color:#37566d}.dark #rmTitle{color:#bcd2e4}
 .rmLayers,.rmDays{display:flex;gap:6px}.rmLayers{flex-wrap:wrap;margin:12px 0 10px}
-.rmLayers button,.rmDays button,#rmPlay,#rmReset,.rmRows button,#rmClose{border:1px solid #c3d8e5;background:#fff;color:#17486a;border-radius:11px;font-weight:750;font-size:14px;min-height:42px;padding:7px 11px;cursor:pointer}
+.rmLayers button,.rmDays button,#kaartPlay,#rmReset,.rmRows button,#rmClose{border:1px solid #c3d8e5;background:#fff;color:#17486a;border-radius:11px;font-weight:750;font-size:14px;min-height:42px;padding:7px 11px;cursor:pointer}
 .rmLayers button[aria-pressed=true],.rmDays button[aria-pressed=true]{background:#14598f;border-color:#14598f;color:#fff}
 .rmDayBar{display:flex;gap:8px;align-items:stretch;margin-bottom:12px;min-width:0}.rmDays{overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin;padding-bottom:3px}
-.rmDays button{flex:1 0 58px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 5px;line-height:1.25}.rmDays span{font-size:12px;font-weight:650;white-space:nowrap}.rmDays b{font-size:14px;white-space:nowrap}.rmDays .rmFar{border-style:dashed}#rmPlay{white-space:nowrap}
+.rmDays button{flex:1 0 58px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 5px;line-height:1.25}.rmDays span{font-size:12px;font-weight:650;white-space:nowrap}.rmDays b{font-size:14px;white-space:nowrap}.rmDays .rmFar{border-style:dashed}#kaartPlay{white-space:nowrap}
 .rmGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.rmMapCol{min-width:0}#ricomapCanvas{height:min(430px,68vh);max-height:none;background:#fff}
 #ricomapCanvas .leaflet-tile-pane{filter:saturate(.85) contrast(.95);opacity:.5}.dark #ricomapCanvas{background:#0f1d29}.dark #ricomapCanvas .leaflet-tile-pane{filter:saturate(.6);opacity:.55}.dark .rmName{color:#0b2233}
 .rmUnder{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:7px}.rmUnder .note{margin:0}#rmReset{font-size:13px;min-height:38px;white-space:nowrap}
@@ -806,12 +806,12 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 .rmRows{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto}.rmRows button{display:grid;grid-template-columns:62px 24px 62px 1fr 48px;align-items:center;gap:6px;text-align:left;font-size:13px;min-height:38px;padding:4px 9px;font-weight:600;flex-shrink:0}.rmRows i{font-style:normal;font-size:17px}.rmRows b{font-size:15px}.rmRows em{font-style:normal;font-weight:650;color:#2a6fb5;margin-left:6px}.rmRows .on{background:#e3f0f8;border-color:#14598f}#rmUse{width:100%;margin-top:10px}
 .rmData{margin:8px 0 4px}.rmData [hidden]{display:none!important}
 @media(min-width:860px){.rmGrid{grid-template-columns:minmax(0,680px) minmax(280px,420px);justify-content:start}#ricomapCanvas{height:640px;max-height:82vh}}
-@media(max-width:560px){.rmLayers{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rmLayers button{white-space:nowrap;flex-shrink:0}#rmPlay{font-size:0;width:44px;padding:0}#rmPlay::first-letter{font-size:16px}.rmVal{font-size:14px;height:27px;min-width:34px;padding:0 5px}}
-.dark .rmLayers button,.dark .rmDays button,.dark #rmPlay,.dark #rmReset,.dark .rmRows button,.dark #rmClose{background:#1b3040;color:#e2f0fa;border-color:#3a566a}.dark .rmLayers button[aria-pressed=true],.dark .rmDays button[aria-pressed=true]{background:#2b7dc0;color:#fff}.dark .rmStats>div{background:#1b3040}.dark .rmStats b,.dark .rmPlace h4{color:#eef7ff}.dark .rmStats small,.dark .rmStats span,.dark .rmTip{color:#b9cddc}.dark .rmRows em{color:#8cc4f5}.dark .rmRows .on{background:#264a63}
+@media(max-width:560px){.rmLayers{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rmLayers button{white-space:nowrap;flex-shrink:0}#kaartPlay{font-size:0;width:44px;padding:0}#kaartPlay::first-letter{font-size:16px}.rmVal{font-size:14px;height:27px;min-width:34px;padding:0 5px}}
+.dark .rmLayers button,.dark .rmDays button,.dark #kaartPlay,.dark #rmReset,.dark .rmRows button,.dark #rmClose{background:#1b3040;color:#e2f0fa;border-color:#3a566a}.dark .rmLayers button[aria-pressed=true],.dark .rmDays button[aria-pressed=true]{background:#2b7dc0;color:#fff}.dark .rmStats>div{background:#1b3040}.dark .rmStats b,.dark .rmPlace h4{color:#eef7ff}.dark .rmStats small,.dark .rmStats span,.dark .rmTip{color:#b9cddc}.dark .rmRows em{color:#8cc4f5}.dark .rmRows .on{background:#264a63}
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v102</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v102.1</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -827,7 +827,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 <nav id="rwNav" aria-label="Snel naar onderdelen"></nav>
 
 
-<div class="modelForecastLabel"><b>Modelverwachting</b><span id="modelForecastFrom">vanaf vandaag · tik op een dag voor uurdetails</span></div><section class="panel" id="ricoMapSection"><div class="ricomapPanel"><div class="ricomapHeader"><strong>🗺️ Weerkaart Nederland</strong><span id="rmTitle"></span></div><div class="rmLayers" id="rmLayers" role="group" aria-label="Kies kaartlaag"></div><div class="rmDayBar"><button type="button" id="rmPlay" aria-pressed="false">▶ Afspelen</button><div class="rmDays" id="rmDays" role="group" aria-label="Kies dag"></div></div><div class="rmGrid"><div class="rmMapCol"><div id="ricomapCanvas" role="group" aria-label="Kaart van Nederland met de verwachting per plaats"></div><div class="rmUnder"><span id="ricomapHint" class="note"></span><button type="button" id="rmReset">Heel Nederland</button></div></div><div id="rmSide" class="rmSide"></div></div><div id="ricomapStatus" class="note" aria-live="polite">De kaart verschijnt zodra de landelijke verwachting er is.</div><div class="ricomapControls rmData"><select id="ricomapDay" hidden aria-hidden="true"></select><select id="ricomapType" hidden aria-hidden="true"><option value="sky">Weerbeeld</option><option value="tx">Maximum</option><option value="tn">Minimum</option><option value="rain">Neerslag</option><option value="sun">Zon</option><option value="wind">Wind</option><option value="gust">Windstoten</option><option value="snow">Sneeuw</option></select><button id="ricomapRefresh" type="button" hidden>Kaart vernieuwen</button></div><div class="note">De waarden zijn modelmixverwachtingen voor 65 plaatsen, geen metingen. De middenwaarde is de mediaan van de 35 vaste landelijke punten.</div></div></section>
+<div class="modelForecastLabel"><b>Modelverwachting</b><span id="modelForecastFrom">vanaf vandaag · tik op een dag voor uurdetails</span></div><section class="panel" id="ricoMapSection"><div class="ricomapPanel"><div class="ricomapHeader"><strong>🗺️ Weerkaart Nederland</strong><span id="rmTitle"></span></div><div class="rmLayers" id="rmLayers" role="group" aria-label="Kies kaartlaag"></div><div class="rmDayBar"><button type="button" id="kaartPlay" aria-pressed="false">▶ Afspelen</button><div class="rmDays" id="kaartDagen" role="group" aria-label="Kies dag"></div></div><div class="rmGrid"><div class="rmMapCol"><div id="ricomapCanvas" role="group" aria-label="Kaart van Nederland met de verwachting per plaats"></div><div class="rmUnder"><span id="ricomapHint" class="note"></span><button type="button" id="rmReset">Heel Nederland</button></div></div><div id="rmSide" class="rmSide"></div></div><div id="ricomapStatus" class="note" aria-live="polite">De kaart verschijnt zodra de landelijke verwachting er is.</div><div class="ricomapControls rmData"><select id="ricomapDay" hidden aria-hidden="true"></select><select id="ricomapType" hidden aria-hidden="true"><option value="sky">Weerbeeld</option><option value="tx">Maximum</option><option value="tn">Minimum</option><option value="rain">Neerslag</option><option value="sun">Zon</option><option value="wind">Wind</option><option value="gust">Windstoten</option><option value="snow">Sneeuw</option></select><button id="ricomapRefresh" type="button" hidden>Kaart vernieuwen</button></div><div class="note">De waarden zijn modelmixverwachtingen voor 65 plaatsen, geen metingen. De middenwaarde is de mediaan van de 35 vaste landelijke punten.</div></div></section>
 <section id="results" class="cards"></section>
 <section class="panel" id="rwControlPanel"><h2 class="rwControlTitle">Modelkeuze, vergelijken en delen</h2><details class="modelSettings"><summary id="modelSettingsSummary">⚙ Mix beste modellen · nieuwste runs</summary><div class="grid modelSettingsGrid">
 <div class="field"><label>Model</label><select id="model"><option value="mix">Mix beste modellen</option><option value="gfs">GFS Global</option><option value="gem">GEM Global (Canada · in modelmix)</option><option value="ecmwf">ECMWF IFS</option><option value="aifs">ECMWF AIFS</option><option value="icon">ICON-EU</option><option value="icon_d2">ICON-D2 2 km</option><option value="ukmo">UKMO Global 10 km</option><option value="arome">AROME France</option><option value="arpege">ARPEGE Europe</option><option value="harmonie">KNMI HARMONIE NL 2 km</option><option value="harmonie_eu">KNMI HARMONIE Europe</option><option value="dmi_harmonie">DMI HARMONIE Europe</option></select></div>
@@ -2798,9 +2798,16 @@ function isNetherlandsLocation(){const lat=+$('lat').value,lon=+$('lon').value;r
 let knmiRecordCache=null;
 async function loadDeBiltDailyRecords(){
  if(knmiRecordCache)return knmiRecordCache;
- try{const saved=JSON.parse(localStorage.getItem('rw-knmi-records-v108')||'null');if(saved?.records&&Date.now()-saved.time<30*864e5){knmiRecordCache=saved.records;return knmiRecordCache}}catch(e){}
- const endYear=new Date().getFullYear()-1,url=`https://www.daggegevens.knmi.nl/klimatologie/daggegevens?stns=260&vars=TX:TN:RH&start=19010101&end=${endYear}1231`;
- try{const res=await fetch(url,{cache:'force-cache'});if(!res.ok)throw new Error('KNMI '+res.status);const txt=await res.text(),records={};for(const line of txt.split(/\r?\n/)){if(!/^\s*260,/.test(line))continue;const a=line.split(',').map(x=>x.trim()),date=a[1],tx=Number(a[2]),tn=Number(a[3]),rh=Number(a[4]);if(!/^\d{8}$/.test(date))continue;const md=date.slice(4),cur=records[md]||(records[md]={});if(Number.isFinite(tx)){const v=tx/10;if(!cur.txHi||v>cur.txHi.value)cur.txHi={value:v,year:+date.slice(0,4)};if(!cur.txLo||v<cur.txLo.value)cur.txLo={value:v,year:+date.slice(0,4)};cur.tx=cur.txHi}if(Number.isFinite(tn)){const v=tn/10;if(!cur.tnLo||v<cur.tnLo.value)cur.tnLo={value:v,year:+date.slice(0,4)};if(!cur.tnHi||v>cur.tnHi.value)cur.tnHi={value:v,year:+date.slice(0,4)};cur.tn=cur.tnLo}if(Number.isFinite(rh)&&rh>=0){const v=rh/10;if(!cur.rh||v>cur.rh.value)cur.rh={value:v,year:+date.slice(0,4)}}}knmiRecordCache=records;try{localStorage.setItem('rw-knmi-records-v108',JSON.stringify({time:Date.now(),records}))}catch(e){}return records}catch(e){console.warn('KNMI dagrecords niet beschikbaar',e);return null}
+ try{const saved=JSON.parse(localStorage.getItem('rw-knmi-records-v109')||'null');if(saved?.records&&Date.now()-saved.time<30*864e5){knmiRecordCache=saved.records;return knmiRecordCache}}catch(e){}
+ const gisteren=new Date(Date.now()-864e5).toISOString().slice(0,10).replaceAll('-',''),url=`https://www.daggegevens.knmi.nl/klimatologie/daggegevens?stns=260&vars=TX:TN:RH&start=19010101&end=${gisteren}`;
+ try{const res=await fetch(url,{cache:'force-cache'});if(!res.ok)throw new Error('KNMI '+res.status);const txt=await res.text(),records={};for(const line of txt.split(/\r?\n/)){if(!/^\s*260,/.test(line))continue;const a=line.split(',').map(x=>x.trim()),date=a[1],tx=Number(a[2]),tn=Number(a[3]),rh=Number(a[4]);if(!/^\d{8}$/.test(date))continue;const md=date.slice(4),cur=records[md]||(records[md]={});if(Number.isFinite(tx)){const v=tx/10;if(!cur.txHi||v>cur.txHi.value)cur.txHi={value:v,year:+date.slice(0,4)};if(!cur.txLo||v<cur.txLo.value)cur.txLo={value:v,year:+date.slice(0,4)};cur.tx=cur.txHi}if(Number.isFinite(tn)){const v=tn/10;if(!cur.tnLo||v<cur.tnLo.value)cur.tnLo={value:v,year:+date.slice(0,4)};if(!cur.tnHi||v>cur.tnHi.value)cur.tnHi={value:v,year:+date.slice(0,4)};cur.tn=cur.tnLo}if(Number.isFinite(rh)&&rh>=0){const v=rh/10;if(!cur.rh||v>cur.rh.value)cur.rh={value:v,year:+date.slice(0,4)}}}knmiRecordCache=records;try{localStorage.removeItem('rw-knmi-records-v108');localStorage.setItem('rw-knmi-records-v109',JSON.stringify({time:Date.now(),records}))}catch(e){}return records}catch(e){console.warn('KNMI dagrecords niet beschikbaar',e);
+  // Reserve: het meegeleverde bestand met TX en TN (zonder neerslag).
+  try{const q=await fetch('./knmi-de-bilt-1901-2026.json');if(!q.ok)throw Error('HTTP '+q.status);const records={};
+   for(const x of await q.json()){const md=x.d.slice(4),year=+x.d.slice(0,4),cur=records[md]||(records[md]={});
+    if(Number.isFinite(x.tx)){if(!cur.txHi||x.tx>cur.txHi.value)cur.txHi={value:x.tx,year};if(!cur.txLo||x.tx<cur.txLo.value)cur.txLo={value:x.tx,year}}
+    if(Number.isFinite(x.tn)){if(!cur.tnLo||x.tn<cur.tnLo.value)cur.tnLo={value:x.tn,year};if(!cur.tnHi||x.tn>cur.tnHi.value)cur.tnHi={value:x.tn,year}}
+    cur.tx=cur.txHi;cur.tn=cur.tnLo}
+   knmiRecordCache=records;return records}catch(f){console.warn('Reservebestand dagrecords niet beschikbaar',f);return null}}
 }
 function recordTxSignal(r,rec){
  if(!r||!rec||!Number.isFinite(r.max)||!Number.isFinite(rec.value))return null;
@@ -5578,14 +5585,14 @@ function ricoMapSide(){
  side.querySelector('#rmUse')?.addEventListener('click',()=>{const p=cur.point;usePlace({name:p.n,latitude:p.lat,longitude:p.lon,country_code:'NL'});showPlaceOptions([]);$('load').click();window.scrollTo({top:0,behavior:'auto'})});
 }
 function ricoSetMapDay(date){const sel=document.getElementById('ricomapDay');if(!sel)return;sel.value=date;ricoRenderMap().catch(console.warn)}
-function ricoMapStop(){if(ricoMapTimer){clearInterval(ricoMapTimer);ricoMapTimer=null}const b=document.getElementById('rmPlay');if(b){b.textContent='▶ Afspelen';b.setAttribute('aria-pressed','false')}}
+function ricoMapStop(){if(ricoMapTimer){clearInterval(ricoMapTimer);ricoMapTimer=null}const b=document.getElementById('kaartPlay');if(b){b.textContent='▶ Afspelen';b.setAttribute('aria-pressed','false')}}
 function ricoMapPlay(){
- if(ricoMapTimer)return ricoMapStop();const days=ricoMapDays();if(days.length<2)return;const b=document.getElementById('rmPlay');b.textContent='⏸ Pauze';b.setAttribute('aria-pressed','true');
+ if(ricoMapTimer)return ricoMapStop();const days=ricoMapDays();if(days.length<2)return;const b=document.getElementById('kaartPlay');b.textContent='⏸ Pauze';b.setAttribute('aria-pressed','true');
  if(ricoMapDate===days.at(-1).date)ricoSetMapDay(days[0].date);
  ricoMapTimer=setInterval(()=>{const i=days.findIndex(d=>d.date===ricoMapDate);if(i<0||i>=days.length-1||!document.getElementById('ricomapCanvas')?.getClientRects().length)return ricoMapStop();ricoSetMapDay(days[i+1].date);if(i+1===days.length-1)ricoMapStop()},1400);
 }
 function ricoMapBars(){
- const L1=document.getElementById('rmLayers'),D=document.getElementById('rmDays'),type=document.getElementById('ricomapType');if(!L1||!D)return;
+ const L1=document.getElementById('rmLayers'),D=document.getElementById('kaartDagen'),type=document.getElementById('ricomapType');if(!L1||!D)return;
  if(!L1.children.length)for(const [k,l] of RICO_LAYERS){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=l;b.addEventListener('click',()=>{type.value=k;ricoRenderMap().catch(console.warn)});L1.appendChild(b)}
  L1.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===ricoMapType)));
  const days=ricoMapDays(),sig=days.map(d=>d.date).join()+ricoMapType+(nationalScanLastPack?.days?.[0]?.pts?.[0]?.tx??'');
@@ -5609,7 +5616,7 @@ async function ricoRenderMap(){
  try{await ricoEnsureMap();ricoDrawMapMarkers()}catch(e){status.textContent='De kaartondergrond is niet beschikbaar ('+e.message+').'}
 }
 function ricoMapSync(){const sel=document.getElementById('ricomapDay');if(!sel)return;const days=ricoMapDays(),old=sel.value;sel.innerHTML=days.map(d=>'<option value="'+d.date+'">'+dayShort(d.date)+'</option>').join('');if(days.some(d=>d.date===old))sel.value=old;ricoRenderMap().catch(console.warn)}
-document.getElementById('rmPlay')?.addEventListener('click',ricoMapPlay);
+document.getElementById('kaartPlay')?.addEventListener('click',ricoMapPlay);
 (function placeMap(n){const g=document.getElementById('rv67Forecast'),m=document.getElementById('ricoMapSection');if(!m)return;if(g){if(g.nextElementSibling!==m)g.after(m)}else if(n<20)setTimeout(()=>placeMap(n+1),250)})(0);
 document.getElementById('rmReset')?.addEventListener('click',()=>{ricoMapTouched=false;ricoFitMap();ricoDrawMapMarkers()});
 document.addEventListener('DOMContentLoaded',()=>{ricoMapSync();});
@@ -6702,11 +6709,92 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .dark #ricoMotionPanel .rm-status,.dark #ricoMotionPanel .rm-model-note{background:#24404f!important}
 .dark #rv60Tools{background:#16242f!important;border-color:#33505f!important;color:#d5e4ef}
 </style>
+<style id="ricoRecordsCss">
+#ricoRecords h2{font-size:18px;margin:0}#ricoRecords h3{font-size:15px;margin:16px 0 8px}
+.rrLijst{display:grid;gap:8px}.rrItem{border:1px solid #e3d9b8;border-left:5px solid #c9a227;border-radius:12px;padding:10px 12px;background:#fffbee;font-size:14px;line-height:1.45}
+.rrItem.rrSterk{border-color:#eab4a6;border-left-color:#c8322f;background:#fff3ef}.rrItem b{font-size:15px}
+.rrMerk{display:inline-block;font-size:12px;font-weight:800;border-radius:20px;padding:2px 9px;background:#f3e4ae;color:#5d4a00;margin-left:6px}.rrSterk .rrMerk{background:#c8322f;color:#fff}
+.rrVerder>summary{cursor:pointer;font-weight:750;font-size:15px;padding:14px 0 10px}
+#climateStoriesPanel .ricoTidyBody>.rv65-fold>summary{display:none}
+.rrGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rrVak{border:1px solid #d5e3ec;border-radius:12px;padding:10px;background:#f6fafc;min-width:0}
+.rrVak small{display:block;font-size:12px;color:#51697a;line-height:1.35}.rrVak strong{display:block;font-size:22px;margin:2px 0;color:#17344a}
+@media(max-width:620px){.rrGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dark .rrItem{background:#2c2a1c;border-color:#5d5530;color:#f2ecd6}.dark .rrItem.rrSterk{background:#3a221f;border-color:#7a4038;border-left-color:#e8675a;color:#ffe9e4}
+.dark .rrVak{background:#20343f;border-color:#33505f}.dark .rrVak strong{color:#eaf5fc}.dark .rrVak small{color:#b9cddb}
+</style>
+<script id="ricoRecordsJs">
+/* Verwachte dagrecords (De Bilt) en landelijke extremen. Alleen gegevens die al geladen zijn. */
+(()=>{
+ const E=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const g1=v=>v.toFixed(1).replace('.',',').replace('-','−'),fin=Number.isFinite;
+ const dag=d=>new Date(d+'T12:00:00').toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+ const kort=d=>new Date(d+'T12:00:00').toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'}).replaceAll('.','');
+ const vooruit=d=>Math.round((new Date(d+'T12:00:00Z')-new Date(nlToday()+'T12:00:00Z'))/864e5);
+ // Vier dagrecords: hoe ver zit de verwachting er nog vanaf (negatief = record gebroken)?
+ function records(rows,rec){
+  const uit=[];let dichtst=null;
+  for(const r of rows){const R=rec[r.date.slice(5).replace('-','')];if(!R)continue;
+   for(const [naam,record,v,uiterst,hoog] of [
+     ['hoogste maximum',R.txHi,r.max,r.txHigh,true],['laagste maximum',R.txLo,r.max,r.txLow,false],
+     ['hoogste minimum',R.tnHi,r.min,r.tnHigh,true],['laagste minimum',R.tnLo,r.min,r.tnLow,false]]){
+    if(!record||!fin(v))continue;
+    const gat=hoog?record.value-v:v-record.value,gatUiterst=fin(uiterst)?(hoog?record.value-uiterst:uiterst-record.value):gat;
+    const x={date:r.date,naam,record,v,uiterst,gat,hoog,eenheid:'°'};
+    if(!dichtst||gat<dichtst.gat)dichtst=x;
+    // Gelijk aan het record telt niet als breken; afronding op tienden.
+    if(gat<-.05)uit.push({...x,soort:0});
+    else if(gatUiterst<0&&gat<=2)uit.push({...x,soort:1});
+    else if(gat<=1)uit.push({...x,soort:2});
+    else if(gatUiterst<0&&gat<=4)uit.push({...x,soort:3});
+   }
+   if(R.rh&&fin(r.precip)&&r.precip>=R.rh.value*.75)uit.push({date:r.date,naam:'meeste neerslag in een etmaal',record:R.rh,v:r.precip,gat:R.rh.value-r.precip,hoog:true,eenheid:' mm',soort:r.precip>R.rh.value?0:2});
+  }
+  uit.sort((a,b)=>a.soort-b.soort||a.date.localeCompare(b.date));return {uit,dichtst};
+ }
+ const merk=x=>{const ver=vooruit(x.date)>7;return x.soort===0?(ver?'record in beeld':'record verwacht'):x.soort===1?'record mogelijk':x.soort===2?'dichtbij':'alleen een uitschieter'};
+ const regel=x=>`<div class="rrItem${x.soort===0?' rrSterk':''}"><b>${E(dag(x.date).replace(/^./,c=>c.toUpperCase()))}</b><span class="rrMerk">${merk(x)}</span><br>${E(x.naam.replace(/^./,c=>c.toUpperCase()))}: verwachting <b>${g1(x.v)}${x.eenheid}</b>, record ${g1(x.record.value)}${x.eenheid} (${x.record.year})${x.soort===1||x.soort===3?`<br>De uiterste modeluitkomst is ${g1(x.uiterst)}°.`:''}${vooruit(x.date)>7?'<br>Dit is nog ver vooruit en dus onzeker.':''}</div>`;
+ function landelijk(days){
+  const vak=(naam,key,mode,eenheid,drempel)=>{
+   let b=null;for(const d of days){const x=nsExtreme(d.pts||[],key,mode);if(x&&fin(x[key])&&(!b||(mode==='max'?x[key]>b.v:x[key]<b.v)))b={v:x[key],x,date:d.date}}
+   if(!b||(drempel!==undefined&&b.v<drempel))return '';
+   const m=(b.x.modelVals||[]).map(o=>o[key]).filter(fin),lo=Math.min(...m),hi=Math.max(...m);
+   const spreiding=m.length>=2&&Math.round(lo)!==Math.round(hi)?`${m.length} modellen: ${Math.round(lo)} tot ${Math.round(hi)}`:m.length===1?'1 model, dus onzeker':m.length?`${m.length} modellen eens`:'';
+   return `<div class="rrVak"><small>${naam}</small><strong>${key==='gust'?Math.round(b.v):key==='rain'||key==='snow'?Math.round(b.v):String(Math.round(b.v)).replace('-','−')}${eenheid}</strong><small>${E(nsArea(b.x))}<br>${kort(b.date)}${spreiding?`<br>${spreiding}`:''}</small></div>`};
+  return vak('Hoogste maximum','tx','max','°')+vak('Laagste maximum','tx','min','°')+vak('Hoogste minimum','tn','max','°')+vak('Laagste minimum','tn','min','°')+vak('Natste dag','rain','max',' mm',1)+vak('Zwaarste windstoot','gust','max',' km/u',40)+vak('Meeste sneeuw','snow','max',' cm',1);
+ }
+ let bezig=false,nogmaals=false;
+ async function teken(){
+  const p=document.getElementById('ricoRecords');if(!p)return;if(bezig){nogmaals=true;return}bezig=true;
+  try{
+   const morgen=isoDatePlus(nlToday(),1);let html='';
+   const rows=(typeof lastRows!=='undefined'&&Array.isArray(lastRows)?lastRows:[]).filter(r=>r.date>=morgen&&r.date<=isoDatePlus(nlToday(),15));
+   if(rows.length&&storyLocationOk()&&$('model')?.value==='mix'){
+    const rec=await loadDeBiltDailyRecords();html+='<h3>Dagrecords De Bilt · 15 dagen vooruit</h3>';
+    if(!rec)html+='<div class="note">De recordreeks van het KNMI is nu niet bereikbaar.</div>';
+    else{const {uit,dichtst}=records(rows,rec);
+     html+=uit.length?`<div class="rrLijst">${uit.slice(0,6).map(regel).join('')}</div>`:`<div class="note">Er komt geen dagrecord in zicht.${dichtst?` Het dichtst in de buurt: ${E(dag(dichtst.date))}, ${dichtst.naam} ${g1(dichtst.v)}° tegen een record van ${g1(dichtst.record.value)}° (${dichtst.record.year}).`:''}</div>`;
+     html+='<div class="note" style="margin-top:8px">Verwachting voor de gekozen plaats, vergeleken met de metingen in De Bilt sinds 1901. Het echte verschil kan een paar tienden afwijken.</div>'}
+   }else if(rows.length)html+='<div class="note">Dagrecords van De Bilt verschijnen als je Houten of De Bilt kiest, met de modelmix.</div>';
+   const days=(nationalScanLastPack?.days||[]).filter(d=>d.date>=morgen&&(d.coverage??1)>=.35).slice(0,10);
+   for(const [titel,deel] of [['Landelijke extremen · dag 1 tot en met 5',days.slice(0,5)],['Verder vooruit · dag 6 tot en met 10, onzeker',days.slice(5)]]){const t=deel.length?landelijk(deel):'';if(t)html+=titel.startsWith('Verder')?`<details class="rrVerder"${document.querySelector('.rrVerder')?.open?' open':''}><summary>${titel}</summary><div class="rrGrid">${t}</div></details>`:`<h3>${titel}</h3><div class="rrGrid">${t}</div>`}
+   p.hidden=!html;const vol='<h2>🏆 Records en extremen</h2>'+html;if(p.dataset.vorig!==vol){p.innerHTML=vol;p.dataset.vorig=vol}
+  }catch(e){console.warn('Records en extremen',e)}finally{bezig=false;if(nogmaals){nogmaals=false;teken()}}
+ }
+ function start(){
+  if(document.getElementById('ricoRecords'))return;const res=document.getElementById('results');if(!res)return;
+  const p=document.createElement('section');p.id='ricoRecords';p.className='panel';p.hidden=true;res.before(p);
+  let t=0;const straks=()=>{clearTimeout(t);t=setTimeout(teken,500)};
+  const o=new MutationObserver(straks);o.observe(res,{childList:true});const n=document.getElementById('nationalScanDays');if(n)o.observe(n,{childList:true});
+  document.getElementById('model')?.addEventListener('change',straks);straks();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 <script id="rwRustig">
 /* v102: het startscherm toont alleen de hoofdzaken. Alles daarbuiten staat ingeklapt onder 'Meer'. */
 (()=>{
  const $i=id=>document.getElementById(id);
- const hoofd=['rv67Forecast','ricoMapSection','results','rwMeerDagen','weatherTextPanel','warningPanel','ricoMotionPanel','longRangePanel','gfsPanel','rwMeer'];
+ const hoofd=['rv67Forecast','ricoMapSection','rv91Randstad','ricoRecords','results','rwMeerDagen','weatherTextPanel','climateStoriesPanel','ricoMotionPanel','warningPanel','longRangePanel','gfsPanel','rwMeer'];
  const nov=new Date().getMonth()===10;
  const groepen=[
   ['rwGWeer','🌦️ Meer weer','Neerslagsom, Randstad, landelijke scan, stormkans kust, meteogrammen, favorieten',['ricoRainStorm','ricoRandstadOverview','nationalScanPanel','ricoCoastStorm','rwMeteoBox','favMiniPanel','comparePanel']],
@@ -6714,7 +6802,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   ['rwGKlimaat','🌡️ Klimaat en records','Normaalwaarden, KNMI-stations en ranglijsten',['climatePanel','stationStatsPanel',...(nov?['ricoFrostNov']:[])]],
   ['rwGEnergie','⚡ Energie en zonnepanelen','Zonopbrengst, stroomprijzen en batterij',['ricoEnergyPanel']],
   ['rwGTechniek','⚙️ Techniek','Modelstatus, uitleg van de modelmix en diagnose',['modelStatusPanel','rwMixUitleg','rv60Tools']],
-  ['rwGDubbel','🗃️ Opgeruimd','Overzichten en analyses die hierboven grotendeels al staan',['rv91Randstad','todayGlancePanel','overviewPanel','todayTomorrowPanel','signal10Panel','assistantPanel','smartBriefPanel','climateStoriesPanel','editorialDeskPanel','v95InsightPanel','v97Cockpit','smartCockpit','fineSignalsPanel','ensembleMixPanel','practicalPanel','changesPanel','fivePreviewPanel','smartOutlookPanel',...(nov?[]:['ricoFrostNov'])]]
+  ['rwGDubbel','🗃️ Opgeruimd','Overzichten en analyses die hierboven grotendeels al staan',['todayGlancePanel','overviewPanel','todayTomorrowPanel','signal10Panel','assistantPanel','smartBriefPanel','editorialDeskPanel','v95InsightPanel','v97Cockpit','smartCockpit','fineSignalsPanel','ensembleMixPanel','practicalPanel','changesPanel','fivePreviewPanel','smartOutlookPanel',...(nov?[]:['ricoFrostNov'])]]
  ];
  function maak(){
   const res=$i('results');if(!res||$i('rwMeer'))return;
@@ -6723,11 +6811,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const b=document.createElement('button');b.id='rwMeerDagen';b.type='button';b.className='ghost';b.hidden=true;
   b.addEventListener('click',()=>{const kort=res.classList.toggle('rwKort');knop();if(kort)res.scrollIntoView({block:'start'})});
   res.classList.add('rwKort');res.after(b,s);
+  // Dubbel ingeklapte blokken in een keer openen.
+  document.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.classList?.contains('ricoTidyDetails')){const n=d.querySelector('.ricoTidyBody>details');if(n&&!n.open)n.open=true}},true);
   s.addEventListener('toggle',e=>{if(e.target.open&&e.target.classList.contains('rwGroep'))setTimeout(()=>window.dispatchEvent(new Event('resize')),120)},true);
   // Een knop elders kan naar een ingeklapt onderdeel springen: klap het dan eerst open.
   const spring=Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView=function(...a){for(let p=this.closest('.rwGroep');p;p=p.parentElement?.closest('details'))p.open=true;return spring.apply(this,a)};
   $i('jumpGfs')?.addEventListener('click',()=>{const d=$i('gfsPanel')?.querySelector(':scope>details');if(d)d.open=true},true);
+  // Klimaatverhalen staan de eerste keer open; daarna geldt je eigen keuze.
+  try{const d=document.querySelector('#climateStoriesPanel>.ricoTidyDetails');if(d&&localStorage.getItem('rico-v44-open-climateStoriesPanel')===null)d.open=true}catch(e){}
   const uitleg=[...document.querySelectorAll('.wrap>section.panel:not([id])')].find(x=>x.textContent.trim().startsWith('Kernmodelmix'));if(uitleg)uitleg.id='rwMixUitleg';
  }
  function knop(){const b=$i('rwMeerDagen'),res=$i('results');if(!b)return;const n=res.querySelectorAll(':scope>.card').length;const h=n<=7;if(b.hidden!==h)b.hidden=h;const t=res.classList.contains('rwKort')?`Toon ook dag 8 tot en met ${n}`:'Toon alleen de eerste week';if(b.textContent!==t)b.textContent=t}
@@ -6757,7 +6849,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script id="rwNavScript">
 /* v101.3: een navigatiebalk. Vijf hoofdonderdelen, de rest achter 'Meer'. */
 (()=>{
- const main=[['🌤️ Vandaag','nowPanel'],['🗺️ Weerkaart','ricoMapSection'],['📅 Dagen','results'],['📝 Weerbericht','weatherTextPanel'],['📈 Pluimen','ricoMotionPanel'],['🗂️ Meer','rwMeer']];
+ const main=[['🗺️ Weerkaart','ricoMapSection'],['📅 Dagen','results'],['📝 Weerbericht','weatherTextPanel'],['📈 Pluimen','ricoMotionPanel'],['🏆 Records','ricoRecords'],['🗂️ Meer','rwMeer']];
  const more=[];
  function go(id){
   let t=document.getElementById(id);if(!t)return;
@@ -6836,11 +6928,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    host=document.createElement('section');host.id='rv67Forecast';host.setAttribute('aria-label','Visuele meerdaagse modelmixverwachting');
    host.innerHTML='<div class="rv67-head"><div><strong id="rv89Title">📈 Modelmix in beeld · 10 dagen</strong><div class="rv67-sub">Temperatuur en neerslag · altijd vanaf morgen</div></div><div class="rv67-actions"><button type="button" id="rv89Days" aria-label="Wissel tussen 10 en 15 dagen">15 dagen tonen</button><button type="button" id="rv67Details">Dagdetails ↓</button></div></div><div id="rv67Graph" class="rv67-graph" tabindex="0" aria-label="Horizontaal schuifbare weersverwachting"></div><div class="rv67-legend">Boven de balk: maximumtemperatuur. Onder de balk: minimumtemperatuur. De neerslag staat onderaan. Vanaf dag 7 zie je een bandbreedte in plaats van één getal. Schuif horizontaal voor meer dagen; vanaf dag 11 is de verwachting indicatiever.</div>';
    results.parentNode.insertBefore(host,results);
-   var randHost=document.createElement('section');randHost.id='rv91Randstad';randHost.className=host.className;randHost.setAttribute('aria-label','Modelmix in beeld voor de Randstad');randHost.innerHTML='<div class="rv67-head"><div><strong id="rv91RandstadTitle">🏙️ Randstad · modelmix in beeld</strong><div class="rv67-sub">Regionale medianen van Randstad-kust, -west en -oost · alleen beschikbare scanwaarden</div></div></div><div class="rv67-actions"><button type="button" id="rv93RandstadDownload">⬇ Download Randstadgrafiek (PNG)</button></div><div id="rv93RandstadStatus" class="rv67-sub" aria-live="polite"></div><div id="rv91RandstadGraph" class="rv67-graph" tabindex="0" aria-label="Randstad temperatuur en neerslag"></div><div class="rv67-legend">Regionale modelmix · maxima, minima en neerslag. Ontbrekende dagen worden niet ingevuld.</div>';
+   var randHost=document.createElement('section');randHost.id='rv91Randstad';randHost.className=host.className;randHost.setAttribute('aria-label','Modelmix in beeld voor de Randstad');randHost.innerHTML='<div class="rv67-head"><div><strong id="rv91RandstadTitle">🏙️ Randstad · modelmix in beeld</strong><div class="rv67-sub">Regionale medianen van Randstad-kust, -west en -oost · alleen beschikbare scanwaarden</div></div></div><div class="rv67-actions"><button type="button" id="rwRandDagen">15 dagen tonen</button><button type="button" id="rv93RandstadDownload">⬇ Download Randstadgrafiek (PNG)</button></div><div id="rv93RandstadStatus" class="rv67-sub" aria-live="polite"></div><div id="rv91RandstadGraph" class="rv67-graph" tabindex="0" aria-label="Randstad temperatuur en neerslag"></div><div class="rv67-legend">Regionale modelmix · maxima, minima en neerslag. Ontbrekende dagen worden niet ingevuld.</div>';
    host.insertAdjacentElement('afterend',randHost);
    document.getElementById('rv93RandstadDownload').addEventListener('click',downloadRandstadGraph);
    document.getElementById('rv67Details').addEventListener('click',function(){results.scrollIntoView({behavior:'smooth',block:'start'})});
-   document.getElementById('rv89Days').addEventListener('click',function(){dayCount=dayCount===10?15:10;prevKey='';draw()});
+   document.getElementById('rv89Days').addEventListener('click',function(){dayCount=dayCount===10?15:10;prevKey='';draw()});document.getElementById('rwRandDagen')?.addEventListener('click',function(){dayCount=dayCount===10?15:10;prevKey='';draw()});
   }
   draw();
   var obs=new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;draw()})});
@@ -6880,7 +6972,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   key+='|randstad:'+regionRows.map(r=>[r.date,r.max,r.min,r.precip,r.sun].join(':')).join('|');
   if(key===prevKey)return;prevKey=key;
   var title=document.getElementById('rv89Title');if(title)title.textContent='📈 Modelmix in beeld · '+rows.length+' dagen';
-  var btn=document.getElementById('rv89Days');if(btn)btn.textContent=dayCount===10?'15 dagen tonen':'10 dagen tonen';
+  var btn=document.getElementById('rv89Days');if(btn)btn.textContent=dayCount===10?'15 dagen tonen':'10 dagen tonen';var btnR=document.getElementById('rwRandDagen');if(btnR)btnR.textContent=dayCount===10?'15 dagen tonen':'10 dagen tonen';
   var max=Math.max(1,...rows.map(r=>Math.max(0,num(r.max)||0)));var min=Math.min(0,...rows.map(r=>num(r.min)||0));var range=Math.max(4,max-min);
   var rainMax=Math.max(1,...rows.map(r=>Math.max(0,num(r.precip)||0)));
   var frag=document.createDocumentFragment();
@@ -7477,14 +7569,14 @@ async function load(){
  try{
   const desired=selected==='compare'?['ecmwf_ifs025_ensemble','ncep_gefs05']:[selected];
   const runs=await Promise.allSettled(desired.map(model=>getEnsembleDataset(model,{allowNetwork:true,days:Math.min(Number(get('rmDays')),ensembleForecastDays(model))})));
-  const available=runs.map((r,i)=>r.status==='fulfilled'?{h:r.value.h,times:r.value.times||r.value.h?.time||[],label:ensembleModels[desired[i]],run:typeof storedRunText==='function'?storedRunText(r.value):'laatste run',cached:r.value.source!=='nieuw',fetchError:r.value.fetchError||null,model:desired[i]}:null);
+  const available=runs.map((r,i)=>r.status==='fulfilled'?{h:r.value.h,times:r.value.times||r.value.h?.time||[],label:ensembleModels[desired[i]],run:typeof storedRunText==='function'?storedRunText(r.value):'laatste run',cached:r.value.source!=='nieuw',bevestigd:r.value.source==='cache'&&!!r.value.meta,fetchError:r.value.fetchError||null,model:desired[i]}:null);
   ensemble=available[0];comparison=selected==='compare'?available[1]:null;
   if(!ensemble&&comparison){ensemble=comparison;comparison=null;}
   if(!ensemble)throw Error(runs.map(r=>r.status==='rejected'?r.reason?.message:'').filter(Boolean).join('; ')||'Geen ensembles beschikbaar');
   plot();const v=getSeries();const ready=!!v&&!v.missing;
   el('rmPlay').disabled=!ready;el('rmImage').disabled=!ready;el('rmVideo').disabled=!ready||!(window.MediaRecorder&&canvas.captureStream);
   const compareText=selected==='compare'?(comparison?' · twee afzonderlijke ensemblemediaanlijnen':' · één ensemble beschikbaar; vergelijking onvolledig'):'';
-  const stale=ensemble.cached?' · laatst opgeslagen gegevens (nieuwere run niet bevestigd)':' · nieuwste opgehaalde gegevens';
+  const stale=ensemble.bevestigd?' · dit is de nieuwste run':ensemble.cached?' · laatst opgeslagen gegevens (nieuwere run niet bevestigd)':' · nieuwste opgehaalde gegevens';
   const issue=available.filter(x=>x?.fetchError).map(x=>x.fetchError).join(' / ');
   show(`${ensemble.label}${compareText} · ${ensemble.run}${v?.missing?' · '+v.missing:''}${stale}${issue?' · verversen niet gelukt: '+issue:''}`);
  }catch(e){ensemble=null;comparison=null;plot();show('Geen bruikbare ensemblegegevens: '+e.message);el('rmPlay').disabled=true;el('rmImage').disabled=true;el('rmVideo').disabled=true}finally{el('rmLoad').disabled=false;motionLoading=false}
