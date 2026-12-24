@@ -787,7 +787,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v101.4</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v101.5</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -1482,7 +1482,7 @@ function centralForecastText(r){
  if(rain<0.1){
    let base=({sun:'Veel zon',mostly_sunny:'Vrij zonnig',partly:'Zon en wolken',mostly_cloudy:'Veel bewolking, weinig zon',cloud:'Geheel bewolkt'})[t]||'Veel bewolking';
    // Alleen bij een duidelijke minderheid (maar droge mediaan) kort nuanceren.
-   if(dayPop>=40)return base+(dayPop>=60?', kans op een bui':', kleine kans op een bui');
+   if(dayPop>=40)return base+(dayPop>=50?', kans op een bui':', kleine kans op een bui');
    return base;
  }
  if(t==='rain')return 'Perioden met regen';
@@ -2559,39 +2559,132 @@ function ricoweerHourTempDuiding(rows,date){
  return whole&&Math.abs(whole.delta)>=3?whole.text:'';
 }
 
-function dayPartSummary(rows,label,h0,h1,date=null){
+// v101.5: een berekening per dagdeel voor symbool, tekst en paraplu-advies.
+// Nat = minstens 0,1 mm in dat dagdeel; share = aandeel modellen; mm = mediaan van de modelsommen.
+const RICO_PARTS=[['nacht',0,6],['ochtend',6,12],['middag',12,18],['avond',18,24]];
+function ricoSunTimes(date){
+ const len=ricoDaylightHours(date,Number($('lat')?.value)||52.1);if(!Number.isFinite(len))return null;
+ const off=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',hourCycle:'h23'}).format(new Date(date+'T12:00:00Z')))-12;
+ const noon=12+off-(Number($('lon')?.value)||5.1)/15;return {up:noon-len/2,down:noon+len/2};
+}
+function ricoPartInfo(rows,arrays,h0,h1,date){
+ const hour=r=>+String(r.time||'').slice(11,13),q=(rows||[]).filter(r=>hour(r)>=h0&&hour(r)<h1);if(!q.length)return null;
+ const hours=new Set(q.map(hour)),sums=[],suns=[];
+ for(const a of arrays||[]){const m=a.filter(r=>hours.has(hour(r))&&(!date||String(r.time).slice(0,10)===date));if(!m.length)continue;sums.push(m.reduce((s,r)=>s+(Number(r.precip)||0),0));suns.push(m.reduce((s,r)=>s+(Number(r.sun)||0),0))}
+ const mm=sums.length?modelMedianValue(sums):q.reduce((s,r)=>s+(Number(r.precip)||0),0);
+ const share=sums.length?Math.round(100*sums.filter(v=>v>=.095).length/sums.length):Math.max(0,...q.map(r=>Number(r.rainPct)||0));
+ const level=share>=50&&mm>=.095?'wet':share>=25?'small':'dry';
+ const cl=q.map(r=>r.cloud).filter(Number.isFinite),cloud=cl.length?cl.reduce((a,b)=>a+b,0)/cl.length:null;
+ const st=date?ricoSunTimes(date):null,first=Math.min(...hours),last=Math.max(...hours)+1,light=st?Math.max(0,Math.min(last,st.down)-Math.max(first,st.up)):0;
+ const sun=suns.length?modelMedianValue(suns):null,dark=st?light<(last-first)/4:(h0<6||h0>=18);
+ let sky=ricoHourlyCloudSky(cloud);if(!dark&&Number.isFinite(sun)&&light>=1)sky=ricoSunSky(sun/light)||sky;
+ return {mm,share,level,cloud,sun,dark,sky};
+}
+function ricoDayParts(rows,arrays,date){return RICO_PARTS.map(([name,a,b])=>({name,...(ricoPartInfo(rows,arrays,a,b,date)||{none:true})})).filter(x=>!x.none)}
+function ricoPartIcon(p,codes=[]){
+ const share=f=>codes.length?codes.filter(f).length/codes.length:0;
+ if(share(c=>c>=95)>=.3)return '⛈️';
+ if(p.level==='wet'){if(share(c=>(c>=71&&c<=77)||c===85||c===86)>=.5)return '🌨️';return p.dark||p.sky?.type==='cloud'?'🌧️':'🌦️'}
+ if(p.dark)return Number.isFinite(p.cloud)&&p.cloud>=60?'☁️':'🌙';
+ return p.sky?.icon||'☁️';
+}
+function ricoJoin(a){return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' en '+a.at(-1)}
+function ricoRainText(parts,today){
+ const names=f=>parts.filter(f).map(p=>p.name),sure=names(p=>p.level==='wet'&&p.share>=80),maybe=names(p=>p.level==='wet'&&p.share<80),small=names(p=>p.level==='small'),dry=names(p=>p.level==='dry');
+ const all=a=>a.length===parts.length&&parts.length>1,whole=today?'De rest van de dag':'De hele dag',out=[];
+ if(!sure.length&&!maybe.length){
+  if(!small.length)return today?'Het blijft waarschijnlijk droog.':'Het blijft de hele dag waarschijnlijk droog.';
+  return all(small)?'Het is overwegend droog, maar een enkele bui is mogelijk.':`Het is overwegend droog, maar in de ${ricoJoin(small)} is een enkele bui mogelijk.`;
+ }
+ if(all(sure))return `${whole} valt er van tijd tot tijd regen.`;
+ if(all(maybe))return `${whole} is er kans op regen.`;
+ if(sure.length)out.push(`In de ${ricoJoin(sure)} valt er waarschijnlijk regen${maybe.length?`; in de ${ricoJoin(maybe)} is er kans op regen`:''}.`);
+ else out.push(`In de ${ricoJoin(maybe)} is er kans op regen.`);
+ if(small.length)out.push(`In de ${ricoJoin(small)} is een enkele bui mogelijk.`);
+ if(dry.length)out.push(`De ${ricoJoin(dry)} ${dry.length>1?'verlopen':'verloopt'} waarschijnlijk droog.`);
+ return out.join(' ');
+}
+function dayPartSummary(rows,label,h0,h1,date=null,arrays=[]){
  const a=rows.filter(r=>{const h=+r.time.slice(11,13);return h>=h0&&h<h1});if(!a.length)return '';
- const temps=a.map(r=>r.temp).filter(Number.isFinite),p=a.reduce((x,r)=>x+(r.precip||0),0),pct=Math.max(0,...a.map(r=>r.rainPct||0)),codes=a.map(r=>r.code).filter(Number.isFinite);
- const winds=a.map(r=>r.wind).filter(Number.isFinite),dirs=a.map(r=>r.dir).filter(Number.isFinite),press=a.map(r=>saneMsl(r.pressure)).filter(Number.isFinite),gusts=a.map(r=>r.gust).filter(Number.isFinite),clouds=a.map(r=>r.cloud).filter(Number.isFinite),dews=a.map(r=>r.dew).filter(Number.isFinite);
+ const avg=k=>{const v=a.map(r=>r[k]).filter(Number.isFinite);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):null};
+ const temps=a.map(r=>r.temp).filter(Number.isFinite),dirs=a.map(r=>r.dir).filter(Number.isFinite),press=a.map(r=>saneMsl(r.pressure)).filter(Number.isFinite),gusts=a.map(r=>r.gust).filter(Number.isFinite),vis=a.map(r=>r.visibility).filter(Number.isFinite);
  const circ=arr=>{if(!arr.length)return null;let x=0,y=0;for(const d of arr){const z=d*Math.PI/180;x+=Math.cos(z);y+=Math.sin(z)}return(Math.atan2(y,x)*180/Math.PI+360)%360};
- const tfirst=temps.length?Math.round(temps[0]):null,tlast=temps.length?Math.round(temps[temps.length-1]):null,code=dominantHourlyCode(codes);let wx=hourEmoji({code,precip:p,time:(date||'2000-01-01')+'T'+String(h0).padStart(2,'0')+':00'});
- // Ochtend is een dagdeel: toon hier nooit een maan, ook niet als 06:00 nog voor zonsopkomst ligt.
- if(label==='Ochtend'){if(p>=.05)wx='🌦️';else if(code<=1)wx='☀️';else if(code<=3)wx='🌤️';else wx='☁️'}
- // Avondicoon volgt de echte zonsondergang. Na zonsondergang nooit maan + wolk combineren:
- // helder = maan, bewolkt = wolk, neerslag = neerslagsymbool.
- if(label==='Avond'&&date){const ss=sunsetMinutesForDate(date),nightShare=Number.isFinite(ss)?Math.max(0,Math.min(360,1440-Math.max(1080,ss)))/360:0;if(nightShare>.5){if(p>=.05)wx='🌧️';else if(code<=1)wx='🌙';else if(code<=3)wx='☁️';else wx='☁️'}}
- const wind=winds.length?Math.round(winds.reduce((x,y)=>x+y,0)/winds.length):null,dir=circ(dirs),pressure=press.length?Math.round(press.reduce((x,y)=>x+y,0)/press.length):null,gust=gusts.length?Math.round(Math.max(...gusts)):null,cloud=clouds.length?Math.round(clouds.reduce((x,y)=>x+y,0)/clouds.length):null,dew=dews.length?Math.round(dews.reduce((x,y)=>x+y,0)/dews.length):null,vis=a.map(r=>r.visibility).filter(Number.isFinite),hum=a.map(r=>r.humidity).filter(Number.isFinite),minVis=vis.length?Math.min(...vis):null,maxHum=hum.length?Math.max(...hum):null,mist=!!date&&strictMistSignal(date)&&Number.isFinite(minVis)&&minVis>0&&minVis<1500; 
- const rain=p>=.05?`💧 ${p.toFixed(1).replace('.',',')} mm${pct?` · ${pct}% modellen nat`:''}`:'💧 droog';
+ const tfirst=temps.length?Math.round(temps[0]):null,tlast=temps.length?Math.round(temps.at(-1)):null,p=ricoPartInfo(rows,arrays,h0,h1,date),wx=ricoPartIcon(p,a.map(r=>r.code).filter(Number.isFinite));
+ const wind=avg('wind'),dir=circ(dirs),pressure=press.length?Math.round(press.reduce((x,y)=>x+y,0)/press.length):null,gust=gusts.length?Math.round(Math.max(...gusts)):null,cloud=avg('cloud'),dew=avg('dew'),minVis=vis.length?Math.min(...vis):null,mist=!!date&&strictMistSignal(date)&&Number.isFinite(minVis)&&minVis>0&&minVis<1500;
+ const mm=p.mm.toFixed(1).replace('.',','),rain=p.level==='wet'?`💧 ${mm} mm · ${p.share}% van de modellen`:p.level==='small'?`💧 enkele bui mogelijk · ${p.share}% van de modellen`:'💧 droog';
  const tTrend=ricoweerHourTempTrend(a,label);
  return `<div class="dayPart"><b>${label}</b><div class="partIcon">${wx}</div><div class="partTemp">${Number.isFinite(tfirst)?tfirst+'°':'—'}${Number.isFinite(tlast)&&tlast!==tfirst?' → '+tlast+'°':''}</div>${tTrend?`<div class="partTrend" style="font-size:12px;line-height:1.4;margin:5px 0">🌡️ ${tTrend.text}</div>`:''}<div class="partMeta">${rain}<br>💨 ${Number.isFinite(wind)?bftText(wind):'—'} ${compass(dir)}<br>◉ ${Number.isFinite(pressure)?pressure+' hPa MSL':'—'}${Number.isFinite(gust)&&gust>=35?`<br>💨 stoten ${gust} km/u`:''}${Number.isFinite(cloud)?` · ☁️ ${cloud}%`:''}${Number.isFinite(dew)?`<br>💧 dauwpunt ${dew}°`:''}${mist?`<br>🌫️ mistsignaal`:''}</div>${mistPartIndicator(a)}</div>`;
 }
-function dayAdviceCards(dayMix,rows,dew,gust,date=null){
+function ricoUmbrella(parts,today){
+ const p=parts.filter(x=>today||x.name!=='nacht'),wet=p.filter(x=>x.level==='wet').map(x=>x.name),small=p.filter(x=>x.level==='small').map(x=>x.name);
+ if(wet.length)return ['rain',wet.length===1&&wet[0]==='avond'?'☂️ ’s Avonds paraplu mee':'☂️ Paraplu mee',`Kans op regen in de ${ricoJoin(wet)}.`];
+ if(small.length)return ['ok','🌂 Paraplu als voorzorg',`Een enkele bui is mogelijk in de ${ricoJoin(small)}.`];
+ return ['ok','☂️ Geen paraplu nodig',today?'De resterende uren verlopen waarschijnlijk droog.':'Overdag en ’s avonds blijft het waarschijnlijk droog.'];
+}
+function ricoWindText(rows,wind,dir,gust,maxGust){
+ if(!Number.isFinite(wind))return '';
+ const force=b=>b<=0?'nauwelijks':b<=2?'zwakke':b<=4?'matige':b===5?'vrij krachtige':b===6?'krachtige':b===7?'harde':b===8?'stormachtige':'zware',from={N:'noorden',NO:'noordoosten',O:'oosten',ZO:'zuidoosten',Z:'zuiden',ZW:'zuidwesten',W:'westen',NW:'noordwesten'};
+ const part=(a,b)=>{const q=rows.filter(r=>{const h=+String(r.time||'').slice(11,13);return h>=a&&h<b&&Number.isFinite(r.wind)});if(!q.length)return null;let x=0,y=0,n=0;for(const r of q)if(Number.isFinite(r.dir)){x+=Math.cos(r.dir*Math.PI/180);y+=Math.sin(r.dir*Math.PI/180);n++}return {b:beaufort(q.reduce((s,r)=>s+r.wind,0)/q.length),d:n?compass((Math.atan2(y,x)*180/Math.PI+360)%360):null}};
+ const ps=[part(6,12),part(12,18),part(18,24)].filter(Boolean),f=ps[0]||{b:beaufort(wind),d:compass(dir)},l=ps.at(-1)||f,where=d=>from[d]?` uit het ${from[d]}`:'';
+ let s=f.b<=0?'Er staat nauwelijks wind':`Er staat een ${force(f.b)} wind${where(f.d)} (${f.b} Bft)`;const ch=[];
+ if(l.d&&f.d&&l.d!==f.d&&from[l.d])ch.push(`draait naar het ${from[l.d]}`);if(l.b!==f.b)ch.push(`${l.b>f.b?'toeneemt':'afneemt'} naar ${l.b} Bft`);
+ if(ch.length)s+=`, die in de loop van de dag ${ch.join(' en ')}`;s+='.';
+ if(Number.isFinite(gust)&&gust>=45)s+=` Windstoten kunnen oplopen tot ongeveer <strong>${Math.round(gust/5)*5} km/u</strong>${Number.isFinite(maxGust)&&maxGust-gust>=10?`; het hoogste model geeft ${Math.round(maxGust/5)*5} km/u`:''}.`;
+ else if(Number.isFinite(maxGust)&&maxGust>=60)s+=` Eén of meer modellen geven windstoten tot ${Math.round(maxGust/5)*5} km/u.`;
+ return s;
+}
+function buildDayNarrative(date,dayMix,rows,arrays,wind,dir,gust,dew){
+ if(!dayMix)return '';
+ const bits=[],isToday=date===nlToday(),afterDark=isToday&&isDarkNow(),isMix=$('model').value==='mix',n=isMix?(dayMix.count||arrays.length):1;
+ const sc=isMix?(Number.isFinite(dayMix.agreement)?Math.round(dayMix.agreement):smartScore(dayMix)):null,lead=Math.max(0,Math.round((new Date(date+'T12:00:00')-new Date(forecastStartDate()+'T12:00:00'))/864e5));
+ const parts=ricoDayParts(rows,arrays,date),deg=v=>`<strong>${Math.round(v)}°</strong>`,num=v=>v.toFixed(1).replace('.',',');
+ const about=v=>v<1.5?'ongeveer een uur':`ongeveer ${Math.round(v)} uur`;
+ // 1. Bewolking en zon
+ if(afterDark){const c=rows.map(r=>r.cloud).filter(Number.isFinite),m=c.length?c.reduce((a,b)=>a+b,0)/c.length:null;if(Number.isFinite(m))bits.push(m>=80?'Vanavond is het bewolkt.':m>=40?'Vanavond wisselen wolkenvelden en opklaringen elkaar af.':'Vanavond is het vrij helder.')}
+ else if(isToday){const s=parts.reduce((a,p)=>a+(p.sun||0),0);bits.push(s>=.5?`Er komt vandaag nog ${about(s)} zon.`:'De zon laat zich vandaag nauwelijks nog zien.')}
+ else{const s=Number(dayMix.sun),k=ricoSunSky(sunshineFraction(dayMix))?.type;
+  if(!k||!Number.isFinite(dayMix.sun))bits.push(centralForecastText(dayMix)+'.');
+  else if(s<.5)bits.push('Het is bewolkt en de zon laat zich nauwelijks zien.');
+  else bits.push(({cloud:`Het is overwegend bewolkt, met ${about(s)} zon.`,mostly_cloudy:`Er is veel bewolking, met ${about(s)} zon.`,partly:`Zon en wolken wisselen elkaar af, met ${about(s)} zon.`,mostly_sunny:`De zon schijnt geregeld: ${about(s)}.`,sun:`Het is zonnig, met ${about(s)} zon.`})[k])}
+ // 2. Neerslag, op dezelfde basis als de dagdelen eronder
+ const wetSignal=parts.some(p=>p.level!=='dry'),hours=new Set(rows.map(r=>String(r.time).slice(11,13))),sums=arrays.map(a=>a.filter(r=>String(r.time).slice(0,10)===date&&hours.has(String(r.time).slice(11,13))).reduce((z,r)=>z+(Number(r.precip)||0),0)),med=sums.length?modelMedianValue(sums):null;
+ if(lead>=6&&wetSignal)bits.push(`Er is kans op ${parts.some(p=>p.level==='wet')?'regen of buien':'een bui'}; het tijdstip is op deze termijn nog onzeker.`);
+ else if(parts.length)bits.push(ricoRainText(parts,isToday));
+ if(parts.some(p=>p.level==='wet')&&Number.isFinite(med)&&med>=.3){const a=Math.min(...sums),b=Math.max(...sums);bits.push(`In totaal valt er ongeveer <strong>${num(med)} mm</strong>${sums.length>1&&b-a>=.5?`; de modellen lopen uiteen van ${num(a)} tot ${num(b)} mm`:''}.`)}
+ const phase=precipitationPhase(dayMix);
+ if(isToday?rows.some(r=>r.code>=71&&r.code<=77):wetSignal&&phase&&phase!=='regen')bits.push(isToday||phase==='sneeuw of natte sneeuw'?'Daarbij kan sneeuw of natte sneeuw vallen.':phase.startsWith('neerslagsoort')?'Mogelijk is de neerslag winters.':'Een deel daarvan kan als natte sneeuw vallen.');
+ if(isToday?rows.some(r=>r.code>=95):dayMix.thunderChance>=20)bits.push('Er is ook kans op onweer.');
+ // 3. Temperatuur
+ const t=rows.map(r=>r.temp).filter(Number.isFinite);
+ if(isToday&&t.length){const a=Math.round(t[0]),b=Math.round(t.at(-1));bits.push(a===b?`De temperatuur blijft rond ${deg(a)}.`:`De temperatuur ${b<a?'daalt':'stijgt'} van ${deg(a)} naar ${deg(b)}.`)}
+ else if(!isToday){
+  bits.push(`Het wordt maximaal ${deg(dayMix.max)}; de laagste temperatuur is ${deg(dayMix.min)}.`);
+  const evo=ricoweerHourTempDuiding(rows,date);if(evo)bits.push(evo);
+  const lo=Math.round(dayMix.txLow),hi=Math.round(dayMix.txHigh);
+  if(isMix&&n>=2&&Number.isFinite(dayMix.txLow)&&Number.isFinite(dayMix.txHigh))bits.push(hi-lo<=2?`De modellen zijn het over het maximum vrijwel eens${hi>lo?` (${lo}–${hi}°)`:''}.`:`Over het maximum lopen de modellen uiteen van ${lo} tot ${hi}°.`);
+ }
+ // 4. Wind en bijzonderheden
+ const w=ricoWindText(rows,wind,dir,gust,isToday?null:dayMix.gust);if(w)bits.push(w);
+ const vis=rows.map(r=>r.visibility).filter(v=>Number.isFinite(v)&&v>0);if(vis.length&&Math.min(...vis)<1500)bits.push('Plaatselijk kan mist het zicht beperken.');
+ if(Number.isFinite(dew)&&dew>=18)bits.push('Het kan klam aanvoelen.');
+ // 5. Onzekerheid, alleen als die ertoe doet
+ if(isMix&&n<3)bits.push(`Let op: voor deze dag ${n===1?'is maar één model':'zijn maar twee modellen'} beschikbaar.`);
+ else if(isMix&&Number.isFinite(sc)&&sc<70){const why=[];
+  if(Number.isFinite(dayMix.precipAgreementScore)&&dayMix.precipAgreementScore<65)why.push('de neerslag');if(Number.isFinite(dayMix.txLow)&&dayMix.txHigh-dayMix.txLow>=5)why.push('de temperatuur');if(Number.isFinite(dayMix.typeAgreement)&&dayMix.typeAgreement<65)why.push('het weerbeeld');
+  bits.push(why.length?`De modellen verschillen nog over ${ricoJoin(why)}.`:'De modellen zijn het nog niet helemaal eens.')}
+ if(lead>=7)bits.push('Zie dit vooral als trend.');
+ const body=`<b>📰 Dagduiding</b><div>${bits.join(' ')}</div>`;
+ if(!isMix)return `${body}<small>${$('model').selectedOptions[0]?.textContent||'Gekozen model'} · individuele modelverwachting.</small>`;
+ return `${body}<small>Modelzekerheid ${sc}% (${sc>=80?'hoog':sc>=60?'redelijk':'beperkt'}) · ${n} model${n===1?'':'len'}.</small>`;
+}
+function dayAdviceCards(dayMix,rows,dew,gust,date=null,arrays=[]){
  const isToday=date===nlToday(),temps=rows?.map(r=>r.temp).filter(Number.isFinite)||[];
  const lead=date?Math.max(0,Math.round((new Date(date+'T12:00:00')-new Date(forecastStartDate()+'T12:00:00'))/864e5)):0;
- const cards=[],rain=rainSummary(rows),uv=(isToday&&nlHourNow()>=17)?null:dayMix?.uv,max=isToday&&temps.length?Math.max(...temps):dayMix?.max,min=isToday&&temps.length?Math.min(...temps):dayMix?.min;
- const adviceRows=isToday?(rows||[]):(rows||[]).filter(r=>{const h=+String(r.time||'').slice(11,13);return h>=6&&h<24});
- const rowPrec=adviceRows.length?adviceRows.reduce((a,r)=>a+(Number(r.precip)||0),0):null;
- const rowPop=adviceRows.length?Math.max(0,...adviceRows.map(r=>Number(r.rainPct)||0)):null;
- const pop=Number.isFinite(dayMix?.dayPop)?Number(dayMix.dayPop):(Number.isFinite(rowPop)?rowPop:(dayMix?.pop||0)),prec=Number.isFinite(dayMix?.dayPrecip)?Number(dayMix.dayPrecip):(Number.isFinite(rowPrec)?rowPrec:(dayMix?.precip||0));
- const lateRows=(rows||[]).filter(r=>{const h=+String(r.time||'').slice(11,13);return h>=18&&h<24}),latePrec=lateRows.reduce((a,r)=>a+(Number(r.precip)||0),0),latePop=Math.max(0,...lateRows.map(r=>Number(r.rainPct)||0));
- const earlyRows=(rows||[]).filter(r=>{const h=+String(r.time||'').slice(11,13);return h>=6&&h<18});
- const earlyPrec=earlyRows.reduce((a,r)=>a+(Number(r.precip)||0),0),earlyPop=Math.max(0,...earlyRows.map(r=>Number(r.rainPct)||0));
- // 'Later' alleen gebruiken wanneer het eerder daadwerkelijk overwegend droog is.
- const lateShower=!isToday&&lead<=5&&lateRows.length&&latePrec>=.05&&earlyPrec<.05&&earlyPop<35&&((Number(dayMix?.precip)||0)>=.5||latePop>=40||(Number(dayMix?.pop)||0)>=60);
- if(lead>=11&&(prec>=.1||pop>=50))cards.push(['rain','🌧️ Buiensignaal',`Er is een neerslagsignaal, maar timing en hoeveelheid zijn op deze termijn nog onzeker.`]);
- else if(lead>=6&&(prec>=.1||pop>=50))cards.push(['rain','☂️ Kans op een bui',`Er is kans op een bui, maar de precieze timing is op deze termijn nog onzeker.`]);
- else if(lateShower)cards.push(['rain','☂️ Vooral ’s avonds kans op een bui',`Ochtend en middag verlopen overwegend droog, maar in de avond neemt de kans op een bui toe.`]);
- else if(prec>=.1||pop>=50)cards.push(['rain','☂️ Paraplu mee',rain.includes('Geen betekenisvolle')?(isToday?'Kans op een bui gedurende de resterende uren.':'In de middag of avond kans op een bui.'):rain.replace(/\s*\([^)]*modellen\)/g,'')]);else cards.push(['ok','☂️ Geen paraplu nodig',isToday?'De resterende uren verlopen waarschijnlijk droog.':'Middag en avond blijven volgens de modelmix waarschijnlijk droog.']);
+ const cards=[],uv=(isToday&&nlHourNow()>=17)?null:dayMix?.uv,max=isToday&&temps.length?Math.max(...temps):dayMix?.max,min=isToday&&temps.length?Math.min(...temps):dayMix?.min;
+ const parts=ricoDayParts(rows||[],arrays,date),wetAny=parts.some(p=>p.level!=='dry'&&(isToday||p.name!=='nacht'));
+ if(lead>=11&&wetAny)cards.push(['rain','🌧️ Buiensignaal',`Er is een neerslagsignaal, maar timing en hoeveelheid zijn op deze termijn nog onzeker.`]);
+ else if(lead>=6&&wetAny)cards.push(['rain','☂️ Kans op een bui',`Er is kans op een bui, maar de precieze timing is op deze termijn nog onzeker.`]);
+ else cards.push(ricoUmbrella(parts,isToday));
  if(Number.isFinite(uv)&&uv>=6)cards.push(['sun','🧴 Insmeren',`UV ${Math.round(uv)} · vooral rond het middaguur goed beschermen.`]);else if(Number.isFinite(uv)&&uv>=3)cards.push(['sun','🧴 Zonbescherming',`UV ${Math.round(uv)} · bij langer buiten zijn insmeren.`]);
  if(Number.isFinite(max)&&max>=28)cards.push(['warm','🥤 Warm weer',`Rond ${Math.round(max)}° · voldoende drinken en zo nodig verkoeling zoeken.`]);
  if(Number.isFinite(max)&&max<10)cards.push(['cold','🧥 Warme jas',`Overdag rond ${Math.round(max)}°.`]);else if(Number.isFinite(max)&&max<16)cards.push(['cold','🧥 Jas aan',`Met maximaal ${Math.round(max)}° is een jas prettig.`]);
@@ -2636,7 +2729,7 @@ function daypartMixVisual(rows,dayMix){
    const lateShowerSignal=lateWet&&((Number(dayMix?.precip)||0)>=.5||dayPop>=40||hourlyRain>=.1);
    const broadShowerSignal=dayPop>=60&&((Number(dayMix?.precip)||0)>=.3||hourlyRain>=.1);
    if(lateShowerSignal||broadShowerSignal){type='sunshowers';text+=lateWet&&!earlyWet?', later kans op een bui':', kans op een bui'}
-   else if(dayPop>=40)text+=dayPop>=60?', kans op een bui':', kleine kans op een bui';
+   else if(dayPop>=40)text+=dayPop>=50?', kans op een bui':', kleine kans op een bui';
    return{type,text};
  }
  if(medianRain>=4&&wetFrac>=.35)return{type:'rain',text:'Perioden met regen'};
@@ -2713,98 +2806,9 @@ async function renderRecordBox(date){
   [recordHighSignal(r.min,r.tnHigh,rec.tnHi,'🌙 Recordhoog minimum mogelijk','👀 Recordhoog minimum komt in beeld'),rec.tnHi,'hoogste minimum',r.min,r.tnLow,r.tnHigh],
   [recordLowSignal(r.min,r.tnLow,rec.tnLo||rec.tn,'❄️ Recordlaag minimum mogelijk','👀 Recordlaag minimum komt in beeld'),rec.tnLo||rec.tn,'laagste minimum',r.min,r.tnLow,r.tnHigh]
  ].filter(x=>x[0]&&x[1]);if(!signals.length)return;
- box.innerHTML=`<b>🏆 Records voor ${dayName}</b><div class="recordSub">${signals.map(([sig,rr,what,val,lo,hi])=>`${sig.label} · De Bilt ${what}: <strong>${rr.value.toFixed(1).replace('.',',')}°C</strong> (${rr.year}). Verwachting rond <strong>${Math.round(val)}°C</strong>${Number.isFinite(lo)&&Number.isFinite(hi)?` · modelrange <strong>${Math.round(lo)}–${Math.round(hi)}°C</strong>`:''}.`).join('<br><br>')}<br><span style="opacity:.8">Alleen modellen met volledige dag-/nachtdekking bepalen de recordrange.</span></div>`;box.classList.remove('hidden');
+ box.innerHTML=`<b>🏆 Records voor ${dayName}</b><div class="recordSub">${signals.map(([sig,rr,what,val,lo,hi])=>`${sig.label} · De Bilt ${what}: <strong>${rr.value.toFixed(1).replace('.',',')}°C</strong> (${rr.year}). Verwachting <strong>${val.toFixed(1).replace('.',',')}°C</strong>${Number.isFinite(lo)&&Number.isFinite(hi)?` · modellen <strong>${lo.toFixed(1).replace('.',',')} tot ${hi.toFixed(1).replace('.',',')}°C</strong>`:''}.`).join('<br><br>')}<br><span style="opacity:.8">Alleen modellen met volledige dag-/nachtdekking bepalen de recordrange.</span></div>`;box.classList.remove('hidden');
 }
 
-function buildDayNarrative(date,dayMix,rows,arrays,wind,dir,gust,dew){
- if(!dayMix)return '';
- const bits=[],isToday=date===nlToday(),afterDark=isToday&&isDarkNow();
- const isMix=$('model').value==='mix',sc=isMix?(Number.isFinite(dayMix.agreement)?Math.round(dayMix.agreement):smartScore(dayMix)):null,n=isMix?(dayMix.count||arrays.length):1;
- const remTemp=rows.map(r=>r.temp).filter(Number.isFinite),remLo=rows.map(r=>r.tempMin).filter(Number.isFinite),remHi=rows.map(r=>r.tempMax).filter(Number.isFinite);
- const shownMax=isToday&&remTemp.length?Math.max(...remTemp):dayMix.max,shownMin=isToday&&remTemp.length?Math.min(...remTemp):dayMix.min;
- const eveningRows=isToday?rows.filter(r=>+r.time.slice(11,13)>=18):[],eveningTemp=eveningRows.length&&Number.isFinite(eveningRows.at(-1).temp)?eveningRows.at(-1).temp:(isToday&&remTemp.length?remTemp.at(-1):null);
- const lo=isToday&&remLo.length?Math.round(Math.max(...remLo)):(Number.isFinite(dayMix.txLow)?Math.round(dayMix.txLow):null);
- const hi=isToday&&remHi.length?Math.round(Math.max(...remHi)):(Number.isFinite(dayMix.txHigh)?Math.round(dayMix.txHigh):null);
- let lead=Math.max(0,Math.round((new Date(date+'T12:00:00')-new Date(forecastStartDate()+'T12:00:00'))/864e5));
- const visual=detailDayVisual(rows,dayMix).text.toLowerCase();
- let intro=isToday?(afterDark?`Voor de rest van vanavond: ${visual}. De uurlijkse temperatuur ligt in de resterende uren tot ongeveer <strong>${Math.round(shownMax)}°</strong>.`:`Voor de rest van vandaag: ${visual}, met een hoogste uurlijkse temperatuur in de resterende uren rond <strong>${Math.round(shownMax)}°</strong>.`):`${visual.charAt(0).toUpperCase()+visual.slice(1)} met een maximum rond <strong>${Math.round(dayMix.max)}°</strong> en een minimum rond <strong>${Math.round(dayMix.min)}°</strong>.`;
- bits.push(intro);
- const tempEvolution=ricoweerHourTempDuiding(rows,date);
- if(tempEvolution)bits.push(tempEvolution);
- // Vertel daarna het verloop van de dag in gewone weerberichttaal. Nachtelijke
- // neerslag blijft context, maar verandert het hoofdweerbeeld overdag niet.
- if(!isToday&&rows?.length){
-   const part=(a,b)=>{const q=rows.filter(r=>{const h=+r.time.slice(11,13);return h>=a&&h<b});if(!q.length)return null;const pr=q.reduce((z,r)=>z+(Number(r.precip)||0),0),wet=Math.max(0,...q.map(r=>Number(r.rainPct)||0)),cl=q.map(r=>Number(r.cloud)).filter(Number.isFinite),cloud=cl.length?cl.reduce((x,y)=>x+y,0)/cl.length:null;return{pr,wet,cloud}};
-   const nPart=part(0,6),oPart=part(6,12),mPart=part(12,18),aPart=part(18,24),wetp=x=>x&&(x.pr>=.1||x.wet>=25),dryp=x=>x&&!wetp(x);
-   if(lead<=5){
-     if(wetp(nPart)&&dryp(oPart)&&dryp(mPart)&&dryp(aPart))bits.push(`Na een natte nacht blijft het in de ochtend, middag en avond waarschijnlijk droog${Number(dayMix.sun)>=4?' en krijgt de zon steeds meer ruimte':''}.`);
-     else if(wetp(nPart)&&wetp(oPart)&&dryp(mPart)&&dryp(aPart))bits.push(`In de nacht en ochtend kan neerslag vallen; in de middag en avond wordt het droog${Number(dayMix.sun)>=4?' en zonniger':''}.`);
-     else if(dryp(oPart)&&dryp(mPart)&&wetp(aPart))bits.push(`Ochtend en middag verlopen overwegend droog; in de avond neemt de kans op regen of buien toe.`);
-     else if(dryp(oPart)&&wetp(mPart)&&wetp(aPart))bits.push(`De ochtend verloopt overwegend droog. In de middag is een bui mogelijk; ook in de avond blijft kans op regen of buien bestaan.`);
-     else if(wetp(oPart)&&wetp(mPart)&&wetp(aPart))bits.push(`In de ochtend, middag en avond is er kans op buien.`);
-     else if(wetp(aPart))bits.push(`Ook in de avond is er kans op een bui.`);
-   } else if((daytimePrecip(dayMix)>=.1)||(wetp(oPart)||wetp(mPart)||wetp(aPart))){
-     bits.push(lead>=11?`Er is een neerslagsignaal, maar timing en hoeveelheid zijn op deze termijn nog onzeker.`:`Er is kans op enkele buien; de precieze timing is op deze termijn nog onzeker.`);
-   }
- }
- if(isMix&&Number.isFinite(lo)&&Number.isFinite(hi)&&lead<3){
-   const spread=hi-lo;
-   const centralTemp=isToday?shownMax:dayMix.max;if(n>=3)bits.push(spread<=2?`De temperatuurverwachting is scherp: de mediaan ligt rond <strong>${Math.round(centralTemp)}°</strong> en de modellen liggen met <strong>${lo}–${hi}°</strong> dicht bij elkaar.`:`De mediaan voor de ${isToday?'resterende':'maximum'}temperatuur ligt rond <strong>${Math.round(centralTemp)}°</strong>, met een range van <strong>${lo}–${hi}°</strong>.`);
-   else if(n===2)bits.push(`Er zijn twee modellen met volledige dekking. De centrale waarde ligt rond <strong>${Math.round(dayMix.max)}°</strong>, met een range van <strong>${lo}–${hi}°</strong>.`);
-   else bits.push(`Voor deze termijn is slechts één model met volledige dekking beschikbaar: maximum rond <strong>${Math.round(dayMix.max)}°</strong>.`);
- }
- if(isMix&&lead>=3&&Number.isFinite(lo)&&Number.isFinite(hi)){const spread=hi-lo;if(n>=2)bits.push(spread<=2?`De centrale maximumtemperatuur ligt rond <strong>${Math.round(dayMix.max)}°</strong>; de modellen liggen met <strong>${lo}–${hi}°</strong> dicht bij elkaar.`:`De centrale maximumtemperatuur ligt rond <strong>${Math.round(dayMix.max)}°</strong>, met een modelrange van <strong>${lo}–${hi}°</strong>.`);}
- if(isMix&&Number.isFinite(sc)&&sc<70){
-   const why=[];
-   if(n<3)why.push(`voor deze termijn slechts <strong>${n} modellen</strong> met volledige dekking beschikbaar zijn`);
-   if(Number.isFinite(lo)&&Number.isFinite(hi)&&hi-lo>=5)why.push(`de maxima vrij sterk uiteenlopen van <strong>${lo} tot ${hi}°</strong>`);
-   if(Number.isFinite(dayMix.precipAgreementScore)&&dayMix.precipAgreementScore<65)why.push('de modellen verschillen over de aanwezigheid of hoeveelheid van neerslag');
-   if(Number.isFinite(dayMix.typeAgreement)&&dayMix.typeAgreement<65)why.push('het verwachte weerbeeld niet bij alle modellen hetzelfde is');
-   if(lead>=7&&n<=3&&!why.some(x=>x.includes('volledige dekking')))why.push('op deze langere termijn minder modellen volledige dekking hebben');
-   if(!why.length)why.push('de modellen op meerdere onderdelen net onvoldoende dicht bij elkaar liggen');
-   const reasonText=why.length===1?why[0]:why.length===2?`${why[0]} en ${why[1]}`:`${why.slice(0,-1).join(', ')} en ${why.at(-1)}`;
-   bits.push(`De ${sc<60?'lage':'redelijke'} modelovereenkomst komt vooral doordat ${reasonText}.`);
- }
- const narrativeRows=rows,wet=narrativeRows.filter(r=>(r.precip||0)>=.05), rain=rainSummary(narrativeRows),scope=isToday?'de rest van de dag':'de volledige dag (00:00–24:00)';
- const remainPrec=narrativeRows.reduce((a,r)=>a+(Number(r.precip)||0),0),remainPop=Math.max(0,...narrativeRows.map(r=>Number(r.rainPct)||0));
- const dayMedian=Number.isFinite(dayMix.dayPrecip)?Number(dayMix.dayPrecip):Number(dayMix.precip)||0,dayPop=Number.isFinite(dayMix.dayPop)?Number(dayMix.dayPop):Number(dayMix.pop)||0;
- const rowDayPrec=narrativeRows.reduce((a,r)=>a+(Number(r.precip)||0),0);
- const rowDayPop=Math.max(0,...narrativeRows.map(r=>Number(r.rainPct)||0));
- const dryNow=remainPrec<.05&&remainPop<25&&dayMedian<.1&&dayPop<50;
- if(dryNow){
-   bits.push(`Het blijft ${isToday?'de rest van de dag':'de hele dag'} waarschijnlijk <strong>droog</strong>.`);
- } else if(wet.length||dayMedian>=.1){
-   const modelRain=arrays.map(a=>a.filter(r=>{if(String(r.time||'').slice(0,10)!==date)return false;return true}).reduce((z,r)=>z+(Number(r.precip)||0),0)).filter(Number.isFinite);
-   const rainMed=modelRain.length?medianNums(modelRain):Number(dayMix.precip),rainLo=modelRain.length?Math.min(...modelRain):null,rainHi=modelRain.length?Math.max(...modelRain):null;
-   let amount='';
-   if(Number.isFinite(rainMed)&&Number.isFinite(rainLo)&&Number.isFinite(rainHi))amount=` De neerslagmediaan ligt rond <strong>${rainMed.toFixed(1).replace('.',',')} mm</strong>, met een modelrange van <strong>${rainLo.toFixed(1).replace('.',',')}–${rainHi.toFixed(1).replace('.',',')} mm</strong>.`;
-   if(lead<=5)bits.push(`Neerslag over de volledige dag (inclusief 00:00–06:00): ${rain}.${amount}`);
-   else bits.push(`${lead>=11?'Er is een neerslagsignaal':'Er is kans op neerslag of een bui'}, maar de precieze timing is op deze termijn nog onzeker.${amount}`);
- }
- if(isToday){
-   const sun=rows.reduce((a,r)=>a+(Number(r.sun)||0),0);
-   if(!afterDark){if(sun>=.25)bits.push(`Vanaf nu resteert naar verwachting ongeveer <strong>${sun.toFixed(1).replace('.',',')} uur zon</strong>.`);else bits.push(`Voor de rest van de dag wordt nauwelijks nog zon berekend.`);}
- }else{
-   const sun=Number(dayMix.sun);if(Number.isFinite(sun)&&sun>=6)bits.push(`Met ongeveer <strong>${Math.round(sun)} uur zon</strong> krijgt de zon veel ruimte.`);else if(Number.isFinite(sun)&&sun<=2)bits.push(`De hoeveelheid zon blijft beperkt tot ongeveer <strong>${Math.round(sun)} uur</strong>.`);
- }
- if(Number.isFinite(wind)){
-   const wp=(a,b)=>{const q=rows.filter(r=>{const h=+String(r.time||'').slice(11,13);return h>=a&&h<b&&Number.isFinite(r.wind)});if(!q.length)return null;const ws=q.map(r=>Number(r.wind)),ds=q.map(r=>Number(r.dir)).filter(Number.isFinite);return {w:ws.reduce((x,y)=>x+y,0)/ws.length,d:ds.length?ds[Math.floor(ds.length/2)]:null}};
-   const wO=wp(6,12),wM=wp(12,18),wA=wp(18,24),firstW=wO||wM||wA,lastW=wA||wM||wO;
-   if(firstW&&lastW&&Math.abs(lastW.w-firstW.w)>=5&&bftText(firstW.w)!==bftText(lastW.w)){const up=lastW.w>firstW.w;bits.push(`${up?'Eerst staat er weinig wind; later neemt de wind toe':'In het begin staat meer wind; later neemt de wind af'} van ongeveer <strong>${bftText(firstW.w)}</strong> naar <strong>${bftText(lastW.w)}</strong>${Number.isFinite(firstW.d)&&Number.isFinite(lastW.d)&&compass(firstW.d)!==compass(lastW.d)?`, waarbij de wind draait van ${compass(firstW.d)} naar ${compass(lastW.d)}`:` uit ${compass(lastW.d??dir)}`}.${Number.isFinite(gust)&&gust>=45?` Windstoten kunnen oplopen tot circa <strong>${gust} km/u</strong>.`:''}`);
-   }else if(firstW&&lastW&&Number.isFinite(firstW.d)&&Number.isFinite(lastW.d)&&compass(firstW.d)!==compass(lastW.d))bits.push(`De windkracht verandert weinig (${bftText(wind)}), maar de wind draait in de loop van de dag van ${compass(firstW.d)} naar ${compass(lastW.d)}.${Number.isFinite(gust)&&gust>=45?` Windstoten tot circa <strong>${gust} km/u</strong>.`:''}`);
-   else bits.push(`Er staat ${bftText(wind)} uit ${compass(dir)}${Number.isFinite(gust)&&gust>=45?`, met windstoten tot circa <strong>${gust} km/u</strong>`:''}.`);
- }
- const vis=rows.map(r=>r.visibility).filter(Number.isFinite),minVis=vis.length?Math.min(...vis):null;
- if(Number.isFinite(minVis)&&minVis>0&&minVis<1500) bits.push(`Er is een expliciet laag-zichtsignaal in de uurmodellen.`);
- if(Number.isFinite(dew)&&dew>=18)bits.push(`Een dauwpunt rond <strong>${dew}°</strong> kan het klam laten aanvoelen.`);
- const remThunder=rows.some(r=>Number(r.code)>=95||Number(r.cape)>=500),remSnow=rows.some(r=>Number(r.code)>=71&&Number(r.code)<=77);
- if(isToday?remThunder:dayMix.thunderChance>=20)bits.push(isToday?'In de resterende uren is er een onweerssignaal in de uurmodellen.':`Er is een relevant onweerssignaal in de modelmix (${Math.round(dayMix.thunderChance)}%).`);
- if(precipitationPhaseNote(dayMix))bits.push(precipitationPhaseNote(dayMix)+'.');if(isToday?remSnow:dayMix.snowChance>=20)bits.push(isToday?'In de resterende uren is er een sneeuwsignaal in de uurmodellen.':`Een deel van de modellen geeft een sneeuwsignaal (${Math.round(dayMix.snowChance)}%).`);
- if(lead<=2)bits.push(`Voor deze korte termijn wegen de fijnmazige modellen extra zwaar.`); else if(lead>=7)bits.push(`Op deze termijn is de trend belangrijker dan de precieze timing; ensembles en modelspreiding wegen zwaarder.`);
- if(!isMix){const modelName=$('model').selectedOptions[0]?.textContent||'Gekozen model';return `<b>📰 Dagduiding</b><div>${bits.join(' ')}</div><small>${modelName} · individuele modelverwachting.</small>`;}
- const certainty=sc>=80?'hoog':sc>=60?'redelijk':'beperkt';
- return `<b>📰 Dagduiding</b><div>${bits.join(' ')}</div><small>Modelzekerheid ${sc}% (${certainty}) · ${n} model${n===1?'':'len'}${lead>=7?' · langere termijn':''}.</small>`;
-}
 function buildNowcastBox(rows,date){
  if(date!==nlToday()||!rows.length)return'';
  const first=rows[0],last=rows.at(-1),bits=[];
@@ -2831,11 +2835,11 @@ async function openDayDetail(date){
   const dayMix=lastRows.find(x=>x.date===date);if(dayMix){const visual=detailDayVisual(rows,dayMix),temps=rows.map(r=>r.temp).filter(Number.isFinite),heroMax=isToday&&temps.length?Math.max(...temps):dayMix.max,heroMin=isToday&&temps.length?Math.min(...temps):dayMix.min,eveningRows=isToday?rows.filter(r=>+r.time.slice(11,13)>=18):[],eveningTemp=eveningRows.length&&Number.isFinite(eveningRows.at(-1).temp)?eveningRows.at(-1).temp:(isToday&&temps.length?temps.at(-1):null),heroTempText=isToday?`${Math.round(heroMax)}°${Number.isFinite(eveningTemp)?` · vanavond ${Math.round(eveningTemp)}°`:''}`:`${Math.round(heroMax)}° / ${Math.round(heroMin)}°`;const heroSub=$('model').value==='mix'?`${agreementDisplay(dayMix.agreement,dayMix.count)} · ${dayMix.count||arrays.length} model${(dayMix.count||arrays.length)===1?'':'len'}${isToday?' · resterende uren':''}`:`${$('model').selectedOptions[0]?.textContent||'Gekozen model'}${isToday?' · resterende uren':''}`;$('detailHero').innerHTML=`<div class="detailHeroIcon">${forecastIcon(dayMix,visual.type)}</div><div><div class="detailHeroTemp">${heroTempText}</div><div class="detailHeroText">${visual.text}</div><div class="detailHeroSub">${heroSub}</div></div>`;renderRecordBox(date);}
   if(isToday){const nc=buildNowcastBox(rows,date);if(nc&&$('detailNowcast')){$('detailNowcast').innerHTML=nc;$('detailNowcast').classList.remove('hidden')}}
   if(dayMix)$('detailNarrative').innerHTML=buildDayNarrative(date,dayMix,rows,arrays,wind,dir,gust,dew);
-  $('detailAdvice').innerHTML=dayAdviceCards(dayMix,rows,dew,gust,date);
-  $('dayParts').innerHTML=dayPartSummary(rows,'Nacht',0,6,date)+dayPartSummary(rows,'Ochtend',6,12,date)+dayPartSummary(rows,'Middag',12,18,date)+dayPartSummary(rows,'Avond',18,24,date)+`<div style="grid-column:1/-1;font-size:12px;color:#64748b;padding:4px 8px">Neerslag per dagdeel: som van uurmedianen. De dagmediaan is apart per model berekend; deze waarden hoeven niet op te tellen.</div>`;
+  $('detailAdvice').innerHTML=dayAdviceCards(dayMix,rows,dew,gust,date,arrays);
+  $('dayParts').innerHTML=dayPartSummary(rows,'Nacht',0,6,date,arrays)+dayPartSummary(rows,'Ochtend',6,12,date,arrays)+dayPartSummary(rows,'Middag',12,18,date,arrays)+dayPartSummary(rows,'Avond',18,24,date,arrays)+`<div style="grid-column:1/-1;font-size:12px;color:#64748b;padding:4px 8px">Neerslag per dagdeel is de mediaan van de modellen; het percentage is het aandeel modellen met minstens 0,1 mm. Dagdelen tellen niet precies op tot het dagtotaal.</div>`;
   const comfort=Number.isFinite(dew)&&dew>=16?`<div class="detailMetric"><b>benauwd</b><span>dauwpunt ${dew}°</span></div>`:'';
-  const daylight=rows.filter(r=>{const h=+r.time.slice(11,13);return h>=7&&h<=19}),dryHours=daylight.filter(r=>(r.precip||0)<.05),sunHours=daylight.filter(r=>Number(r.sun)>0.25||Number(r.code)<=1),bestSun=sunHours.length?`${sunHours[0].time.slice(11,16)}–${new Date(new Date(sunHours[sunHours.length-1].time).getTime()+3600000).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}`:null;
-  const fullyDry=daylight.length?dryHours.length===daylight.length:false,allDry=allModelsDryForDate(date);let dayAdvice;if(dayMix&&((rows.reduce((a,r)=>a+(r.precip||0),0))>=.1||Math.max(0,...rows.map(r=>r.rainPct||0))>0)){dayAdvice=fullyDry?'Buien mogelijk · timing tussen modellen onzeker':dryHours.length>=6?dryHours.length+' droge uren overdag · buien mogelijk':'Wisselvallige uren'}else{dayAdvice=fullyDry?(allDry===true||$('model').value!=='mix'?'Resterende uren droog':'Resterende uren droog volgens de beschikbare mix'):dryHours.length>=6?dryHours.length+' droge uren overdag':'Wisselvallige uren'}const practical=`${dayAdvice}${!isDarkNow()&&bestSun?' · ☀️ beste zonnige venster '+bestSun:''}`;
+  const daylight=rows.filter(r=>{const h=+r.time.slice(11,13);return h>=7&&h<=19}),dryHours=daylight.filter(r=>(r.precip||0)<.05),sunHours=daylight.filter(r=>Number(r.sun)>0.25),bestSun=sunHours.length?`${sunHours[0].time.slice(11,16)}–${new Date(new Date(sunHours[sunHours.length-1].time).getTime()+3600000).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}`:null;
+  const dp=ricoDayParts(rows,arrays,date).filter(p=>isToday||p.name==='ochtend'||p.name==='middag'),dayAdvice=dp.every(p=>p.level==='dry')?(isToday?'Resterende uren waarschijnlijk droog':'Overdag waarschijnlijk droog'):dp.some(p=>p.level==='wet')?(dryHours.length>=6?dryHours.length+' droge uren overdag · regen mogelijk':'Wisselvallige uren'):'Overwegend droog · enkele bui mogelijk';const practical=`${dayAdvice}${!isDarkNow()&&bestSun?' · ☀️ beste zonnige venster '+bestSun:''}`;
   $('detailMetrics').innerHTML=`<div class="detailMetric windMetric"><div class="metricIcon">💨</div><b>${Number.isFinite(wind)?bftText(wind):'—'}</b><span>wind ${compass(dir)}</span></div><div class="detailMetric gustMetric"><div class="metricIcon">↗</div><b>${Number.isFinite(gust)?gust+' km/u':'—'}</b><span>max. windstoot</span></div>${comfort.replace('detailMetric','detailMetric comfortMetric')}<div class="detailBest"><b>${isToday?(isDarkNow()?'Handig voor vanavond:':'Handig voor de rest van vandaag:'):'Handig voor deze dag:'}</b> ${practical}</div>`;
   $('rainTimeline').innerHTML=rows.map(r=>{const q=(r.precip||0);const cls=q>=2?'wet3':q>=.5?'wet2':q>=.05?'wet1':'';return `<span class="rainSeg ${cls}" title="${r.time.slice(11,16)} · ${q.toFixed(1)} mm · ${r.rainPct??0}% modellen"></span>`}).join('');
   const list=$('hourlyList');for(const r of rows.filter((_,i)=>i%3===0)){const wet=(r.precip||0)>=0.05;const rainTxt=wet?`<div class="hourRain">💧 ${r.precip.toFixed(1).replace('.',',')} mm${Number.isFinite(r.rainPct)?` · ${r.rainPct}%`:''}</div>`:`<div class="hourDry">Droog</div>`;const wx=hourEmoji(r);list.insertAdjacentHTML('beforeend',`<div class="hourCell ${hourVisualClass(r)} ${isToday&&Math.abs(+r.time.slice(11,13)-nowH)<=1?'currentHour':''}"><div class="hourTime">${r.time.slice(11,16)}</div><div class="hourWeatherIcon">${wx}</div><div class="hourTemp">${Number.isFinite(r.temp)?Math.round(r.temp)+'°':'—'}</div>${rainTxt}<div class="hourWind">${Number.isFinite(r.wind)?`💨 ${bftText(r.wind)} ${compass(r.dir)}`:'wind —'}</div></div>`) }
