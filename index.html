@@ -6706,11 +6706,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* v102: het startscherm toont alleen de hoofdzaken. Alles daarbuiten staat ingeklapt onder 'Meer'. */
 (()=>{
  const $i=id=>document.getElementById(id);
- const hoofd=['rv67Forecast','ricoMapSection','results','rwMeerDagen','weatherTextPanel','warningPanel','ricoMotionPanel','longRangePanel','rwMeer'];
+ const hoofd=['rv67Forecast','ricoMapSection','results','rwMeerDagen','weatherTextPanel','warningPanel','ricoMotionPanel','longRangePanel','gfsPanel','rwMeer'];
  const nov=new Date().getMonth()===10;
  const groepen=[
   ['rwGWeer','🌦️ Meer weer','Neerslagsom, Randstad, landelijke scan, stormkans kust, meteogrammen, favorieten',['ricoRainStorm','ricoRandstadOverview','nationalScanPanel','ricoCoastStorm','rwMeteoBox','favMiniPanel','comparePanel']],
-  ['rwGModel','🧭 Modellen, vergelijken en delen','Modelkeuze, runvergelijking, kansenkaart, runtijden, afbeeldingen en Excel',['rwControlPanel','rwExplorerPanel','rv57Panel','runPanel','gfsPanel']],
+  ['rwGModel','🧭 Modellen, vergelijken en delen','Modelkeuze, runvergelijking, kansenkaart, runtijden en afbeeldingen',['rwControlPanel','rwExplorerPanel','rv57Panel','runPanel']],
   ['rwGKlimaat','🌡️ Klimaat en records','Normaalwaarden, KNMI-stations en ranglijsten',['climatePanel','stationStatsPanel',...(nov?['ricoFrostNov']:[])]],
   ['rwGEnergie','⚡ Energie en zonnepanelen','Zonopbrengst, stroomprijzen en batterij',['ricoEnergyPanel']],
   ['rwGTechniek','⚙️ Techniek','Modelstatus, uitleg van de modelmix en diagnose',['modelStatusPanel','rwMixUitleg','rv60Tools']],
@@ -6727,6 +6727,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // Een knop elders kan naar een ingeklapt onderdeel springen: klap het dan eerst open.
   const spring=Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView=function(...a){for(let p=this.closest('.rwGroep');p;p=p.parentElement?.closest('details'))p.open=true;return spring.apply(this,a)};
+  $i('jumpGfs')?.addEventListener('click',()=>{const d=$i('gfsPanel')?.querySelector(':scope>details');if(d)d.open=true},true);
   const uitleg=[...document.querySelectorAll('.wrap>section.panel:not([id])')].find(x=>x.textContent.trim().startsWith('Kernmodelmix'));if(uitleg)uitleg.id='rwMixUitleg';
  }
  function knop(){const b=$i('rwMeerDagen'),res=$i('results');if(!b)return;const n=res.querySelectorAll(':scope>.card').length;const h=n<=7;if(b.hidden!==h)b.hidden=h;const t=res.classList.contains('rwKort')?`Toon ook dag 8 tot en met ${n}`:'Toon alleen de eerste week';if(b.textContent!==t)b.textContent=t}
