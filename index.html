@@ -811,7 +811,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v101.11</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v102</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -1713,7 +1713,7 @@ function rainMetaHtml(r){
 }
 function show(rows){
  const c=$('results');c.innerHTML='';const isMix=$('model').value==='mix',singleName=!isMix?($('model').selectedOptions[0]?.textContent||'Gekozen model'):'';
- for(const r of rows){let d=new Date(r.date+'T12:00:00');let winter=isWinterDate(r.date);let extra=`UV ${Number.isFinite(r.uv)?Math.round(r.uv):'—'}${Number.isFinite(r.uv)&&r.uv>=6?' · insmeren':''}`;const wl=windSummary(r);if(wl)extra+=`<br>${wl}`;if(precipitationPhaseNote(r))extra+=`<br>${precipitationPhaseNote(r)}`;if(Number.isFinite(r.thunderChance)&&r.thunderChance>0)extra+=`<br>⛈ onweerssignaal`;if(Number.isFinite(r.hailChance)&&r.hailChance>0)extra+=`<br>🧊 hagelsignaal`;
+ for(const r of rows){let d=new Date(r.date+'T12:00:00');let winter=isWinterDate(r.date);let extra=Number.isFinite(r.uv)&&r.uv>=3?`UV ${Math.round(r.uv)}${r.uv>=6?' · insmeren':''}<br>`:'';const wl=windSummary(r);if(wl)extra+=wl;if(precipitationPhaseNote(r))extra+=`<br>${precipitationPhaseNote(r)}`;if(Number.isFinite(r.thunderChance)&&r.thunderChance>0)extra+=`<br>⛈ onweerssignaal`;if(Number.isFinite(r.hailChance)&&r.hailChance>0)extra+=`<br>🧊 hagelsignaal`;
  const comparison=isMix&&!r._aggregateOnly?agreementBadge(r):'';let source='';if(isMix&&r.count){const stat=r.count>=3?'mediaan + range':r.count===2?'centrale waarde + range':'1 model beschikbaar';source=`<div class="modelCount">${mixSourceLabel(r)} · ${stat}</div>`;}else if(isMix&&r._aggregateOnly)source='<div class="modelCount">laatste opgeslagen mixsamenvatting</div>';else if(!isMix)source=`<div class="modelCount">${singleName}</div>`;const spread=isMix&&r.count>=2&&Number.isFinite(r.txLow)&&Number.isFinite(r.txHigh)?`<div class="spread">TX ${Math.round(r.txLow)}–${Math.round(r.txHigh)}° · TN ${Math.round(r.tnLow)}–${Math.round(r.tnHigh)}°</div>`:'';
  c.insertAdjacentHTML('beforeend',`<article class="card clickable ${r.date===nlToday()?'todayCard':''}" data-date="${r.date}"><div class="day">${NL[d.getDay()]}</div><div class="date">${d.toLocaleDateString('nl-NL',{day:'2-digit',month:'2-digit'})}</div><div class="icon">${forecastIcon(r)}</div><div class="weatherLabel" style="font-size:12px;font-weight:700;color:#30465f;min-height:30px;text-align:center;margin-top:-4px">${forecastText(r)}</div>${comparison}${source}${tempsHtml(r)}${trendForDate(r.date)?`<div class="trendBadge ${trendForDate(r.date).includes('▲')?'up':trendForDate(r.date).includes('▼')?'down':''}">${trendForDate(r.date)}</div>`:''}${ricoRange(r)?'':spread}<div class="meta">☀ ${Number.isFinite(r.sun)?Math.round(r.sun):'—'} u${rainMetaHtml(r)}${extra}</div></article>`)}
  syncVisibleDayCards(rows).catch(e=>console.warn('Dagkaarten synchroniseren',e));
@@ -6673,17 +6673,97 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<style id="rwRustigCss">
+#rwNav .rwNavMore[hidden]{display:none!important}
+#results .modelCount,#results .spread{display:none}
+#results.rwKort>.card:nth-child(n+8){display:none}
+#rwMeerDagen{display:block;width:100%;min-height:46px;margin:10px 0 4px}
+#rwMeer{padding:14px}#rwMeer>h2{font-size:18px;margin:0 0 4px}
+.rwGroep{border-top:1px solid #dbe6ee}.rwGroep>summary{cursor:pointer;font-weight:850;font-size:16px;min-height:48px;display:flex;align-items:center;gap:8px;list-style:none}
+.rwGroep>summary::-webkit-details-marker{display:none}.rwGroep>summary::after{content:'▾';margin-left:auto;color:#5a7488}.rwGroep[open]>summary::after{content:'▴'}
+.rwGroep>summary small{display:block;font-weight:500;font-size:12px;color:#5a6f80}.rwGroep>summary:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.rwGroep>div>.panel,.rwGroep>div>details{margin:8px 0!important}.dark .rwGroep{border-color:#33505f}.dark .rwGroep>summary small,.dark .rwGroep>summary::after{color:#a9c0d0}
+.rwGroep:not(.rwHeeftInhoud){display:none}
+.rwGroep>summary{padding:8px 0}.rwGroep>summary small{margin-top:3px}
+.modelForecastLabel{display:none!important}
+.dark .rv60-fold>summary,.dark .ricoTidyDetails>summary,.dark .rv60-tools>summary,.dark #ricoMotionPanel>summary,.dark #rwMeteoBox>summary,.dark #rv57Panel summary{color:#e4f1fa!important}
+.dark .rwMeteoBox{background:#1a2c39!important;border-color:#3a5464!important;color:#e4f1fa}
+.dark #ricoMotionPanel{background:#1a2c39!important;border-color:#3a5464!important;color:#e4f1fa}.dark #ricoMotionPanel .rm-note{color:#b5c8d5}
+.dark #ricoRainStorm th{background:#24404f!important;color:#e4f1fa!important}.dark #ricoRainStorm thead,.dark #ricoRainStorm thead tr{background:#24404f!important;color:#e4f1fa!important}
+.dark #rwMeerDagen,.dark #ricomapSection button.ghost,.dark .ricomapControls.rmData button{background:#1b3849!important;color:#cfe8fb!important;border-color:#386075!important}
+.dark #results .weatherLabel{color:#d5e4ef!important}
+.dark #rv67Forecast,.dark #rv91Randstad{background:#16242f!important;border-color:#33505f!important;color:#e4f1fa!important}
+.dark #rv67Forecast .rv67-day,.dark #rv91Randstad .rv67-day{background:#20343f!important;color:#d5e4ef!important}
+.dark #rv67Forecast .rv67-rainval,.dark #rv91Randstad .rv67-rainval,.dark #rv67Forecast .rv67-sub,.dark #rv67Forecast .note,.dark #rv67Forecast p{color:#b9cddb!important}
+.dark #rv67Forecast button,.dark #rv91Randstad button{background:#1b3849!important;color:#cfe8fb!important}
+.dark #weatherTextPanel .rv65-fold,.dark #weatherTextPanel .rv65-fold>summary,.dark #weatherTextPanel .rv65-foldbody{background:#16242f!important;color:#e4f1fa!important;border-color:#33505f!important}
+.dark #weatherTextPanel label,.dark #weatherTextPanel .rv65-hint{color:#b9cddb!important}
+.dark #ricoMotionPanel label,.dark #ricoMotionPanel .rm-status,.dark #ricoMotionPanel .rm-model-note,.dark #ricoMotionPanel .rm-advanced>summary,.dark .ricoRSControls{color:#cfe0ec!important}
+.dark #ricoMotionPanel .rm-status,.dark #ricoMotionPanel .rm-model-note{background:#24404f!important}
+.dark #rv60Tools{background:#16242f!important;border-color:#33505f!important;color:#d5e4ef}
+</style>
+<script id="rwRustig">
+/* v102: het startscherm toont alleen de hoofdzaken. Alles daarbuiten staat ingeklapt onder 'Meer'. */
+(()=>{
+ const $i=id=>document.getElementById(id);
+ const hoofd=['rv67Forecast','ricoMapSection','results','rwMeerDagen','weatherTextPanel','warningPanel','ricoMotionPanel','longRangePanel','rwMeer'];
+ const nov=new Date().getMonth()===10;
+ const groepen=[
+  ['rwGWeer','🌦️ Meer weer','Neerslagsom, Randstad, landelijke scan, stormkans kust, meteogrammen, favorieten',['ricoRainStorm','ricoRandstadOverview','nationalScanPanel','ricoCoastStorm','rwMeteoBox','favMiniPanel','comparePanel']],
+  ['rwGModel','🧭 Modellen, vergelijken en delen','Modelkeuze, runvergelijking, kansenkaart, runtijden, afbeeldingen en Excel',['rwControlPanel','rwExplorerPanel','rv57Panel','runPanel','gfsPanel']],
+  ['rwGKlimaat','🌡️ Klimaat en records','Normaalwaarden, KNMI-stations en ranglijsten',['climatePanel','stationStatsPanel',...(nov?['ricoFrostNov']:[])]],
+  ['rwGEnergie','⚡ Energie en zonnepanelen','Zonopbrengst, stroomprijzen en batterij',['ricoEnergyPanel']],
+  ['rwGTechniek','⚙️ Techniek','Modelstatus, uitleg van de modelmix en diagnose',['modelStatusPanel','rwMixUitleg','rv60Tools']],
+  ['rwGDubbel','🗃️ Opgeruimd','Overzichten en analyses die hierboven grotendeels al staan',['rv91Randstad','todayGlancePanel','overviewPanel','todayTomorrowPanel','signal10Panel','assistantPanel','smartBriefPanel','climateStoriesPanel','editorialDeskPanel','v95InsightPanel','v97Cockpit','smartCockpit','fineSignalsPanel','ensembleMixPanel','practicalPanel','changesPanel','fivePreviewPanel','smartOutlookPanel',...(nov?[]:['ricoFrostNov'])]]
+ ];
+ function maak(){
+  const res=$i('results');if(!res||$i('rwMeer'))return;
+  const s=document.createElement('section');s.id='rwMeer';s.className='panel';
+  s.innerHTML='<h2>Meer</h2><div class="note">Tik op een groep om hem te openen.</div>'+groepen.map(([id,t,u])=>`<details class="rwGroep" id="${id}"><summary><span>${t}<small>${u}</small></span></summary><div></div></details>`).join('');
+  const b=document.createElement('button');b.id='rwMeerDagen';b.type='button';b.className='ghost';b.hidden=true;
+  b.addEventListener('click',()=>{const kort=res.classList.toggle('rwKort');knop();if(kort)res.scrollIntoView({block:'start'})});
+  res.classList.add('rwKort');res.after(b,s);
+  s.addEventListener('toggle',e=>{if(e.target.open&&e.target.classList.contains('rwGroep'))setTimeout(()=>window.dispatchEvent(new Event('resize')),120)},true);
+  // Een knop elders kan naar een ingeklapt onderdeel springen: klap het dan eerst open.
+  const spring=Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView=function(...a){for(let p=this.closest('.rwGroep');p;p=p.parentElement?.closest('details'))p.open=true;return spring.apply(this,a)};
+  const uitleg=[...document.querySelectorAll('.wrap>section.panel:not([id])')].find(x=>x.textContent.trim().startsWith('Kernmodelmix'));if(uitleg)uitleg.id='rwMixUitleg';
+ }
+ function knop(){const b=$i('rwMeerDagen'),res=$i('results');if(!b)return;const n=res.querySelectorAll(':scope>.card').length;const h=n<=7;if(b.hidden!==h)b.hidden=h;const t=res.classList.contains('rwKort')?`Toon ook dag 8 tot en met ${n}`:'Toon alleen de eerste week';if(b.textContent!==t)b.textContent=t}
+ const leeg=el=>el.classList.contains('hidden')||el.hidden;
+ function orden(){
+  const res=$i('results');if(!res||!$i('rwMeer'))return;
+  // Hoofdvolgorde; alleen verplaatsen wat niet goed staat.
+  let vorig=null;
+  for(const id of hoofd){const el=$i(id);if(!el)continue;
+   if(vorig?(vorig.nextElementSibling!==el):(el.parentElement!==res.parentElement)){if(vorig)vorig.after(el);else res.before(el)}
+   vorig=el}
+  for(const [gid,,,ids] of groepen){const g=$i(gid),vak=g.lastElementChild;let inhoud=false;
+   for(const id of ids){const el=$i(id);if(!el)continue;if(el.parentElement!==vak)vak.appendChild(el);if(!leeg(el))inhoud=true}
+   if(g.classList.contains('rwHeeftInhoud')!==inhoud)g.classList.toggle('rwHeeftInhoud',inhoud)}
+  knop();
+ }
+ function start(){maak();orden();
+  // Sommige blokken worden later gemaakt of getoond.
+  let wacht=0;const straks=()=>{if(!wacht)wacht=setTimeout(()=>{wacht=0;orden()},150)};
+  const o=new MutationObserver(straks),w=$i('results').parentElement;o.observe(w,{childList:true});o.observe(document.body,{childList:true});o.observe($i('results'),{childList:true});
+  document.querySelectorAll('.rwGroep>div').forEach(v=>o.observe(v,{childList:true,subtree:false}));
+  for(const [,,,ids] of groepen)for(const id of ids){const el=$i(id);if(el)o.observe(el,{attributes:true,attributeFilter:['class','hidden']})}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,300));else setTimeout(start,300);
+})();
+</script>
 <script id="rwNavScript">
 /* v101.3: een navigatiebalk. Vijf hoofdonderdelen, de rest achter 'Meer'. */
 (()=>{
- const main=[['🌤️ Vandaag','nowPanel'],['📅 Dagen','results'],['🗺️ Weerkaart','ricoMapSection'],['📊 Kansen','rv57Panel'],['📝 Weerbericht','weatherTextPanel']];
- const more=[['☀️ Dag in beeld','todayGlancePanel'],['🇳🇱 Landelijke scan','nationalScanPanel'],['🏙️ Randstad','ricoRandstadOverview'],['🌊 Storm','ricoCoastStorm'],['🔭 6 weken','longRangePanel'],['🌡️ Klimaat','climatePanel'],['⚡ Energie','ricoEnergyPanel'],['🛰️ Cockpit','v97Cockpit'],['📈 Modelruns','runPanel'],['✍️ Redactie','editorialDeskPanel'],['⚙️ Techniek','rv60Tools']];
+ const main=[['🌤️ Vandaag','nowPanel'],['🗺️ Weerkaart','ricoMapSection'],['📅 Dagen','results'],['📝 Weerbericht','weatherTextPanel'],['📈 Pluimen','ricoMotionPanel'],['🗂️ Meer','rwMeer']];
+ const more=[];
  function go(id){
   let t=document.getElementById(id);if(!t)return;
   if(t.classList.contains('hidden')){const o=document.querySelector('[data-target="'+id+'"]');if(o)o.click()}
   if(!t.getClientRects().length&&!t.closest('details:not([open])'))t=document.getElementById('results');
   for(let p=t.closest('details');p;p=p.parentElement?.closest('details'))p.open=true;
-  const inner=t.querySelector(':scope > details');if(inner)inner.open=true;
+  const inner=t.id==='rwMeer'?null:t.matches('details')?t:t.querySelector(':scope > details');if(inner)inner.open=true;
   // Kaarten laden pas tijdens het scrollen en verschuiven de pagina; spring daarom direct en lijn nog twee keer uit.
   const align=()=>{const y=t.getBoundingClientRect().top;if(Math.abs(y)>24)t.scrollIntoView({behavior:'auto',block:'start'})};
   let moved=false;const stop=()=>{moved=true};['wheel','touchstart','keydown'].forEach(e=>window.addEventListener(e,stop,{once:true,passive:true}));
@@ -6700,7 +6780,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    // Toon alleen onderdelen die nu op de pagina staan.
    extra.querySelectorAll('button').forEach(b=>{const t=document.getElementById(b.dataset.go);b.hidden=!t||(!t.getClientRects().length&&!t.closest('details:not([open])')&&!document.querySelector('[data-target="'+b.dataset.go+'"]'))});
    m.setAttribute('aria-expanded',String(!extra.hidden));m.textContent=extra.hidden?'Meer ▾':'Minder ▴'});
-  row.appendChild(m);nav.append(row,extra);
+  nav.append(row);
  }
  // Na 700 ms: enkele panelen worden pas door andere scripts aangemaakt.
  const later=()=>setTimeout(init,700);
