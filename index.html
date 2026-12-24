@@ -811,7 +811,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v101.7</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v101.8</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -827,7 +827,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 <nav id="rwNav" aria-label="Snel naar onderdelen"></nav>
 
 
-<div class="modelForecastLabel"><b>Modelverwachting</b><span id="modelForecastFrom">vanaf vandaag · tik op een dag voor uurdetails</span></div><section class="panel" id="ricoMapSection"><div class="ricomapPanel"><div class="ricomapHeader"><strong>🗺️ Weerkaart Nederland</strong><span id="rmTitle"></span></div><div class="rmLayers" id="rmLayers" role="group" aria-label="Kies kaartlaag"></div><div class="rmDayBar"><button type="button" id="rmPlay" aria-pressed="false">▶ Afspelen</button><div class="rmDays" id="rmDays" role="group" aria-label="Kies dag"></div></div><div class="rmGrid"><div class="rmMapCol"><div id="ricomapCanvas" role="group" aria-label="Kaart van Nederland met de verwachting per plaats"></div><div class="rmUnder"><span id="ricomapHint" class="note"></span><button type="button" id="rmReset">Heel Nederland</button></div></div><div id="rmSide" class="rmSide"></div></div><div id="ricomapStatus" class="note" aria-live="polite">De kaart verschijnt zodra de landelijke verwachting er is.</div><div class="ricomapControls rmData"><select id="ricomapDay" hidden aria-hidden="true"></select><select id="ricomapType" hidden aria-hidden="true"><option value="sky">Weerbeeld</option><option value="tx">Maximum</option><option value="tn">Minimum</option><option value="rain">Neerslag</option><option value="sun">Zon</option><option value="wind">Wind</option><option value="gust">Windstoten</option><option value="snow">Sneeuw</option></select><button id="ricomapRefresh" type="button" hidden>Kaart vernieuwen</button></div><div class="note">De waarden zijn modelmixverwachtingen voor 35 plaatsen, geen metingen.</div></div></section>
+<div class="modelForecastLabel"><b>Modelverwachting</b><span id="modelForecastFrom">vanaf vandaag · tik op een dag voor uurdetails</span></div><section class="panel" id="ricoMapSection"><div class="ricomapPanel"><div class="ricomapHeader"><strong>🗺️ Weerkaart Nederland</strong><span id="rmTitle"></span></div><div class="rmLayers" id="rmLayers" role="group" aria-label="Kies kaartlaag"></div><div class="rmDayBar"><button type="button" id="rmPlay" aria-pressed="false">▶ Afspelen</button><div class="rmDays" id="rmDays" role="group" aria-label="Kies dag"></div></div><div class="rmGrid"><div class="rmMapCol"><div id="ricomapCanvas" role="group" aria-label="Kaart van Nederland met de verwachting per plaats"></div><div class="rmUnder"><span id="ricomapHint" class="note"></span><button type="button" id="rmReset">Heel Nederland</button></div></div><div id="rmSide" class="rmSide"></div></div><div id="ricomapStatus" class="note" aria-live="polite">De kaart verschijnt zodra de landelijke verwachting er is.</div><div class="ricomapControls rmData"><select id="ricomapDay" hidden aria-hidden="true"></select><select id="ricomapType" hidden aria-hidden="true"><option value="sky">Weerbeeld</option><option value="tx">Maximum</option><option value="tn">Minimum</option><option value="rain">Neerslag</option><option value="sun">Zon</option><option value="wind">Wind</option><option value="gust">Windstoten</option><option value="snow">Sneeuw</option></select><button id="ricomapRefresh" type="button" hidden>Kaart vernieuwen</button></div><div class="note">De waarden zijn modelmixverwachtingen voor 65 plaatsen, geen metingen. De middenwaarde is de mediaan van de 35 vaste landelijke punten.</div></div></section>
 <section id="results" class="cards"></section>
 <section class="panel" id="rwControlPanel"><h2 class="rwControlTitle">Modelkeuze, vergelijken en delen</h2><details class="modelSettings"><summary id="modelSettingsSummary">⚙ Mix beste modellen · nieuwste runs</summary><div class="grid modelSettingsGrid">
 <div class="field"><label>Model</label><select id="model"><option value="mix">Mix beste modellen</option><option value="gfs">GFS Global</option><option value="gem">GEM Global (Canada · in modelmix)</option><option value="ecmwf">ECMWF IFS</option><option value="aifs">ECMWF AIFS</option><option value="icon">ICON-EU</option><option value="icon_d2">ICON-D2 2 km</option><option value="ukmo">UKMO Global 10 km</option><option value="arome">AROME France</option><option value="arpege">ARPEGE Europe</option><option value="harmonie">KNMI HARMONIE NL 2 km</option><option value="harmonie_eu">KNMI HARMONIE Europe</option><option value="dmi_harmonie">DMI HARMONIE Europe</option></select></div>
@@ -4355,8 +4355,12 @@ function nsCircularMean(a){a=a.filter(Number.isFinite);if(!a.length)return null;
 function nsDir(v){return Number.isFinite(v)?v100WindDir(v):'—'}
 function nsFmt(v,d=1){return Number.isFinite(v)?v.toFixed(d).replace('.',','):'—'}
 function nsWx(rain,sun,date){if(Number.isFinite(rain)&&rain>=8)return'🌧️ nat';if(Number.isFinite(rain)&&rain>=1)return'🌦️ buien/regen';const sky=ricoDailySky(sun,date);if(sky)return sky.icon+' '+sky.label.toLowerCase();if(Number.isFinite(rain)&&rain<1)return'🌥️ overwegend droog (zon onbekend)';return'ℹ️ weerbeeld beperkt'}
+// Extra plaatsen, gekozen op afstand tot de bestaande punten. Alleen voor de weerkaart:
+// landelijke medianen, regio's en teksten blijven op NATIONAL_POINTS rusten.
+const MAP_EXTRA_POINTS=[{n:'Vlieland',r:'Kaart',lat:53.3,lon:5.07},{n:'Ameland',r:'Kaart',lat:53.45,lon:5.77},{n:'Delfzijl',r:'Kaart',lat:53.33,lon:6.92},{n:'Winschoten',r:'Kaart',lat:53.14,lon:7.03},{n:'Assen',r:'Kaart',lat:53.0,lon:6.56},{n:'Hoogeveen',r:'Kaart',lat:52.72,lon:6.48},{n:'Heerenveen',r:'Kaart',lat:52.96,lon:5.92},{n:'Stavoren',r:'Kaart',lat:52.89,lon:5.36},{n:'Drachten',r:'Kaart',lat:53.11,lon:6.1},{n:'Dokkum',r:'Kaart',lat:53.32,lon:6.0},{n:'Zwolle',r:'Kaart',lat:52.51,lon:6.09},{n:'Hardenberg',r:'Kaart',lat:52.58,lon:6.62},{n:'Almelo',r:'Kaart',lat:52.36,lon:6.66},{n:'Borculo',r:'Kaart',lat:52.12,lon:6.52},{n:'Deventer',r:'Kaart',lat:52.26,lon:6.16},{n:'Harderwijk',r:'Kaart',lat:52.34,lon:5.62},{n:'Amersfoort',r:'Kaart',lat:52.16,lon:5.39},{n:'Tiel',r:'Kaart',lat:51.89,lon:5.43},{n:'Gorinchem',r:'Kaart',lat:51.84,lon:4.97},{n:'Alkmaar',r:'Kaart',lat:52.63,lon:4.75},{n:'Terneuzen',r:'Kaart',lat:51.34,lon:3.83},{n:'Zierikzee',r:'Kaart',lat:51.65,lon:3.92},{n:'Tilburg',r:'Kaart',lat:51.56,lon:5.09},{n:'Uden',r:'Kaart',lat:51.66,lon:5.62},{n:'Weert',r:'Kaart',lat:51.25,lon:5.71},{n:'Sittard',r:'Kaart',lat:51.0,lon:5.87},{n:'Middelharnis',r:'Kaart',lat:51.76,lon:4.17},{n:'Steenwijk',r:'Kaart',lat:52.79,lon:6.12},{n:'Reusel',r:'Kaart',lat:51.36,lon:5.17},{n:'Ter Apel',r:'Kaart',lat:52.88,lon:7.06}];
+const MAP_EXTRA_NAMES=new Set(MAP_EXTRA_POINTS.map(p=>p.n));
 async function nsFetchModel(code){
- const lat=NATIONAL_POINTS.map(p=>p.lat).join(','),lon=NATIONAL_POINTS.map(p=>p.lon).join(',');
+ const ALL=[...NATIONAL_POINTS,...MAP_EXTRA_POINTS],lat=ALL.map(p=>p.lat).join(','),lon=ALL.map(p=>p.lon).join(',');
  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&models=${encodeURIComponent(code)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,snowfall_sum&timezone=Europe%2FAmsterdam&forecast_days=16&wind_speed_unit=kmh`;
  let r=await fetch(u,{cache:'no-store'}),j=await r.json();
  if((!r.ok||j.error)&&/snowfall|daily variable|unsupported|invalid variable/i.test(String(j.reason||''))){
@@ -4366,7 +4370,7 @@ async function nsFetchModel(code){
    r=await fetch(uNoSnow,{cache:'no-store'});j=await r.json();
  }
  if(!r.ok||j.error)throw new Error(j.reason||`HTTP ${r.status}`);
- const arr=Array.isArray(j)?j:[j];return arr.map((x,i)=>({point:NATIONAL_POINTS[i],daily:x.daily})).filter(x=>x.daily?.time?.length)
+ const arr=Array.isArray(j)?j:[j];return arr.map((x,i)=>({point:ALL[i],daily:x.daily})).filter(x=>x.point&&x.daily?.time?.length)
 }
 function nsAggregate(modelSets){
  const raw={};
@@ -4391,7 +4395,7 @@ function nsAggregate(modelSets){
  const scanStart=(typeof forecastStartDate==='function'?forecastStartDate():todayNl);
  const dates=allDates.filter(d=>d>=scanStart).slice(0,15);
  return dates.map((date,lead)=>{
-  const pts=Object.values(raw[date]).map(x=>{
+  const everyPt=Object.values(raw[date]).map(x=>{
    // Gebruik per termijn dezelfde modelset als de plaatselijke dagkaart.
    // Dag 1-3: alle beschikbare 11 modellen; daarna valt een model pas weg
    // wanneer het buiten zijn bruikbare termijn komt.
@@ -4405,9 +4409,11 @@ function nsAggregate(modelSets){
    const pool=x.vals.filter(v=>allowed.includes(v.key));
    return {point:x.point,tx:nsMedian(pool.map(v=>v.tx)),tn:nsMedian(pool.map(v=>v.tn)),rain:nsMedian(pool.map(v=>v.rain)),sun:nsMedian(pool.map(v=>v.sun)),wind:nsMedian(pool.map(v=>v.wind)),gust:nsMax(pool.map(v=>v.gust)),dir:nsCircularMean(pool.map(v=>v.dir)),snow:nsMedian(pool.map(v=>v.snow)),models:[...new Set(pool.map(v=>v.model))],modelVals:pool.map(v=>({model:v.model,key:v.key,tx:v.tx,tn:v.tn,rain:v.rain,sun:v.sun,wind:v.wind,gust:v.gust,dir:v.dir,snow:v.snow}))}
   });
+  const pts=everyPt.filter(x=>!MAP_EXTRA_NAMES.has(x.point.n)),rd=v=>typeof v==='number'?Math.round(v*10)/10:v,slim=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,rd(v)]));
+  const extra=everyPt.filter(x=>MAP_EXTRA_NAMES.has(x.point.n)).map(x=>({...slim(x),models:x.models.length,modelVals:x.modelVals.map(({model,key,dir,...v})=>slim(v))}));
   const valid=pts.filter(x=>Number.isFinite(x.tx)&&Number.isFinite(x.tn));
   const models=[...new Set(pts.flatMap(x=>x.models||[]))];
-  return {date,lead,pts,models,coverage:valid.length/NATIONAL_POINTS.length,validCount:valid.length,source:lead<2?'fijnmazig':lead<5?'grotere modellen':lead<10?'lange termijn':'lange termijn · trend/spreiding'}
+  return {date,lead,pts,extra,models,coverage:valid.length/NATIONAL_POINTS.length,validCount:valid.length,source:lead<2?'fijnmazig':lead<5?'grotere modellen':lead<10?'lange termijn':'lange termijn · trend/spreiding'}
  })
 }
 function nsRegion(day,regions){
@@ -4728,9 +4734,9 @@ async function _renderNationalScanCore(force=false){
  // Alleen in het dagvenster 06:00-18:59 ophalen. Vanaf 19:00 tot 06:00 geen scan-API.
  // A fresh installation without a national cache must be able to populate maps.
  // Only the first missing-cache scan may run outside the normal daytime slots.
- const missingCache=!cached?.days?.length;
+ const missingCache=!cached?.days?.length||!cached.days[0].extra; // oude scan zonder extra kaartplaatsen: eenmalig vernieuwen
  const allowed=force||(hour>=6&&hour<19)||missingCache;
- const slotAlreadyDone=!!(cached?.days?.length&&cached.slot===currentSlot&&currentSlot);
+ const slotAlreadyDone=!!(!missingCache&&cached?.days?.length&&cached.slot===currentSlot&&currentSlot);
  if(cached?.days?.length&&(slotAlreadyDone||(!allowed&&!force))){
    renderNationalScanData(cached.days,cached.models||[],true);
    $('nationalScanStatus').textContent+=!allowed?' · nachtstand (geen API-verzoeken)':' · tijdvakcache';return;
@@ -4749,8 +4755,10 @@ async function _renderNationalScanCore(force=false){
   catch(e){console.warn('Landelijke scan',name,e.message);if(isForecastRateLimit(String(e.message))){markForecastRateLimited();break}}
  }
  if(!got.length){if(cached?.days){renderNationalScanData(cached.days,cached.models||[],true);$('nationalScanStatus').textContent+=' · ophalen mislukt (vorige scan)'}else $('nationalScanStatus').textContent='landelijke scan tijdelijk niet beschikbaar';return}
- if(cached?.days?.length)nsHistoryPush(cached);
- const days=nsAggregate(got);try{localStorage.setItem(NATIONAL_SCAN_CACHE,JSON.stringify({savedAt:Date.now(),slot:currentSlot,days,models:got.map(x=>x.name)}))}catch(e){}renderNationalScanData(days,got.map(x=>x.name),false)
+ if(cached?.days?.length)nsHistoryPush({...cached,days:cached.days.map(({extra,...d})=>d)});
+ const days=nsAggregate(got),keep=list=>localStorage.setItem(NATIONAL_SCAN_CACHE,JSON.stringify({savedAt:Date.now(),slot:currentSlot,days:list,models:got.map(x=>x.name)}));
+ // Opslag vol: bewaar dan de scan zonder extra kaartplaatsen, zodat hij niet bij elk openen opnieuw wordt opgehaald.
+ try{keep(days)}catch(e){try{keep(days.map(d=>({...d,extra:[]})))}catch(e2){}}renderNationalScanData(days,got.map(x=>x.name),false)
 }
 
 async function renderAssistantPanel(rows=lastRows.filter(r=>r.date>=forecastStartDate()).slice(0,10),j=smartHourlyCache){const p=$('assistantPanel');if(!p)return;if($('model').value!=='mix'||!rows.length){p.classList.add('hidden');return}p.classList.remove('hidden');assistSaveMorning(rows);const morning=assistMorningStory(rows);$('assistantMorning').innerHTML=morning.html;const turn=assistTurnSignal(rows,j);$('assistantTurn').innerHTML=turn.score?`<b>⏱️ Omslag rond ${turn.label}</b><span class="assistantTurnMain">${turn.reasons.join(' · ')}</span>${turn.timing?`<span class="assistantTurnMeta">${turn.timing.replace(/^Uurdata plaatsen het /,'').replace(/^Eerste /,'Eerste ')}</span>`:''}`:`<b>⏱️ Omslagmoment</b><span>${turn.text}</span><small>Alleen duidelijke omslagen worden genoemd.</small>`;$('assistantWindows').innerHTML=assistWindowCards(rows);const out=assistOutliers(rows);$('assistantOutlier').innerHTML=`<b>🧭 Model-afwijker</b><span>${out.length?out.map(x=>x.text).join(' '):'Geen model wijkt momenteel sterk genoeg af van de rest om apart te noemen.'}</span><small>Alleen duidelijke temperatuur-, neerslag- of windafwijkingen worden gemeld.</small>`;const follow=await assistFollowItems(rows,turn,out,morning);$('assistantFollow').innerHTML=`<b>📰 Dit zou ik vandaag volgen</b>${follow.length?`<ul class="assistantFollow">${follow.map(x=>`<li>${x.text}</li>`).join('')}</ul>`:'<span>Geen bijzonder signaal dat extra monitoring nodig heeft.</span>'}`;$('assistantStatus').textContent=`bijgewerkt ${new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}`}
@@ -5456,8 +5464,8 @@ let ricoMapPoints=[],ricoMapType='sky',ricoMapDate='',ricoMapPlace='',ricoMapTim
 const ricoLayerLabels={sky:'Weerbeeld en maximumtemperatuur',tx:'Maximumtemperatuur',tn:'Minimumtemperatuur',rain:'Neerslag',sun:'Zonneschijn',wind:'Wind',gust:'Windstoten',snow:'Sneeuwval'};
 const RICO_LAYERS=[['sky','🌤️ Weerbeeld'],['tx','🌡️ Maxima'],['tn','🥶 Minima'],['rain','🌧️ Neerslag'],['sun','☀️ Zon'],['wind','💨 Wind'],['gust','🌪️ Windstoten'],['snow','❄️ Sneeuw']];
 const RICO_UNITS={sky:'°C',tx:'°C',tn:'°C',rain:'mm',sun:'uur',wind:'Bft',gust:'km/u',snow:'cm'};
-// Bij te weinig ruimte krijgen deze plaatsen voorrang (na de hoogste en laagste waarde).
-const RICO_PRIORITY=['Amsterdam','Rotterdam','Groningen','Maastricht','Enschede','Vlissingen','Den Helder','Leeuwarden','Eindhoven','Houten','Arnhem','Terschelling','Emmen','Lelystad','Breda','Venlo','Schiermonnikoog','Texel','Den Bosch','Scheveningen'];
+// Bekende plaatsen vormen de basis; de resterende ruimte gaat naar de grootste lege plekken.
+const RICO_PRIORITY=['Amsterdam','Groningen','Maastricht','Rotterdam','Enschede','Vlissingen','Den Helder','Leeuwarden','Eindhoven','Zwolle','Houten','Arnhem','Terschelling'];
 function ricoWindBft(kmh){const limits=[1,6,12,20,29,39,50,62,75,89,103,118],i=limits.findIndex(x=>kmh<x);return i>=0?i:12}
 function ricoEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function ricoDayIcon(rain,sun,date,lat=52.1,lon=5.1,snow=0){
@@ -5478,6 +5486,7 @@ function ricoLayerStyle(key,v){
 }
 function ricoVal(x,key=ricoMapType){return x?.[key==='sky'?'tx':key]}
 function ricoPointText(key,v){if(!Number.isFinite(v))return '—';const s=ricoLayerStyle(key,v);return key==='wind'?`${s.label} Bft`:s.unit==='°C'?s.label:`${s.label} ${s.unit}`}
+function ricoDayPts(d){return [...(d?.pts||[]),...(d?.extra||[])]}
 function ricoMapDays(){return (nationalScanLastPack?.days||[]).slice(0,15)}
 function ricoFitMap(){const el=document.getElementById('ricomapCanvas');if(!ricoLeafletMap||!el?.clientWidth)return;const p=el.clientWidth<500?[24,18]:[34,26];ricoLeafletMap.invalidateSize({pan:false});ricoLeafletMap.fitBounds([[50.75,3.5],[53.52,7.1]],{padding:p,animate:false})}
 async function ricoEnsureMap(){
@@ -5495,11 +5504,20 @@ async function ricoEnsureMap(){
 }
 function ricoDrawMapMarkers(){
  if(!ricoLeafletMap||!ricoLeafletLayer)return;ricoLeafletLayer.clearLayers();
- const key=ricoMapType,names=ricoLeafletMap.getSize().x>=500||ricoLeafletMap.getZoom()>=8,valid=ricoMapPoints.filter(x=>Number.isFinite(ricoVal(x))),sorted=[...valid].sort((a,b)=>ricoVal(b)-ricoVal(a)),rank=x=>{const n=x.point.n;if(n===ricoMapPlace)return -3;if(x===sorted[0])return -2;if(x===sorted.at(-1))return -1;const i=RICO_PRIORITY.indexOf(n);return i<0?99:i};
+ const key=ricoMapType,names=ricoLeafletMap.getSize().x>=500||ricoLeafletMap.getZoom()>=8,valid=ricoMapPoints.filter(x=>Number.isFinite(ricoVal(x))),sorted=[...valid].sort((a,b)=>ricoVal(b)-ricoVal(a));
  const boxes=[];let shown=0;
- for(const x of [...valid].sort((a,b)=>rank(a)-rank(b))){
-  const p=ricoLeafletMap.latLngToLayerPoint([x.point.lat,x.point.lon]),n=x.point.n,wide=key==='sky'?62:key==='wind'?50:44,w=Math.max(wide,names?n.length*6.1:0),h=names?44:30,b=[p.x-w/2-1,p.y-15,p.x+w/2+1,p.y-15+h];
-  if(boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))continue;boxes.push(b);shown++;
+ const box=x=>{const p=ricoLeafletMap.latLngToLayerPoint([x.point.lat,x.point.lon]),wide=key==='sky'?62:key==='wind'?50:44,w=Math.max(wide,names?x.point.n.length*6.1:0),h=names?44:30;return {p,w,h,b:[p.x-w/2-1,p.y-15,p.x+w/2+1,p.y-15+h]}};
+ const geo=new Map(valid.map(x=>[x,box(x)])),hits=(b,o)=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1],chosen=[];
+ const tryAdd=x=>{const g=geo.get(x);if(!g||chosen.includes(x)||boxes.some(o=>hits(g.b,o)))return;boxes.push(g.b);chosen.push(x)};
+ [valid.find(x=>x.point.n===ricoMapPlace),sorted[0],sorted.at(-1),...RICO_PRIORITY.map(n=>valid.find(x=>x.point.n===n))].filter(Boolean).forEach(tryAdd);
+ let rest=valid.filter(x=>!chosen.includes(x));
+ while(rest.length){
+  rest=rest.filter(x=>!boxes.some(o=>hits(geo.get(x).b,o)));if(!rest.length)break;
+  const gap=x=>Math.min(...chosen.map(c=>Math.hypot(geo.get(x).p.x-geo.get(c).p.x,geo.get(x).p.y-geo.get(c).p.y)));
+  const next=rest.reduce((a,b)=>gap(b)>gap(a)?b:a);tryAdd(next);rest=rest.filter(x=>x!==next);
+ }
+ for(const x of chosen){
+  const n=x.point.n,{w,h}=geo.get(x);shown++;
   const v=ricoVal(x),s=ricoLayerStyle(key,v),dir=Number.isFinite(x.dir)?x.dir:null;
   const pre=key==='sky'?`<i>${ricoDayIcon(x.rain,x.sun,ricoMapDate,x.point.lat,x.point.lon,x.snow)}</i>`:key==='wind'&&dir!==null?`<i class="rmArrow" style="transform:rotate(${Math.round(dir+180)}deg)">↑</i>`:'';
   const html=`<div class="rmPin${n===ricoMapPlace?' rmPicked':''}"><span class="rmVal" style="background:${s.color};color:${ricoInk(s.color)}">${pre}${s.label}</span>${names?`<span class="rmName">${ricoEsc(n)}</span>`:''}</div>`;
@@ -5516,7 +5534,7 @@ function ricoLegend(vals){
 }
 function ricoMapSide(){
  const side=document.getElementById('rmSide');if(!side)return;const key=ricoMapType,valid=ricoMapPoints.filter(x=>Number.isFinite(ricoVal(x))),days=ricoMapDays();if(!valid.length){side.innerHTML='';return}
- const s=[...valid].sort((a,b)=>ricoVal(b)-ricoVal(a)),same=ricoPointText(key,ricoVal(s[0]))===ricoPointText(key,ricoVal(s.at(-1))),med=modelMedianValue(valid.map(x=>ricoVal(x)));
+ const s=[...valid].sort((a,b)=>ricoVal(b)-ricoVal(a)),same=ricoPointText(key,ricoVal(s[0]))===ricoPointText(key,ricoVal(s.at(-1))),med=modelMedianValue(valid.filter(x=>!MAP_EXTRA_NAMES.has(x.point.n)).map(x=>ricoVal(x)));
  let html=same?`<div class="rmStats"><div class="rmFull"><small>Overal gelijk</small><b>${ricoPointText(key,med)}</b></div></div>`:`<div class="rmStats"><div><small>Hoogst</small><b>${ricoPointText(key,ricoVal(s[0]))}</b><span>${ricoEsc(s[0].point.n)}</span></div><div><small>Midden</small><b>${ricoPointText(key,med)}</b><span>mediaan</span></div><div><small>Laagst</small><b>${ricoPointText(key,ricoVal(s.at(-1)))}</b><span>${ricoEsc(s.at(-1).point.n)}</span></div></div>`;
  html+=ricoLegend(valid.map(x=>ricoVal(x)));
  const cur=ricoMapPoints.find(x=>x.point.n===ricoMapPlace);
@@ -5524,7 +5542,7 @@ function ricoMapSide(){
  else{
   const field=key==='sky'?'tx':key,mv=(cur.modelVals||[]).map(m=>m[field]).filter(Number.isFinite),lo=Math.min(...mv),hi=Math.max(...mv);
   html+=`<section class="rmPlace"><div class="rmPlaceHead"><h4>${ricoEsc(ricoMapPlace)}</h4><button type="button" id="rmClose" aria-label="Sluit ${ricoEsc(ricoMapPlace)}">✕</button></div><p>${ricoLayerLabels[field]}: <b>${ricoPointText(key,ricoVal(cur))}</b>${mv.length>1&&ricoPointText(field,lo)!==ricoPointText(field,hi)?`; de ${mv.length} modellen geven ${ricoPointText(field,lo)} tot ${ricoPointText(field,hi)}`:mv.length===1?'; één model':`; ${mv.length} modellen zijn het eens`}.</p><div class="rmRows">`;
-  for(const d of days){const p=(d.pts||[]).find(x=>x.point?.n===ricoMapPlace);if(!p||!Number.isFinite(p.tx))continue;html+=`<button type="button" data-rmday="${d.date}" class="${d.date===ricoMapDate?'on':''}"><span>${dayShort(d.date)}</span><i>${ricoDayIcon(p.rain,p.sun,d.date,p.point.lat,p.point.lon,p.snow)}</i><b>${Math.round(p.tx)}°<em>${Number.isFinite(p.tn)?Math.round(p.tn)+'°':''}</em></b><span>${ricoPointText('rain',p.rain)}</span><span>${ricoPointText('wind',p.wind)}</span></button>`}
+  for(const d of days){const p=ricoDayPts(d).find(x=>x.point?.n===ricoMapPlace);if(!p||!Number.isFinite(p.tx))continue;html+=`<button type="button" data-rmday="${d.date}" class="${d.date===ricoMapDate?'on':''}"><span>${dayShort(d.date)}</span><i>${ricoDayIcon(p.rain,p.sun,d.date,p.point.lat,p.point.lon,p.snow)}</i><b>${Math.round(p.tx)}°<em>${Number.isFinite(p.tn)?Math.round(p.tn)+'°':''}</em></b><span>${ricoPointText('rain',p.rain)}</span><span>${ricoPointText('wind',p.wind)}</span></button>`}
   html+=`</div><button type="button" class="primary" id="rmUse">Volledige verwachting voor ${ricoEsc(ricoMapPlace)}</button></section>`;
  }
  side.innerHTML=html;
@@ -5556,7 +5574,7 @@ async function ricoRenderMap(){
   try{await ricoEnsureMap()}catch(e){status.textContent+=' '+e.message}return;
  }
  const d=days.find(x=>x.date===sel.value)||days[0],key=type?.value||'sky';ricoMapDate=d.date;ricoMapType=key;sel.value=d.date;
- ricoMapPoints=(d.pts||[]).filter(x=>Number.isFinite(x.point?.lat)&&Number.isFinite(x.point?.lon));
+ ricoMapPoints=ricoDayPts(d).filter(x=>Number.isFinite(x.point?.lat)&&Number.isFinite(x.point?.lon));
  const n=(d.models||[]).length,has=ricoMapPoints.some(x=>Number.isFinite(ricoVal(x)));
  if(title)title.textContent=`${ricoLayerLabels[key]} · ${new Date(d.date+'T12:00:00').toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})}`;
  status.textContent=!has?'Voor deze kaartlaag zijn er op deze dag geen gegevens.':`${n} ${n===1?'model':'modellen'}${n<=3?' · lange termijn: lees de kaart als trend, niet als precieze waarde':''}`;
