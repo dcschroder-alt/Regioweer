@@ -1339,8 +1339,8 @@ function precipitationPhase(r){
  const mixed=codes.filter(c=>c===68||c===69).length;
  const wet=Number.isFinite(r?.precip)&&r.precip>=0.1;
  if(!wet)return '';
- if((snow!==null&&snow>=50)||solid>=2)return 'sneeuw of natte sneeuw';
- if((snow!==null&&snow>=20)||solid>0||mixed>0)return 'regen of natte sneeuw mogelijk';
+ if(snow!==null?snow>50:solid>=2)return 'sneeuw of natte sneeuw';
+ if(snow!==null?snow>=20:(solid>0||mixed>0))return 'regen of natte sneeuw mogelijk';
  if(snow===null&&codes.length===0&&Number.isFinite(r?.min)&&r.min<=2)return 'neerslagsoort onzeker (winterse neerslag mogelijk)';
  return 'regen';
 }
@@ -1489,7 +1489,7 @@ function buildMix(data){
      else continue;
    }
    let vals=items.map(x=>x.row);if(!vals.length)continue;
-   let gustVals=vals.map(v=>v.gust).filter(Number.isFinite), snowVals=vals.filter(v=>v.snowObserved).map(v=>(v.snow??0)>0.1||v.snowCodeHours>0||v.mixedCodeHours>0?1:0);
+   let gustVals=vals.map(v=>v.gust).filter(Number.isFinite), snowVals=vals.filter(v=>v.snowObserved||Number.isFinite(v.snow)||v.codes?.length||v.dayCodes?.length).map(v=>(v.snow??0)>0.1||v.snowCodeHours>0||v.mixedCodeHours>0?1:0);
    let thunderChance=pct(vals.filter(v=>v.thunder===true).length,vals.length), hailChance=pct(vals.filter(v=>v.hail===true).length,vals.length);
    let probVals=vals.map(v=>v.pop).filter(Number.isFinite);
    const wetCount=vals.filter(v=>Number.isFinite(v.precip)&&v.precip>=0.1).length; const dryCount=vals.filter(v=>Number.isFinite(v.precip)&&v.precip<0.1).length;
