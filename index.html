@@ -491,7 +491,7 @@ body{min-width:0}
 #rv57Panel .rv62ChanceMarker{background:transparent!important;border:0!important;box-shadow:none!important;width:38px!important;height:34px!important}
 #rv57Panel .rv62ChanceBubble{display:flex;align-items:center;justify-content:center;width:36px;height:31px;border:2px solid #fff;border-radius:12px;box-shadow:0 1px 6px #0006;color:#172534;font-size:12px;font-weight:850;line-height:1}
 #rv57Panel .rv62Attribution{font-size:11px;color:#657482;margin:4px 0 8px}
-#rv57Panel #rv59MapCanvas .leaflet-control-attribution{display:none!important}
+
 </style><style>
 /* Ricoweer v64: presentation only; model and API calculations unchanged */
 :root{--rv64-border:#d9e5ed;--rv64-ink:#17354b;--rv64-muted:#617788}
@@ -776,17 +776,18 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
  #ricoWeatherAtlas .ricoPartMapPin.rico82Pin .ricoWeatherTemp{font-size:15px!important;padding:3px 4px!important}
 }
 </style>
+<script>window.OSM_BRON='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bijdragers';</script>
 <style id="rwLayout1013">
 #rwNav{margin:14px 0 6px}.rwNavRow{display:flex;flex-wrap:wrap;gap:7px}.rwNavMore{margin-top:7px;padding-top:7px;border-top:1px solid #cfe0ea}.rwNavMore[hidden]{display:none}
 #rwNav button{min-height:44px;padding:9px 13px;border-radius:13px;border:1px solid #bddde9;background:#e9f5fb;color:#154765;font-size:14px;font-weight:800;white-space:nowrap}
 #rwNav button:focus-visible{outline:3px solid #f5a623;outline-offset:2px}.dark #rwNav button{background:#1b3849;color:#e5f4ff;border-color:#386075}
-#rwNav button[hidden]{display:none}#place{min-width:0;width:100%}.actionPrimary{grid-template-columns:minmax(0,1fr) auto auto!important}.dark .rwPlaceMore>summary{color:#9fd0ff}.dark #status,.dark label[for=place]{color:#c3d3e2}.rwRain{display:block}.rwRain b{font-weight:750}.rwControlTitle{font-size:16px;margin:0 0 4px}
+#rwNav button[hidden]{display:none}#place{min-width:0;width:100%}.actionPrimary{grid-template-columns:minmax(0,1fr) auto auto!important}.dark .rwPlaceMore>summary{color:#9fd0ff}.dark #status,.dark label[for=place]{color:#c3d3e2}.leaflet-control-attribution{font-size:10px!important}#placeOptions:empty{display:none}.rwRain{display:block}.rwRain b{font-weight:750}.rwControlTitle{font-size:16px;margin:0 0 4px}
 .rwPlaceMore{margin-top:6px}.rwPlaceMore>summary{padding:10px 0}#rwControlPanel{scroll-margin-top:14px}#rwVisualHost .rv66-toolbar{margin:12px 0 4px}
 @media(max-width:620px){#rwNav .rwNavRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#rwNav button{padding:9px 4px;font-size:12px}.hero>p{display:none}}
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v101.3</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v101.4</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -1070,22 +1071,46 @@ function rwSafeSet(key,value){
   }
 }
 $('date').value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+// De zoekdienst kent 'Den Bosch' niet en zet buitenlandse naamgenoten soms bovenaan (Middelburg, Bergen).
+const PLACE_ALIASES={'den bosch':"'s-Hertogenbosch",'s-hertogenbosch':"'s-Hertogenbosch"};
+const placeNorm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[‘’`]/g,"'").trim().toLowerCase();
+async function searchPlaces(q){
+  const term=PLACE_ALIASES[placeNorm(q)]||String(q).trim();
+  const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(term)}&count=10&language=nl&format=json`);
+  if(!r.ok)throw new Error('zoekdienst niet bereikbaar (HTTP '+r.status+')');
+  const all=(await r.json())?.results||[],n=placeNorm(term);
+  const same=g=>{const x=placeNorm(g.name);return x===n||x.startsWith(n+' ')},pop=g=>Number(g.population)||0,exact=g=>placeNorm(g.name)===n&&pop(g)>0?1:0;
+  const nl=all.filter(g=>g.country_code==='NL'&&same(g)).sort((a,b)=>exact(b)-exact(a)||pop(b)-pop(a));
+  const best=nl[0]||all[0];
+  const others=[...nl,...all.filter(g=>g.country_code!=='NL'&&same(g)&&pop(g)>=10000)].filter(g=>g!==best).slice(0,4);
+  return {best,others};
+}
+function placeLabel(g){return [g.name,g.country_code==='NL'&&g.admin2&&g.admin2!==g.name?g.admin2:null,g.admin1,g.country_code].filter(Boolean).join(' · ')}
+function usePlace(g){
+  $('lat').value=g.latitude; $('lon').value=g.longitude;
+  const info=`${placeLabel(g)} · ${g.latitude.toFixed(4)}, ${g.longitude.toFixed(4)}`;
+  $('place').value=g.name; $('placeInfo').textContent=info;
+  rwSafeSet('regioweer-place',JSON.stringify({name:g.name,lat:g.latitude,lon:g.longitude,info}));
+  addRecentPlace({name:g.name,lat:g.latitude,lon:g.longitude,info});
+  renderRecentPlaces();
+}
+function showPlaceOptions(list){
+  let box=$('placeOptions');if(!box){box=document.createElement('div');box.id='placeOptions';box.className='quickplaces';$('placeInfo').insertAdjacentElement('afterend',box)}
+  box.replaceChildren();if(!list.length)return;
+  const l=document.createElement('span');l.className='recentlabel';l.textContent='Bedoelde je:';box.appendChild(l);
+  for(const g of list){const b=document.createElement('button');b.type='button';b.className='placechip';b.textContent=placeLabel(g);b.onclick=()=>{usePlace(g);showPlaceOptions([]);$('load').click()};box.appendChild(b)}
+}
 async function findPlace(){
   const q=$('place').value.trim(); if(!q){$('placeInfo').textContent='Vul eerst een plaatsnaam in.';return false}
-  $('placeInfo').textContent='Plaats zoeken…';
+  $('placeInfo').textContent='Plaats zoeken…';showPlaceOptions([]);
   try{
-    const u=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=nl&format=json`;
-    const r=await fetch(u,{cache:'no-store'}),j=await r.json();
-    const g=j?.results?.[0]; if(!g)throw new Error('Plaats niet gevonden');
-    $('lat').value=g.latitude; $('lon').value=g.longitude;
-    const bits=[g.name,g.admin1,g.country_code].filter(Boolean);
-    $('place').value=g.name; $('placeInfo').textContent=`${bits.join(' · ')} · ${g.latitude.toFixed(4)}, ${g.longitude.toFixed(4)}`;
-    rwSafeSet('regioweer-place',JSON.stringify({name:g.name,lat:g.latitude,lon:g.longitude,info:$('placeInfo').textContent}));
-    addRecentPlace({name:g.name,lat:g.latitude,lon:g.longitude,info:$('placeInfo').textContent});
-    renderRecentPlaces();
+    const {best,others}=await searchPlaces(q);if(!best)throw new Error('controleer de spelling');
+    usePlace(best);showPlaceOptions(others);
     return true;
   }catch(e){$('placeInfo').textContent=`Plaats niet gevonden: ${e.message}`;return false}
 }
+// Na zoeken meteen de verwachting laden: anders staat het weer van de vorige plaats onder de nieuwe naam.
+async function findPlaceAndLoad(){if(await findPlace())$('load').click()}
 // Ricoweer: landelijke plaatskeuze. De bestaande geocoding en modelmix blijven leidend.
 const RICO_PLACES={
  'Noord-Holland':['Amsterdam','Haarlem','Hoofddorp','Zandvoort','Alkmaar','Den Helder','Hoorn'],
@@ -1105,7 +1130,7 @@ const RICO_PLACES={
    for(const place of places){const option=document.createElement('option');option.value=place;option.textContent=place;group.appendChild(option)}
    select.appendChild(group);
  }
- const sync=()=>{const name=$('place').value.trim();select.value=Array.from(select.options).some(o=>o.value===name)?name:''};
+ const sync=()=>{const raw=$('place').value.trim(),name=raw==="'s-Hertogenbosch"?'Den Bosch':raw;select.value=Array.from(select.options).some(o=>o.value===name)?name:''};
  sync();
  select.addEventListener('change',async()=>{
    const name=select.value;if(!name)return;
@@ -1116,8 +1141,8 @@ const RICO_PLACES={
  $('place').addEventListener('change',sync);
 })();
 
-$('findPlace').onclick=findPlace;
-$('place').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
+$('findPlace').onclick=findPlaceAndLoad;
+$('place').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlaceAndLoad()}});
 try{const sv=JSON.parse(localStorage.getItem('regioweer-place')||'null');if(sv){$('place').value=sv.name;$('lat').value=sv.lat;$('lon').value=sv.lon;$('placeInfo').textContent=sv.info||sv.name}}catch(e){}
 function renderSavedPlaces(){try{const arr=JSON.parse(localStorage.getItem('regioweer-favorites')||'[]');document.querySelectorAll('.savedwrap').forEach(e=>e.remove());const box=$('quickPlaces');for(const [i,name] of arr.entries()){const w=document.createElement('span');w.className='savedwrap';const b=document.createElement('button');b.className='placechip savedplace';b.dataset.place=name;b.textContent=name;const up=document.createElement('button');up.className='placechip moveplace';up.type='button';up.dataset.movePlace=name;up.dataset.dir='-1';up.textContent='↑';const dn=document.createElement('button');dn.className='placechip moveplace';dn.type='button';dn.dataset.movePlace=name;dn.dataset.dir='1';dn.textContent='↓';const x=document.createElement('button');x.className='placechip removeplace';x.type='button';x.dataset.removePlace=name;x.setAttribute('aria-label',`Verwijder ${name}`);x.textContent='×';w.append(b,up,dn,x);box.insertBefore(w,$('homePlace'));}}catch(e){}}
 $('quickPlaces').addEventListener('click',async e=>{const m=e.target.closest('[data-move-place]');if(m){e.preventDefault();e.stopPropagation();let arr=[];try{arr=JSON.parse(localStorage.getItem('regioweer-favorites')||'[]')}catch(err){};const i=arr.indexOf(m.dataset.movePlace),j=i+Number(m.dataset.dir);if(i>=0&&j>=0&&j<arr.length){[arr[i],arr[j]]=[arr[j],arr[i]];localStorage.setItem('regioweer-favorites',JSON.stringify(arr));renderSavedPlaces();renderFavoriteMini()}return;}const x=e.target.closest('[data-remove-place]');if(x){e.preventDefault();e.stopPropagation();const name=x.dataset.removePlace;let arr=[];try{arr=JSON.parse(localStorage.getItem('regioweer-favorites')||'[]')}catch(err){};arr=arr.filter(n=>n!==name);localStorage.setItem('regioweer-favorites',JSON.stringify(arr));renderSavedPlaces();renderFavoriteMini();return;}const b=e.target.closest('[data-place]');if(!b)return;$('place').value=b.dataset.place;await findPlace();});
@@ -1445,8 +1470,9 @@ function precipitationPhase(r){
  const mixed=codes.filter(c=>c===68||c===69).length;
  const wet=Number.isFinite(r?.precip)&&r.precip>=0.1;
  if(!wet)return '';
- if((snow!==null&&snow>=50)||solid>=2)return 'sneeuw of natte sneeuw';
- if((snow!==null&&snow>=20)||solid>0||mixed>0)return 'regen of natte sneeuw mogelijk';
+ // Sneeuw is pas het hoofdscenario bij een meerderheid van de modellen.
+ if(snow!==null?snow>50:solid>=2)return 'sneeuw of natte sneeuw';
+ if(snow!==null?snow>=20:(solid>0||mixed>0))return 'regen of natte sneeuw mogelijk';
  if(snow===null&&codes.length===0&&Number.isFinite(r?.min)&&r.min<=2)return 'neerslagsoort onzeker (winterse neerslag mogelijk)';
  return 'regen';
 }
@@ -1595,7 +1621,7 @@ function buildMix(data){
      else continue;
    }
    let vals=items.map(x=>x.row);if(!vals.length)continue;
-   let gustVals=vals.map(v=>v.gust).filter(Number.isFinite), snowVals=vals.filter(v=>v.snowObserved).map(v=>(v.snow??0)>0.1||v.snowCodeHours>0||v.mixedCodeHours>0?1:0);
+   let gustVals=vals.map(v=>v.gust).filter(Number.isFinite), snowVals=vals.filter(v=>v.snowObserved||Number.isFinite(v.snow)||v.codes?.length||v.dayCodes?.length).map(v=>(v.snow??0)>0.1||v.snowCodeHours>0||v.mixedCodeHours>0?1:0);
    let thunderChance=pct(vals.filter(v=>v.thunder===true).length,vals.length), hailChance=pct(vals.filter(v=>v.hail===true).length,vals.length);
    let probVals=vals.map(v=>v.pop).filter(Number.isFinite);
    const wetCount=vals.filter(v=>Number.isFinite(v.precip)&&v.precip>=0.1).length; const dryCount=vals.filter(v=>Number.isFinite(v.precip)&&v.precip<0.1).length;
@@ -3734,7 +3760,7 @@ function saveFavoriteMini(){if(!lastRows.length)return;let cache={};try{cache=JS
 function renderFavoriteMini(){const box=$('favMiniGrid');if(!box)return;let c={};try{c=JSON.parse(localStorage.getItem('rw-favmini')||'{}')}catch(e){};box.innerHTML=favoriteNames().map(n=>{const v=c[n]?.r;return `<div class="favMini"><b>${n}</b>${v?`<div class="icon" style="font-size:26px">${iconFor(v.type)}</div><div>${Math.round(v.max)}° / ${Math.round(v.min)}°</div><small>💧 ${fmt(v.precip)} mm</small>`:'<small>Nog niet opgehaald</small>'}</div>`}).join('')}
 renderFavoriteMini();
 $('compareOpen').onclick=()=>{$('comparePanel').classList.toggle('hidden');if(!$('comparePanel').classList.contains('hidden'))$('comparePanel').scrollIntoView({behavior:'smooth'})};
-async function geocodeName(q){const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=nl&format=json`),j=await r.json();const g=j?.results?.[0];if(!g)throw new Error('Plaats niet gevonden');return g}
+async function geocodeName(q){const {best}=await searchPlaces(q);if(!best)throw new Error('Plaats niet gevonden');return best}
 async function fiveDayEcmwf(lat,lon){const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&models=ecmwf_ifs&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe%2FAmsterdam&forecast_days=6`;const r=await fetch(u,{cache:'no-store'}),j=await r.json();if(!r.ok||j.error)throw new Error(j.reason||'Geen vergelijking');return j.daily}
 $('compareLoad').onclick=async()=>{const st=$('compareStatus'),box=$('compareRows');st.textContent='Plaatsen vergelijken…';box.innerHTML='';try{const g=await geocodeName($('comparePlace').value.trim()),[a,b]=await Promise.all([fiveDayEcmwf($('lat').value,$('lon').value),fiveDayEcmwf(g.latitude,g.longitude)]);let html='<table class="compareTable"><tr><th>Dag</th><th>'+($('place').value)+'</th><th>'+g.name+'</th></tr>';for(let i=1;i<Math.min(6,a.time.length,b.time.length);i++){html+=`<tr><td>${dayShort(a.time[i])}</td><td>${Math.round(a.temperature_2m_max[i])}° / ${Math.round(a.temperature_2m_min[i])}° · ${fmt(a.precipitation_sum[i])} mm</td><td>${Math.round(b.temperature_2m_max[i])}° / ${Math.round(b.temperature_2m_min[i])}° · ${fmt(b.precipitation_sum[i])} mm</td></tr>`}html+='</table>';box.innerHTML=html;st.textContent='ECMWF IFS · 5 dagen'}catch(e){st.textContent='Fout: '+e.message}};
 $('themeToggle').onclick=()=>{document.body.classList.toggle('dark');const on=document.body.classList.contains('dark');localStorage.setItem('rw-dark',on?'1':'0');$('themeToggle').textContent=on?'☀️ Licht':'🌙 Donker'};if(localStorage.getItem('rw-dark')==='1'){$('themeToggle').click()}
@@ -5410,7 +5436,7 @@ async function ricoRenderMap(){
  if(!days.length){
    try{const cached=JSON.parse(localStorage.getItem(NATIONAL_SCAN_CACHE)||'null');if(cached?.days?.length){renderNationalScanData(cached.days,cached.models||[],true);return}}catch(e){console.warn('Kaartcache',e)}
    status.textContent='Nog geen landelijke modelmix opgeslagen. Klik op Kaart vernieuwen om de landelijke scan op te halen (dit gebruikt Open-Meteo-verzoeken).';
-   try{await ricoLeafletReady();if(!ricoLeafletMap){ricoLeafletMap=L.map('ricomapCanvas',{scrollWheelZoom:false,zoomControl:true});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'© OpenStreetMap-bijdragers'}).addTo(ricoLeafletMap);ricoLeafletLayer=L.layerGroup().addTo(ricoLeafletMap);ricoLeafletMap.on('zoomend moveend',ricoDrawMapMarkers);ricoLeafletMap.fitBounds([[50.73,3.25],[53.55,7.25]],{padding:[14,14]})}setTimeout(()=>ricoLeafletMap.invalidateSize(),150)}catch(e){status.textContent+=' '+e.message;console.error('Kaartinitialisatie',e)}
+   try{await ricoLeafletReady();if(!ricoLeafletMap){ricoLeafletMap=L.map('ricomapCanvas',{scrollWheelZoom:false,zoomControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:OSM_BRON}).addTo(ricoLeafletMap);ricoLeafletLayer=L.layerGroup().addTo(ricoLeafletMap);ricoLeafletMap.on('zoomend moveend',ricoDrawMapMarkers);ricoLeafletMap.fitBounds([[50.73,3.25],[53.55,7.25]],{padding:[14,14]})}setTimeout(()=>ricoLeafletMap.invalidateSize(),150)}catch(e){status.textContent+=' '+e.message;console.error('Kaartinitialisatie',e)}
    return;
  }
  const date=sel.value||days[0].date,d=days.find(x=>x.date===date)||days[0],key=type?.value||'tx';
@@ -5420,7 +5446,7 @@ async function ricoRenderMap(){
    await ricoLeafletReady();
    if(!ricoLeafletMap){
      ricoLeafletMap=L.map('ricomapCanvas',{scrollWheelZoom:false,zoomControl:true});
-     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'© OpenStreetMap-bijdragers'}).addTo(ricoLeafletMap);
+     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:OSM_BRON}).addTo(ricoLeafletMap);
      ricoLeafletLayer=L.layerGroup().addTo(ricoLeafletMap);
      ricoLeafletMap.on('zoomend moveend',ricoDrawMapMarkers);
      ricoLeafletMap.fitBounds([[50.73,3.25],[53.55,7.25]],{padding:[14,14]});
@@ -5718,11 +5744,11 @@ function updateWeatherAtlas(){
  ricoLeafletReady().then(()=>{
   valid.forEach((d,i)=>{
    const el=document.getElementById('ricoWeatherMap'+i);if(!el||!window.L)return;
-   const map=L.map(el,{zoomControl:true,scrollWheelZoom:false,dragging:true,doubleClickZoom:true,boxZoom:true,keyboard:true,touchZoom:true,attributionControl:false});
+   const map=L.map(el,{zoomControl:true,scrollWheelZoom:false,dragging:true,doubleClickZoom:true,boxZoom:true,keyboard:true,touchZoom:true,attributionControl:true});
    weatherMaps.push(map);
    // v97.4: Leaflet needs a valid initial view even when the day card is hidden.
    map.setView([52.12,5.25],7,{animate:false});
-   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:10}).addTo(map);
+   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:10,attribution:OSM_BRON}).addTo(map);
    // Bij een hoge kaart vult Nederland de kaart zonder grote stroken Duitsland of Noordzee.
    // Gebruik de echte geografische uitersten; Leaflet past de zoom aan de kaartverhouding aan.
    // v97.3: Daily maps must fit only AFTER their visible container has its final size.
@@ -5996,7 +6022,13 @@ async function daily(force=false){
  }catch(e){lastUpdate='Update mislukt: '+e.message;$('statsStatus').textContent=old+' · '+lastUpdate}
  finally{loading=false;btn.disabled=false;try{localStorage.setItem('ricoweer_knmi_check_v2',String(Date.now()))}catch(e){}}
 }
-async function init(){for(let i=1;i<=12;i++)$('statsMonth').add(new Option(months[i-1],i));for(const [key,p] of Object.entries(seasons))$('statsMonth').add(new Option(p.label,key));$('statsStatus').textContent='Historische KNMI-gegevens laden…';try{let res=await fetch('./knmi-nederland-1901-2026.json',{cache:'force-cache'});if(!res.ok)throw Error('HTTP '+res.status);let data=await res.json();rows=data.rows;names=data.names;let saved=JSON.parse(localStorage.getItem('ricoweer_knmi_recent_v2')||'[]');if(saved.length){let map=new Map(rows.map(r=>[r[0]+'_'+r[1],r]));for(let r of saved)map.set(r[0]+'_'+r[1],r);rows=[...map.values()]}mergeArcenHorst();rebuildIndex();refreshSelectors();if(Date.now()-Number(localStorage.getItem('ricoweer_knmi_check_v2')||0)>6*3600000)daily()}catch(e){$('statsStatus').textContent='Historische gegevens niet bereikbaar: '+e.message}}
+// Het archief is 25 MB uitgepakt: wacht tot iemand het stationspaneel opent.
+function panelOpened(){return new Promise(done=>{
+ const p=$('stationStatsPanel');if(!p)return done();
+ const check=()=>{const a=$('statsResult');if(a&&!a.closest('details:not([open])')){p.removeEventListener('toggle',check,true);done()}};
+ p.addEventListener('toggle',check,true);check();
+})}
+async function init(){for(let i=1;i<=12;i++)$('statsMonth').add(new Option(months[i-1],i));for(const [key,p] of Object.entries(seasons))$('statsMonth').add(new Option(p.label,key));await panelOpened();$('statsStatus').textContent='Historische KNMI-gegevens laden…';try{let res=await fetch('./knmi-nederland-1901-2026.json',{cache:'force-cache'});if(!res.ok)throw Error('HTTP '+res.status);let data=await res.json();rows=data.rows;names=data.names;let saved=JSON.parse(localStorage.getItem('ricoweer_knmi_recent_v2')||'[]');if(saved.length){let map=new Map(rows.map(r=>[r[0]+'_'+r[1],r]));for(let r of saved)map.set(r[0]+'_'+r[1],r);rows=[...map.values()]}mergeArcenHorst();rebuildIndex();refreshSelectors();if(Date.now()-Number(localStorage.getItem('ricoweer_knmi_check_v2')||0)>6*3600000)daily()}catch(e){$('statsStatus').textContent='Historische gegevens niet bereikbaar: '+e.message}}
 $('ricoRankSort').addEventListener('change',render);$('statsRefresh').addEventListener('click',()=>daily(true));['statsView','statsYear','statsMonth','statsMetric','statsStation'].forEach(id=>$(id).addEventListener('change',render));init();
 })();
 </script><script>(()=>{
@@ -6177,9 +6209,9 @@ window.addEventListener('rico-knmi-ready',()=>{if(!ready)init();else{temp=window
  async function render(){const target=document.getElementById('ricoDaypartMaps');if(!target||busy)return;const s=slots(),signature=s.map(x=>x.start.toISOString()).join('|')+'|'+s.map(x=>{try{return JSON.parse(localStorage.getItem('rico-v100-civil-dayparts-'+dateStr(x.start))||'null')?.saved||0}catch(e){return 0}}).join(',');if(signature===loadedKey&&target.querySelector('.ricoPartMapCard'))return;busy=true;target.innerHTML='<p class="ricoDaypartNote">Uurverwachtingen laden voor 35 landelijke scanpunten…</p>';try{const dates=[...new Set(s.flatMap(x=>[dateStr(x.start),dateStr(new Date(x.end.getTime()-3600000))]))];const byDate={};for(const date of dates)byDate[date]=await fetchDate(date);cleanMaps();const dateLabel=x=>x.toLocaleDateString('nl-NL',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'});target.innerHTML='<div class="ricoDaypartGrid">'+s.map((x,i)=>`<article class="ricoPartMapCard"><div class="ricoPartMapTitle"><span>${dateLabel(x.start)} · ${x.name}</span><span>${String(x.start.getUTCHours()).padStart(2,'0')}:00–${String(x.end.getUTCHours()).padStart(2,'0')}:00</span></div><div id="ricoPartMap${i}" class="ricoPartMapCanvas"></div><div id="ricoPartFoot${i}" class="ricoPartMapFoot"></div></article>`).join('')+'</div>';await ricoLeafletReady();s.forEach((slot,i)=>{
  const data=sixHours(slot,byDate),allUsable=data.filter(x=>x.data),el=document.getElementById('ricoPartMap'+i);
  if(!el||!window.L)return;
- const map=L.map(el,{zoomControl:true,scrollWheelZoom:false,dragging:true,doubleClickZoom:true,boxZoom:true,keyboard:true,touchZoom:true,attributionControl:false});
+ const map=L.map(el,{zoomControl:true,scrollWheelZoom:false,dragging:true,doubleClickZoom:true,boxZoom:true,keyboard:true,touchZoom:true,attributionControl:true});
  maps.push(map);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12}).addTo(map);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:OSM_BRON}).addTo(map);
  rico971FitNetherlands(map,el);
    {let firstVisible=false;const fitWhenShown=()=>{if(firstVisible||!el.getClientRects().length||el.clientWidth<100)return;rico971FitNetherlands(map,el);firstVisible=true;window.removeEventListener('resize',fitWhenShown)};window.addEventListener('resize',fitWhenShown);setTimeout(fitWhenShown,300);}
  const layer=L.layerGroup().addTo(map);
@@ -6424,8 +6456,8 @@ function map(){
  const render=async()=>{try{
   if(typeof ricoLeafletReady==='function')await ricoLeafletReady();
   if(!window.L||!$('rv59MapCanvas')||chanceMapKey!==mapKey)return;
-  chanceMap=L.map('rv59MapCanvas',{scrollWheelZoom:false,zoomControl:true,attributionControl:false,preferCanvas:false});
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12}).addTo(chanceMap);
+  chanceMap=L.map('rv59MapCanvas',{scrollWheelZoom:false,zoomControl:true,attributionControl:true,preferCanvas:false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:OSM_BRON}).addTo(chanceMap);
   chanceLayer=L.layerGroup().addTo(chanceMap);
   // Use the same compact, labelled Leaflet divIcon technique as the working temperature map.
   // The chance map intentionally disables Leaflet attribution widgets because global
@@ -7634,12 +7666,12 @@ const n=v=>v===null||v===undefined||v===''?null:(Number.isFinite(Number(v))?Numb
 const dateNum=v=>Number(String(v).replace(/-/g,''));
 let running=null;
 async function loadArchive(){
- const r=await fetch('./knmi-nederland-1901-2026.json',{cache:'force-cache'});
+ const r=await fetch('./knmi-de-bilt-1901-2026.json',{cache:'force-cache'});
  if(!r.ok)throw Error('Historisch KNMI-bestand ontbreekt (HTTP '+r.status+')');
- const j=await r.json();if(!Array.isArray(j.rows))throw Error('Historisch archief bevat geen dagregels');
+ const j=await r.json();if(!Array.isArray(j))throw Error('Historisch archief bevat geen dagregels');
  const map=new Map();
  const add=a=>{if(!Array.isArray(a)||Number(a[0])!==260)return;const d=String(a[1]);if(!/^\d{8}$/.test(d)||d.slice(4,6)!=='11')return;const raw=n(a[3]);if(raw===null)return;map.set(d,raw/10)};
- j.rows.forEach(add);
+ j.forEach(x=>{if(n(x.tn)!==null)add([260,x.d,null,Math.round(x.tn*10)])});
  // In de bestaande klimaatmonitor worden aanvullende KNMI-dagen opgeslagen.
  try{const saved=JSON.parse(localStorage.getItem('ricoweer_knmi_recent_v2')||'[]');saved.forEach(add)}catch(e){}
  if(window.ricoKnmi?.rows?.length)window.ricoKnmi.rows.forEach(add);
