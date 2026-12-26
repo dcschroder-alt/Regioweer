@@ -811,7 +811,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v105</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v105.1</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -6973,6 +6973,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   for(let i=a;i+3<=b;i++){const k=Math.round((kans(i)+kans(i+1)+kans(i+2))/5),z=zon(i)+zon(i+1)+zon(i+2);if(!top||k<top.k||(k===top.k&&z>top.z))top={k,z,van:i,tot:i+3,droog:false}}
   return top&&Math.max(kans(top.van),kans(top.van+1),kans(top.van+2))<70?top:null;
  }
+ // Zachte lijn voor het oog; de getallen komen uit de echte dagcijfers.
+ function vloeiend(X,Y){
+  for(let k=0;k<4;k++)Y=Y.map((v,i)=>i&&i<Y.length-1?(Y[i-1]+2*v+Y[i+1])/4:v);
+  let p=`M${X[0].toFixed(1)},${Y[0].toFixed(1)}`;const q=(a,b)=>a.toFixed(1)+','+b.toFixed(1);
+  for(let i=0;i<X.length-1;i++){const h=Math.max(0,i-1),j=Math.min(X.length-1,i+2);p+=` C${q(X[i]+(X[i+1]-X[h])/6,Y[i]+(Y[i+1]-Y[h])/6)} ${q(X[i+1]-(X[j]-X[i])/6,Y[i+1]-(Y[j]-Y[i])/6)} ${q(X[i+1],Y[i+1])}`}
+  return p;
+ }
  const bft=v=>{const g=[1,6,12,20,29,39,50,62,75,89,103,118];let i=0;while(i<12&&v>=g[i])i++;return i};
  function beeld(u,rijen,rec,lat,lon){
   const start=rijen[0].date+'T00:00',punt=[];
@@ -6985,7 +6992,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   for(let d=0;d<=5;d++)uit.push(`<line x1="${x(d*24).toFixed(1)}" x2="${x(d*24).toFixed(1)}" y1="30" y2="${yZ}" style="stroke:var(--u-lijn)" stroke-width="1.2"/>`);
   const T=punt.map(p=>p.w[0]),lo=Math.min(...T),hi=Math.max(...T),span=Math.max(4,hi-lo),mid=(lo+hi)/2,y=v=>boven+hoog/2-(v-mid)/span*(hoog-34);
   if(lo<0&&hi>0)uit.push(`<line x1="${L}" x2="${B-R}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" style="stroke:var(--u-nat)" stroke-dasharray="4 4"/>`);
-  uit.push(`<path d="M${T.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' L')}" fill="none" style="stroke:var(--u-rood)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`);
+  uit.push(`<path d="${vloeiend(T.map((_,i)=>x(i)),T.map(y))}" fill="none" style="stroke:var(--u-rood)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`);
   const K=[...Array(N)].map((_,i)=>punt[i+1].w[2]||0),Z=[...Array(N)].map((_,i)=>punt[i+1].w[3]||0),W=punt.map(p=>p.w[4]);
   K.forEach((k,i)=>{if(k>=3)vak(x(i),yR-hR*k/100,st+.15,hR*k/100,'--u-nat')});
   Z.forEach((z,i)=>{if(z>=.03)vak(x(i),yZ-hZ*Math.min(1,z),st+.15,hZ*Math.min(1,z),'--u-zon')});
