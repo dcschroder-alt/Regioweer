@@ -811,7 +811,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v106</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v107</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -5068,10 +5068,11 @@ function rwPhase2Visuals(weeks,prev,pressurePack){
 function lr6Render(data,fromCache=false,climateRows=[],pressurePack=null){
  const p=$('longRangePanel'),box=$('longRangeWeeks'),status=$('longRangeStatus'),lead=$('longRangeLead');if(!p||!box||!data?.weekly?.time?.length)return;
  p.classList.remove('hidden');
- const allWeeks=lr6BuildWeeks(data,climateRows),dailyEnd=(typeof nlToday==='function'&&typeof isoDatePlus==='function')?isoDatePlus(nlToday(),15):null,weeks=lr6DisplayWeeks(allWeeks).filter(w=>!dailyEnd||w.start>dailyEnd),prevRaw=(()=>{try{return JSON.parse(localStorage.getItem(LR6_PREV)||'null')}catch(e){return null}})(),prev=prevRaw?.data?{weeks:lr6BuildWeeks(prevRaw.data,climateRows)}:prevRaw;
+ const allWeeks=lr6BuildWeeks(data,climateRows),dailyEnd=(typeof nlToday==='function'&&typeof isoDatePlus==='function')?isoDatePlus(nlToday(),15):null,weeks=lr6DisplayWeeks(allWeeks).filter(w=>!w.partial).slice(1,6),prevRaw=(()=>{try{return JSON.parse(localStorage.getItem(LR6_PREV)||'null')}catch(e){return null}})(),prev=prevRaw?.data?{weeks:lr6BuildWeeks(prevRaw.data,climateRows)}:prevRaw;
  const leadWeeks=weeks.filter(x=>!x.partial);lead.innerHTML=`<b>🔭 Lange termijn in één oogopslag</b><span>${lr6Lead(leadWeeks.length?leadWeeks:weeks)}</span>`;
  lr6RenderChanges(weeks,prev,pressurePack);
  rwPhase2Visuals(weeks,prev,pressurePack);
+ try{window.rwEc46?.teken(weeks,data,climateRows)}catch(e){console.warn('EC46-beeld',e)}
  box.innerHTML=weeks.map((x,i)=>{
  const st=lr6WeeklyStory(x,pressurePack),baseChange=x.partialHorizon?"":lr6ChangeText(x,prev),regimeChange=x.partialHorizon?"":lr6RegimeChange(x,pressurePack),change=[baseChange,regimeChange].filter(Boolean).join(' · ');
  const conf=x.partialHorizon?(x.coverageDays===7?'7 dagen · dagmodelindicatie':`${x.coverageDays} dagen · indicatief`):lr6Conf(i,x.pWarm,x.pWet);
@@ -5086,8 +5087,8 @@ function lr6Render(data,fromCache=false,climateRows=[],pressurePack=null){
  const story=x.partialHorizon?`Op basis van ${x.coverageDays} beschikbare ${x.coverageDays===1?'dag':'dagen'} geeft het dagelijkse EC46-model ${st.tc.label.toLowerCase()}. Voor neerslag geldt: ${rain.toLowerCase()}; voor zon: ${sun.toLowerCase()}. ${adv||'De stromingsrichting is niet beschikbaar.'} ${x.coverageDays<7?'Deze periode is nog niet volledig. ':''}Dit is een indicatie uit dagmodelwaarden, geen officiële EC46-ensembleweekafwijking.`:lr6ReadableWeek(x,rain,sun,regimeName,adv);
  return `<article class="longRangeWeek ${st.tc.cls} ${st.rc.cls}"><div class="longRangeWeekHead"><b>${x.displayLabel||lr6WeekLabel(x.start,i,i+1<weeks.length?weeks[i+1].start:null)}</b><span class="longRangeTag">${conf}</span></div><div class="lrMain">${st.tc.label}</div><div class="lrQuickMetrics"><div><span>Afwijking</span><strong>${t}</strong></div><div><span>Maxima</span><strong>${max}</strong></div></div>${x.partialHorizon?`<div class="note" style="margin:4px 0 8px">${x.coverageDays===7?'Volledige week (7 dagen)':'Deelweek ('+x.coverageDays+' dagen)'}: indicatie uit dagelijkse EC46-modelwaarden; geen officiële ensembleweekafwijking. ${Number.isFinite(x.partialAnomaly)?`Dagmodel versus KNMI 1996–2025: ${x.partialAnomaly>0?"+":""}${x.partialAnomaly.toFixed(1).replace(".",",")} °C (alleen ter controle; geen ensemblemediaan). `:""}Maxima: ${x.txSource||"onbekende bron"}. Vergelijk deze deelweek niet rechtstreeks met de ECMWF-weekboxplot.</div>`:""}<div class="lrLine">🌧️ ${rain}</div><div class="lrLine">☀️ ${sun}</div><div class="lrLine">🧭 ${adv||'Stromingsrichting niet duidelijk'}</div><details class="lrWeekStory lr970Story"><summary>📝 Meteorologische toelichting</summary><p>${story}</p></details><details class="lrPressureDetails"><summary>🗺️ Drukverdeling, kansen en onderbouwing</summary><div>🧩 ${regimeName}${regime?` · ${regime.confidence} indicatief`:''}</div><div>${lr6PressureDetails(x,pressurePack)}</div><div>${prob}</div><div>${rainProb}</div><div>Temperatuurreferentie: ${x.normalSource}. ${st.bits.find(v=>v.includes('normale maxima'))||''}</div><div>De regionale drukindicatie is geen officieel ECMWF-weerregime.</div></details>${change?`<div class="longRangeChange">↔ Sinds vorige run: ${change}</div>`:''}</article>`;
  }).join('');
- const futureWeeks=weeks.filter(x=>!x.partial),hasPartial=futureWeeks.some(x=>x.partialHorizon);status.textContent=`EC46 · na dag 15 · ${futureWeeks.length} toekomstige weken${hasPartial?' · laatste week op basis van dagmodelwaarden':''}${fromCache?' · opgeslagen':''}`;
- const meta=$('longRangeMeta');if(meta)meta.textContent=`EC46-weken beginnen hier pas na de 15-daagse Randstadverwachting; gedeeltelijk overlappende weken worden niet dubbel getoond. ECMWF EC46 wordt dagelijks vernieuwd en loopt tot circa 46 dagen. Temperatuurafwijkingen gebruiken bij voorkeur het EC46-modelklimaat; de 1996–2025-reeks is alleen fallback. Neerslag en zon worden waar mogelijk tegen 1996–2025 gezet; EC46-kansen en EFI blijven modelklimatologische signalen. De laatste week gebruikt waar nodig dagelijkse EC46-modelwaarden; een volledige reeks van zeven dagen wordt als volledige week getoond, maar blijft een dagmodelindicatie en geen officiële ensembleweekafwijking. Vanaf week 3–4 neemt de voorspelbaarheid duidelijk af. De drukvergelijking gebruikt regionale weekgemiddelden op acht punten; dit zijn geen exacte drukcentra of volledige weerkaarten.  Officiële ECMWF-regimekansen staan via de bronlink bij de EC46-grafiek; de eigen druksignalen zijn indicatief en geen officiële regimekansen.`
+ const futureWeeks=weeks.filter(x=>!x.partial),hasPartial=futureWeeks.some(x=>x.partialHorizon);status.textContent=`${futureWeeks.length} weken vooruit${fromCache?' · opgeslagen':''}`;
+ const meta=$('longRangeMeta');if(meta)meta.textContent=`De eerste volle week staat al in de gewone verwachting en wordt hier overgeslagen. ECMWF EC46 wordt dagelijks vernieuwd en loopt tot circa 46 dagen. Temperatuurafwijkingen gebruiken bij voorkeur het EC46-modelklimaat; de 1996–2025-reeks is alleen fallback. Neerslag en zon worden waar mogelijk tegen 1996–2025 gezet; EC46-kansen en EFI blijven modelklimatologische signalen. De laatste week gebruikt waar nodig dagelijkse EC46-modelwaarden; een volledige reeks van zeven dagen wordt als volledige week getoond, maar blijft een dagmodelindicatie en geen officiële ensembleweekafwijking. Vanaf week 3–4 neemt de voorspelbaarheid duidelijk af. De drukvergelijking gebruikt regionale weekgemiddelden op acht punten; dit zijn geen exacte drukcentra of volledige weerkaarten.  Officiële ECMWF-regimekansen staan via de bronlink bij de EC46-grafiek; de eigen druksignalen zijn indicatief en geen officiële regimekansen.`
 }
 async function lr6PressureFetch(force=false){let cached=null;try{cached=JSON.parse(localStorage.getItem(LR6_PRESSURE_CACHE)||'null')}catch(e){}const age=cached?.savedAt?Date.now()-cached.savedAt:Infinity;if(Array.isArray(cached?.data)&&cached.data.length&&age<24*3600e3)return{...cached,fromCache:true};const lats=LR6_PRESSURE_REGIONS.map(x=>x.lat).join(','),lons=LR6_PRESSURE_REGIONS.map(x=>x.lon).join(','),weekly='pressure_msl_mean',daily='pressure_msl_mean';const u=`https://seasonal-api.open-meteo.com/v1/seasonal?latitude=${encodeURIComponent(lats)}&longitude=${encodeURIComponent(lons)}&models=ecmwf_ec46&weekly=${weekly}&daily=${daily}&timezone=Europe%2FAmsterdam&forecast_days=46`;try{const r=await fetch(u,{cache:'no-store'}),j=await r.json();const arr=Array.isArray(j)?j:[j];if(!r.ok||!arr.length||!arr.some(x=>x?.weekly?.time?.length))throw new Error((j&&j.reason)||`HTTP ${r.status}`);if(Array.isArray(cached?.data)&&cached.data.length){try{localStorage.setItem(LR6_PRESSURE_PREV,JSON.stringify({savedAt:cached.savedAt,data:cached.data}))}catch(e){}}const pack={savedAt:Date.now(),data:arr};try{localStorage.setItem(LR6_PRESSURE_CACHE,JSON.stringify(pack))}catch(e){}return{...pack,fromCache:false}}catch(e){if(Array.isArray(cached?.data)&&cached.data.length)return{...cached,fromCache:true,fetchError:e.message};return null}}
 async function lr6Fetch(force=false){let cached=null;try{cached=JSON.parse(localStorage.getItem(LR6_CACHE)||'null')}catch(e){}const age=cached?.savedAt?Date.now()-cached.savedAt:Infinity;if(cached?.data?.weekly?.time?.length&&cached?.data?.daily?.time?.length&&age<24*3600e3)return{...cached,fromCache:true};const vars=['temperature_2m_mean','temperature_2m_anomaly','precipitation_mean','precipitation_anomaly','sunshine_duration_mean','sunshine_duration_anomaly','wind_speed_10m_mean','wind_speed_10m_anomaly','wind_direction_10m_mean','pressure_msl_mean','pressure_msl_anomaly','temperature_2m_anomaly_gt0','temperature_2m_anomaly_gt2','temperature_2m_anomaly_ltm2','precipitation_anomaly_gt0','temperature_2m_efi','precipitation_efi'].join(',');const daily=['temperature_2m_mean','temperature_2m_max','precipitation_sum','sunshine_duration','wind_speed_10m_mean','wind_direction_10m_dominant','pressure_msl_mean'].join(',');const u=`https://seasonal-api.open-meteo.com/v1/seasonal?latitude=52.10&longitude=5.18&models=ecmwf_ec46&weekly=${encodeURIComponent(vars)}&daily=${encodeURIComponent(daily)}&timezone=Europe%2FAmsterdam&forecast_days=46`;try{const r=await fetch(u,{cache:'no-store'}),j=await r.json();if(!r.ok||j.error||!j.weekly?.time?.length)throw new Error(j.reason||`HTTP ${r.status}`);if(cached?.data?.weekly?.time?.length){try{localStorage.setItem(LR6_PREV,JSON.stringify({savedAt:cached.savedAt,data:cached.data}))}catch(e){}}const pack={savedAt:Date.now(),data:j};try{localStorage.setItem(LR6_CACHE,JSON.stringify(pack))}catch(e){}return{...pack,fromCache:false}}catch(e){if(cached?.data?.weekly?.time?.length)return{...cached,fromCache:true,fetchError:e.message};throw e}}
@@ -7130,6 +7131,102 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   klap();setTimeout(klap,1500);setTimeout(klap,6000);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<style id="rwEc46Css">
+#longRangePanel{--e-inkt:#17344a;--e-zacht:#5c6b76;--e-lijn:#e3e8ec;--e-vak:#f4f7f9;--e-warm:#c8322f;--e-koud:#1f6fb2;--e-nat:#125a9c;--e-droog:#b7791f}
+.dark #longRangePanel{--e-inkt:#e4f1fa;--e-zacht:#b9cddb;--e-lijn:#33495a;--e-vak:#22384a;--e-warm:#ff7f7a;--e-koud:#6fb8f0;--e-nat:#5ea9e8;--e-droog:#e0a94e}
+#longRangePanel #ec46TrendVisual{border:0!important;padding:0!important;margin:6px 0 0!important;background:none!important;box-shadow:none!important}
+#ec46TrendVisual .ecKop{font-size:20px;font-weight:850;margin:4px 2px 2px}#ec46TrendVisual .ecOnder{font-size:13.5px;line-height:1.45;color:var(--e-zacht);margin:0 2px 10px}
+#ec46TrendVisual .ecVak{border-top:1px solid var(--e-lijn);padding:12px 0 6px}#ec46TrendVisual h3{font-size:17px;margin:0 2px 3px}#ec46TrendVisual .ecVak p{font-size:14.5px;line-height:1.4;margin:0 2px 8px}
+#ec46TrendVisual svg{display:block;width:100%;max-width:540px;height:auto;margin:0 auto;font-family:inherit}
+#ec46TrendVisual .ecSleutel{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--e-zacht);margin:8px 2px 2px}#ec46TrendVisual .ecSleutel span{display:flex;align-items:center;gap:6px}#ec46TrendVisual .ecSleutel i{width:13px;height:13px;border-radius:4px;background:var(--e-zacht)}#ec46TrendVisual .ecSleutel b{width:0;height:16px;border-left:2.4px dashed var(--e-inkt)}
+#longRangePanel .previewHead>div:first-child{display:none}#longRangePanel .previewHead{justify-content:flex-end}#longRangePanel #longRangeRefresh{padding:7px 12px;font-size:13px}
+.dark #longRangePanel .longRangeWeek{background:#1d3242!important;color:#e4f1fa!important;border-color:#33495a!important}.dark #longRangePanel .longRangeWeek :is(b,strong,span,div,p,summary){color:inherit!important}.dark #longRangePanel .longRangeWeek :is(details,.lrQuickMetrics>div,.longRangeTag){background:#263e50!important;border-color:#3a566b!important}
+#rwEc46Meer{border-top:1px solid var(--e-lijn);margin-top:10px;padding-top:4px}#rwEc46Meer>summary{cursor:pointer;padding:10px 2px;font-weight:750;color:#17508a}.dark #rwEc46Meer>summary{color:#9fd0f5}
+</style>
+<script id="rwEc46Js">
+/* v107: zelfde beeld als ec46_beeld.py op de site, uit de al opgehaalde EC46-gegevens. */
+(()=>{
+ const num=Number.isFinite,B=480,MND='januari februari maart april mei juni juli augustus september oktober november december'.split(' ');
+ const nl=(v,n=0)=>n?v.toFixed(n).replace('.',','):String(Math.round(v)).replace('-0','0');
+ const dag=t=>[Number(t.slice(8,10)),MND[Number(t.slice(5,7))-1]],gem=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const datums=w=>{const [a,m]=dag(w.start),[b,n]=dag(w.end);return m===n?`${a}–${b} ${n.slice(0,3)}`:`${a} ${m.slice(0,3)}–${b} ${n.slice(0,3)}`};
+ const afw=a=>!num(a)?['onbekend','--e-zacht']:Math.abs(a)<.4?['normaal','--e-zacht']:[(Math.abs(a)>=2.5?'veel ':Math.abs(a)>=1?'':'iets ')+(a>0?'zachter':'kouder'),a>0?'--e-warm':'--e-koud'];
+ function weken(lijst,data,klimaat){
+  const D=data?.daily||{},W=data?.weekly||{},leden=Object.keys(D).filter(k=>/^temperature_2m_max_member\d+$/.test(k));
+  return lijst.map((x,n)=>{
+   const w={week:Number(x.displayLabel?.match(/^Week (\d+)/)?.[1])||n+2,start:x.start,end:x.end,a:num(x.tA)?x.tA:null,lo:x.txMin,hi:x.txMax,normaal:null,spreiding:null,warm:null,nat:null};
+   const wi=(W.time||[]).indexOf(x.start),ruw=k=>{const v=W[k]?.[wi];return typeof v==='number'&&num(v)?v:null};
+   if(wi>=0){w.nat=ruw('precipitation_anomaly_gt0');w.warm=ruw('temperature_2m_anomaly_gt0')}
+   const idx=(D.time||[]).map((t,i)=>[t,i]).filter(([t])=>t>=x.start&&t<=x.end).map(v=>v[1]),md=new Set(idx.map(i=>D.time[i].slice(5)));
+   const nrm=gem((klimaat||[]).filter(r=>r.year>=1996&&r.year<=2025&&md.has(r.date?.slice(5))&&num(r.tx)).map(r=>r.tx));
+   if(num(nrm)){
+    w.normaal=nrm;const m=leden.map(k=>idx.map(i=>D[k][i]).filter(num)).filter(a=>a.length>=5).map(gem);
+    if(m.length>=30&&num(w.a)){const mid=gem(m),s=m.map(v=>v-mid+nrm+w.a).sort((a,b)=>a-b),q=p=>{const h=(s.length-1)*p,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};w.spreiding=[.1,.25,.5,.75,.9].map(q);if(w.warm===null)w.warm=100*s.filter(v=>v>nrm).length/s.length}
+   }
+   return w;
+  });
+ }
+ function samenvatting(W){
+  const b=W.filter(w=>num(w.a));if(!b.length)return 'De temperatuurafwijking is nu niet beschikbaar.';
+  const warm=b.filter(w=>w.a>=.4),koud=b.filter(w=>w.a<=-.4);
+  let z=warm.length===b.length?'Alle weken zijn gemiddeld zachter dan normaal.':koud.length===b.length?'Alle weken zijn gemiddeld kouder dan normaal.':!warm.length&&!koud.length?'De temperatuur ligt alle weken rond normaal.':warm.length&&koud.length?`Een wisselend beeld: ${warm.length} van de ${b.length} weken zachter en ${koud.length} kouder dan normaal.`:`${(warm.length||koud.length)} van de ${b.length} weken zijn ${warm.length?'zachter':'kouder'} dan normaal, de rest is ongeveer normaal.`;
+  const t=b.reduce((x,y)=>Math.abs(y.a)>Math.abs(x.a)?y:x);
+  if(Math.abs(t.a)>=1)z+=` De grootste afwijking is in de week van ${dag(t.start).join(' ')}: ${nl(Math.abs(t.a),1)}° ${t.a>0?'zachter':'kouder'} dan normaal.`;
+  return z;
+ }
+ function doek(){
+  const uit=[];return {uit,
+   tekst:(x,y,t,g,k='--e-inkt',dik=400,anker='start')=>uit.push(`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${g}" font-weight="${dik}" text-anchor="${anker}" style="fill:${k.startsWith('--')?`var(${k})`:k}">${t}</text>`),
+   vak:(x,y,b,h,k,r,op=1)=>{if(b>0)uit.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${b.toFixed(1)}" height="${h}" rx="${r}" style="fill:var(${k})" fill-opacity="${op.toFixed(2)}"/>`)},
+   lijn:(x1,x2,y1,y2,k,d,extra='')=>uit.push(`<line x1="${x1.toFixed(1)}" x2="${x2.toFixed(1)}" y1="${y1.toFixed(1)}" y2="${y2.toFixed(1)}" style="stroke:var(${k})" stroke-width="${d}" ${extra}/>`),
+   svg:(h,l)=>`<svg viewBox="0 0 ${B} ${h}" role="img" aria-label="${l}">${uit.join('')}</svg>`};
+ }
+ function temperatuur(W){
+  const echt=W.some(w=>w.spreiding)&&W.every(w=>w.spreiding||!num(w.lo)),grens=w=>echt?(w.spreiding?[w.spreiding[0],w.spreiding[4]]:[null,null]):[w.lo,w.hi];
+  const vol=W.flatMap(w=>[...grens(w),w.normaal]).filter(num);if(!W.some(w=>grens(w).every(num)))return '';
+  const laag=Math.min(...vol)-.4,hoog=Math.max(...vol)+.4,st=[1,2,5,10].find(s=>(hoog-laag)/s<=7)||10,m0=Math.floor(laag/st)*st,m1=Math.ceil(hoog/st)*st;
+  const li=116,re=B-96,kop=26,rij=58,x=v=>li+(v-m0)/(m1-m0)*(re-li),onder=kop+rij*W.length,s=doek();
+  for(let v=m0;v<=m1+.01;v+=st){s.lijn(x(v),x(v),kop-4,onder,v===0?'--e-zacht':'--e-lijn',v===0?1.6:1);s.tekst(x(v),kop-11,nl(v)+'°',15,'--e-zacht',400,'middle')}
+  W.forEach((w,i)=>{
+   const m=kop+rij*i+rij/2,[woord,kl]=afw(w.a),[lo,hi]=grens(w);if(i)s.lijn(4,B-4,m-rij/2,m-rij/2,'--e-lijn',1);
+   s.tekst(4,m-2,datums(w),16,'--e-inkt',700);s.tekst(4,m+17,'week '+w.week,15,'--e-zacht');
+   if(!num(lo)||!num(hi))s.tekst((li+re)/2,m+5,'niet beschikbaar',15,'--e-zacht',400,'middle');
+   else{
+    s.vak(x(lo),m-9,x(hi)-x(lo),18,kl,9,.27);let mid=(lo+hi)/2;if(echt){mid=w.spreiding[2];s.vak(x(w.spreiding[1]),m-9,x(w.spreiding[3])-x(w.spreiding[1]),18,kl,5,.45)}
+    if(num(w.normaal))s.lijn(x(w.normaal),x(w.normaal),m-15,m+15,'--e-inkt',2.4,'stroke-dasharray="4 3"');
+    s.uit.push(`<circle cx="${x(mid).toFixed(1)}" cy="${m}" r="6" style="fill:var(${kl})" stroke="#fff" stroke-width="2"/>`);
+   }
+   if(num(w.a))s.tekst(B-6,m-2,(w.a>=.05?'+':w.a<=-.05?'−':'')+nl(Math.abs(w.a),1)+'°',19,kl,700,'end');s.tekst(B-6,m+17,woord,15,kl,400,'end');
+  });
+  const sl=`<span><i style="border-radius:50%"></i>verwachting</span>${W.some(w=>num(w.normaal))?'<span><b></b>normaal</span>':''}`+(echt?'<span><i style="opacity:.6"></i>helft van de berekeningen</span><span><i style="opacity:.27"></i>8 van de 10</span>':'<span><i style="opacity:.27"></i>gebruikelijke bandbreedte</span>');
+  return `<div class="ecVak"><h3>Middagtemperatuur per week</h3><p>${samenvatting(W)}</p>${s.svg(onder+4,'Middagtemperatuur per week met de afwijking van normaal')}<div class="ecSleutel">${sl}</div></div>`;
+ }
+ function kansen(W){
+  if(!W.some(w=>num(w.warm)||num(w.nat)))return '';
+  const s=doek(),rij=38,kop=24,kol=[[122,'Temperatuur','warm','zachter','kouder','--e-warm','--e-koud'],[304,'Neerslag','nat','natter','droger','--e-nat','--e-droog']],donker=document.body.classList.contains('dark');
+  for(const k of kol)s.tekst(k[0]+87,14,k[1],16,'--e-zacht',400,'middle');
+  W.forEach((w,i)=>{const y=kop+i*rij;s.tekst(6,y+22,datums(w),16,'--e-inkt',700);
+   for(const [x0,,k,meer,min,k1,k2] of kol){let v=w[k];s.vak(x0,y,174,32,'--e-vak',7);if(!num(v)){s.tekst(x0+87,y+21,'geen gegevens',15,'--e-zacht',400,'middle');continue}
+    v=Math.max(0,Math.min(100,v));const [kans,woord,kl]=v>=50?[v,meer,k1]:[100-v,min,k2],t=Math.max(0,(kans-50)/50),zwak=kans<58;
+    if(!zwak)s.vak(x0,y,174,32,kl,7,.12+.88*t);s.tekst(x0+87,y+22,zwak?'geen voorkeur':`${nl(kans)}% ${woord}`,16,zwak?'--e-zacht':t>=(donker?.75:.6)?(donker?'#0d1b26':'#fff'):'--e-inkt',zwak?400:700,'middle')}
+  });
+  const nat=W.filter(w=>num(w.nat)&&w.nat>=58),droog=W.filter(w=>num(w.nat)&&w.nat<=42),rijtje=a=>{const n=a.map(datums);return n.length===1?n[0]:n.slice(0,-1).join(', ')+' en '+n.at(-1)};
+  const zin=!W.some(w=>num(w.nat))?'Neerslaggegevens zijn nu niet beschikbaar.':!nat.length&&!droog.length?'Voor neerslag is er geen duidelijke voorkeur.':[nat.length?`Eerder natter dan normaal: ${rijtje(nat)}.`:'',droog.length?`Eerder droger dan normaal: ${rijtje(droog)}.`:''].filter(Boolean).join(' ');
+  return `<div class="ecVak"><h3>Hoe zeker is het?</h3><p>${zin} Hoe donkerder het vak, hoe duidelijker het signaal.</p>${s.svg(kop+rij*W.length,'Kans op zachter of kouder en op natter of droger per week')}</div>`;
+ }
+ let laatste=null;
+ function teken(lijst,data,klimaat){
+  const doel=document.getElementById('ec46TrendVisual');if(!doel||!lijst?.length)return;
+  const W=weken(lijst,data,klimaat),t=temperatuur(W);if(!t)return;laatste=[lijst,data,klimaat];
+  doel.innerHTML=`<div class="ecKop">Vooruitblik tot ${dag(W.at(-1).end).join(' ')}</div><div class="ecOnder">Weekgemiddelden voor Midden-Nederland. Losse dagen kunnen flink hoger of lager uitkomen.</div>${t}${kansen(W)}<div class="ecOnder" style="margin-top:8px">Een onzekere trend, geen dagverwachting. Bron: ECMWF EC46, via Open-Meteo.</div>`;
+  // Wat er al stond, blijft bereikbaar onder een regel.
+  const g=i=>document.getElementById(i);let meer=g('rwEc46Meer');
+  if(!meer){meer=document.createElement('details');meer.id='rwEc46Meer';meer.innerHTML='<summary>Meer per week, drukpatronen en links</summary>';doel.after(meer);for(const e of [g('longRangeLead'),g('longRangeChanges'),g('longRangeWeeks'),g('ec46RegimeVisual'),document.querySelector('#longRangePanel .longRangeCompare'),g('longRangeMeta')])if(e)meer.append(e)}
+ }
+ document.addEventListener('click',e=>{if(e.target.closest?.('#themeToggle')&&laatste)setTimeout(()=>teken(...laatste),50)});
+ window.rwEc46={teken,weken};
 })();
 </script>
 <script id="rwRustig">
