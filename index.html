@@ -811,7 +811,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v107</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v108</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -6806,7 +6806,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <table><thead><tr><th scope="col">Dag</th>${L.map(r=>`<th scope="col"${kl(r)}><button type="button" data-run="${r}" aria-pressed="${r===kies}"${runs[r]?'':' disabled'}>${dm(r)}<br>${r.slice(11,13)}z${stand(r)}</button></th>`).join('')}</tr></thead>
   <tbody>${dagen.map(d=>`<tr><td>${dag(d)}</td>${L.map((r,i)=>{const x=data[i][d];return `<td${kl(r)}>${x?`<div${x.n<23?' class="deel"':''}><b>${gfsGetal(x.x)}</b><span>${gfsGetal(x.m)}</span></div>`:'–'}</td>`}).join('')}</tr>`).join('')}</tbody>
   </table>
-  <div class="note">Rood is TX, blauw is TN. Tik op een run om alleen die kolom te laten opvallen, handig bij het overtikken. Schuin: die dag zit niet helemaal in de run.</div>`;
+  <div class="note">Rood: TX, blauw: TN. Schuin: dag niet helemaal in de run.</div>`;
  }
  async function laad(){
   if(bezig){opnieuw=true;return}bezig=true;
@@ -7043,7 +7043,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function start(){
   const res=document.getElementById('results');if(!res||document.getElementById('rwUrenPanel'))return;
   const p=document.createElement('section');p.id='rwUrenPanel';p.className='panel';p.hidden=true;
-  p.innerHTML='<strong>🕐 Vijf dagen in beeld · <span class="rwUrenPlek"></span></strong><div class="rwUrenVak"></div><div class="note">Donkere vlakken: avond en nacht. Groen gevuld: droog. Alleen een groene rand: de meeste kans op droog weer.</div>';
+  p.innerHTML='<strong>🕐 Vijf dagen in beeld · <span class="rwUrenPlek"></span></strong><div class="rwUrenVak"></div><div class="note">Groen: droog. Groene rand: de meeste kans op droog weer.</div>';
   res.before(p);
   const veilig=()=>{try{teken()}catch(e){console.warn('Uurgrafiek',e);p.hidden=true}};
   let raf=0;new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;veilig()})}).observe(res,{childList:true});
@@ -7123,7 +7123,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   doe(()=>{const res=document.getElementById('results');const net=()=>res.querySelectorAll('.card>.meta:not([data-net])').forEach(m=>{
     // Elk gegeven in een eigen stukje, zodat een regel nooit midden in een waarde afbreekt.
     m.dataset.net='1';[...m.childNodes].forEach(n=>{if(n.nodeType!==3||!n.textContent.trim())return;const x=document.createElement('span');x.className='rwStuk';x.textContent=n.textContent.trim();n.replaceWith(x)});
-    m.querySelectorAll('.rwStuk').forEach(x=>{if(x.nextElementSibling&&x.nextElementSibling.tagName!=='BR')x.after(document.createElement('br'))})});new MutationObserver(net).observe(res,{childList:true});net();const u=document.createElement('div');u.className='rwStreep';u.textContent='Kleurstreep links: hoe groener, hoe meer de modellen het eens zijn. Tik op een dag voor alles.';streep=u});
+    m.querySelectorAll('.rwStuk').forEach(x=>{if(x.nextElementSibling&&x.nextElementSibling.tagName!=='BR')x.after(document.createElement('br'))})});new MutationObserver(net).observe(res,{childList:true});net();const u=document.createElement('div');u.className='rwStreep';u.textContent='Hoe groener de streep, hoe meer de modellen het eens zijn.';streep=u});
   const klap=()=>{knoppen();doe(()=>{const meer=document.getElementById('rwMeerDagen');if(streep&&meer&&meer.previousElementSibling!==streep)meer.before(streep)});['rv67Forecast','rv91Randstad'].forEach(id=>doe(()=>{const g=document.querySelector('#'+id+' .rv67-graph'),n=g?.nextElementSibling;if(!n||n.tagName==='DETAILS'||n.tagName==='BUTTON'||(n.textContent||'').length<60)return;const d=document.createElement('details');d.className='rwUitleg';d.innerHTML='<summary>Uitleg</summary>';n.before(d);d.append(n)}))};
   doe(()=>new MutationObserver(()=>{const meer=document.getElementById('rwMeerDagen');if(streep&&meer&&meer.previousElementSibling!==streep)meer.before(streep)}).observe(document.getElementById('results').parentElement,{childList:true}));
   // Openen met bewaarde gegevens sloeg EC46 over, waardoor dat blok ontbrak.
@@ -7229,11 +7229,171 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  window.rwEc46={teken,weken};
 })();
 </script>
+<style id="rwPluimCss">
+/* Plaats in een regel */
+.rwPlek .rwPlekRij{display:flex;gap:8px}.rwPlek .rwPlekRij button{border:0;border-radius:12px;min-height:46px;font:inherit;cursor:pointer;background:#eef5fb;color:#17508a;font-weight:750}
+.rwPlek .rwPlekRij button:first-child{flex:1;text-align:left;padding:0 14px;display:flex;align-items:center;justify-content:space-between;min-width:0}.rwPlek .rwPlekRij button:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rwPlek .rwPlekRij button:last-child{padding:0 16px;background:#0b63ce;color:#fff}
+.dark .rwPlek .rwPlekRij button{background:#21384a;color:#cfe8fa}.dark .rwPlek .rwPlekRij button:last-child{background:#1668c4;color:#fff}
+.rwPlek.rwDicht>.grid,.rwPlek.rwDicht>.actionPrimary{display:none!important}.rwPlek.rwDicht:not(.rwBezig)>:is(.bar,.status){display:none!important}.rwPlek:not(.rwDicht)>.grid{margin-top:10px}.rwPlek.rwDicht{padding:10px!important}
+.rwPlek .rwPijl{display:inline-block;width:9px;height:9px;flex:none;margin:0 4px 4px 10px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.rwPlek:not(.rwDicht) .rwPijl{transform:rotate(225deg);margin-bottom:-4px}
+#ricoMapSection .rwUitleg .rmData{margin:6px 0 10px}
+#ricoRecords .rwRecKop{font-size:14px;margin:12px 0 8px}
+/* Overbodige teksten weg */
+#nowMeta,#rv67Forecast .rv67-sub,#rv91Randstad .rv67-sub,#gfsPanel .fixedGfs,#weatherTextPanel .note:not([id]),#warningPanel .ricoWarnIntro,#rwMeer>.note,.rwWeg{display:none!important}
+/* Pluimen als op de site */
+#rwPluim{--e-inkt:#17344a;--e-zacht:#5c6b76;--e-lijn:#e3e8ec;--e-vak:#f4f7f9;--e-week:#f2f5f7;--e-rand:#fff;--p-tx:#c8322f;--p-tn:#1f6fb2;--p-nat:#1c6fb5;--p-stoot:#c2620e;--p-wind:#2b7a78;--p-zon:#f2b01e;--p-kzon:#c27c00;--p-vorst:#3b5bb5;--p-warm:#cf4a1a;--p-gnat:#134f84;--p-gzon:#8a5a00;color:var(--e-inkt)}
+.dark #rwPluim{--e-inkt:#e4f1fa;--e-zacht:#b9cddb;--e-lijn:#33495a;--e-vak:#22384a;--e-week:#1c2e3c;--e-rand:#16242f;--p-tx:#ff7f7a;--p-tn:#6fb8f0;--p-nat:#4aa5e2;--p-stoot:#f0964a;--p-wind:#5cc0bb;--p-kzon:#e0a94e;--p-vorst:#8ba4f0;--p-warm:#ff8a5c;--p-gnat:#8accf7;--p-gzon:#f5cf72}
+#rwPluim .pKnop{display:flex;gap:8px;margin:6px 0 10px}#rwPluim .pKnop button{flex:1;border:1px solid #cfe0ec!important;border-radius:999px!important;background:#f2f8fc!important;color:#17508a!important;padding:9px 6px!important;font-size:14px;font-weight:750;min-height:42px}#rwPluim .pKnop button[aria-pressed=true]{background:#0b63ce!important;border-color:#0b63ce!important;color:#fff!important}
+.dark #rwPluim .pKnop button{background:#21384a!important;border-color:#3a566b!important;color:#cfe8fa!important}.dark #rwPluim .pKnop button[aria-pressed=true]{background:#1668c4!important;color:#fff!important}
+#rwPluim .pOnder{font-size:13.5px;line-height:1.45;color:var(--e-zacht);margin:0 2px 8px}#rwPluim .pVak{border-top:1px solid var(--e-lijn);padding:12px 0 8px}#rwPluim h3{font-size:17px;margin:0 2px 3px}#rwPluim .pVak p{font-size:14.5px;line-height:1.4;margin:0 2px 8px}
+#rwPluim svg{display:block;width:100%;max-width:620px;height:auto;margin:0 auto;font-family:inherit}#rwPluim .pSleutel{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--e-zacht);margin:6px 2px 0}#rwPluim .pSleutel span{display:flex;align-items:center;gap:6px}#rwPluim .pSleutel i{width:13px;height:13px;border-radius:4px}
+#rwPluimMeer{border-top:1px solid #dbe6ee;margin-top:8px}.dark #rwPluimMeer{border-color:#33495a}#rwPluimMeer>summary{font-size:15px!important;font-weight:750!important;color:#17508a!important;padding:12px 2px!important}.dark #rwPluimMeer>summary{color:#9fd0f5!important}
+</style>
+<script id="rwPluimJs">
+/* v108: pluimen in dezelfde vorm als pluimen.py op de site, voor de gekozen plaats. */
+(()=>{
+ const num=Number.isFinite,B=480,L=40,R=12,KORT=['zo','ma','di','wo','do','vr','za'],LANG=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],MND='januari februari maart april mei juni juli augustus september oktober november december'.split(' ');
+ const SLEUTEL='rw-pluim-v1',MODELLEN=[['ecmwf_ifs025_ensemble','ECMWF ENS'],['ncep_gefs025','GFS GEFS']];
+ const nl=(v,n=0)=>n?v.toFixed(n).replace('.',','):String(Math.floor(v+.5)),dt=d=>new Date(d+'T12:00:00Z'),dagnaam=d=>`${LANG[dt(d).getUTCDay()]} ${dt(d).getUTCDate()} ${MND[dt(d).getUTCMonth()]}`;
+ const kw=(a,p)=>{const b=[...a].sort((x,y)=>x-y),h=(b.length-1)*p,l=Math.floor(h);return b[l]+(b[Math.min(l+1,b.length-1)]-b[l])*(h-l)};
+ const gem=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ // Per model de dagwaarden per berekening; daarna tellen de modellen even zwaar, net als op de site.
+ function perModel(j){
+  const h=j.hourly||{},T=h.time||[],leden=Object.keys(h).filter(k=>/^temperature_2m_member\d+$/.test(k)).map(k=>k.slice(15)),dagen=[...new Set(T.map(t=>t.slice(0,10)))],uit={};
+  if(leden.length<5)throw Error('onvoldoende ensembleleden');
+  const dl=new Map((j.daily?.time||[]).map((t,i)=>[t,j.daily.daylight_duration?.[i]/3600]));
+  for(const d of dagen){
+   const ix=T.map((t,i)=>t.startsWith(d)?i:-1).filter(i=>i>=0),na=ix.map(i=>i+1).filter(i=>i<T.length),acht=ix.find(i=>T[i].slice(11,13)==='08');
+   const reeks=(veld,idx,min,f)=>leden.map(m=>{const v=idx.map(i=>h[veld+'_'+m]?.[i]).filter(num);return v.length>=min?f(v):null}).filter(num);
+   const som=v=>v.reduce((x,y)=>x+y,0),max=v=>Math.max(...v),D=dl.get(d);
+   uit[d]={tx:reeks('temperature_2m',ix,20,max),tn:reeks('temperature_2m',ix,12,v=>Math.min(...v)),rain:reeks('precipitation',ix,12,som),snow:reeks('snowfall',ix,12,som),sun:reeks('sunshine_duration',na,Math.max(23,na.length),v=>som(v)/3600),wind:reeks('wind_speed_10m',ix,Math.max(20,Math.ceil(.9*ix.length)),max),gust:reeks('wind_gusts_10m',ix,Math.max(20,Math.ceil(.9*ix.length)),max),dek:acht===undefined?[]:reeks('snow_depth',[acht],1,v=>v[0]*100),dl:num(D)?D:null};
+   uit[d].pct=num(D)&&D>0?uit[d].sun.map(v=>Math.min(100,100*v/D)):[];
+  }
+  return uit;
+ }
+ function samen(modellen,start){
+  const dagen=[...Array(15)].map((_,i)=>isoDatePlus(start,i)),P={dagen,kans:{},bronnen:[]};
+  const band=v=>Object.fromEntries(dagen.map(d=>{const s=modellen.map(m=>m[d]?.[v]||[]).filter(a=>a.length>=5).map(a=>[.2,.5,.8].map(p=>kw(a,p)));return [d,s.length?[0,1,2].map(i=>+gem(s.map(x=>x[i])).toFixed(2)):null]}));
+  const kans=(v,f)=>Object.fromEntries(dagen.map(d=>{const s=modellen.map(m=>m[d]?.[v]||[]).filter(a=>a.length>=5).map(a=>100*a.filter(f).length/a.length);return [d,s.length?+gem(s).toFixed(1):null]}));
+  for(const v of ['tx','tn','rain','sun','wind','gust'])P[v]=band(v);
+  P.dl=Object.fromEntries(dagen.map(d=>[d,modellen.map(m=>m[d]?.dl).find(num)??null]));
+  P.kans={r1:kans('rain',x=>x>=1),r3:kans('rain',x=>x>=3),r10:kans('rain',x=>x>=10),s40:kans('pct',x=>x>=40),s60:kans('pct',x=>x>=60),s80:kans('pct',x=>x>=80),vorst:kans('tn',x=>x<0),ijs:kans('tx',x=>x<0),sneeuw:kans('snow',x=>x>=.1),dek:kans('dek',x=>x>=1),t20:kans('tx',x=>x>=20),t25:kans('tx',x=>x>=25),t30:kans('tx',x=>x>=30),g75:kans('gust',x=>x>=75)};
+  return P;
+ }
+ // Tekenen
+ function stappen(laag,hoog,keuze=[1,2,5,10,20,25,50],doel=5){const s=keuze.find(k=>(hoog-laag)/k<=doel)||keuze.at(-1),a=Math.floor(laag/s)*s,n=Math.round((Math.ceil(hoog/s)*s-a)/s);return [...Array(n+1)].map((_,i)=>a+i*s)}
+ function doek(dagen){
+  const n=dagen.length,st=(B-L-R)/n,uit=[],x=i=>L+(i+.5)*st,s={n,st,x,uit,
+   t:(px,y,t,g=15,k='--e-inkt',dik=400,anker='start',halo=false)=>uit.push(`<text x="${px.toFixed(1)}" y="${y.toFixed(1)}" font-size="${g}" font-weight="${dik}" text-anchor="${anker}" style="fill:${k.startsWith('--')?`var(${k})`:k}${halo?';stroke:var(--e-rand);stroke-width:4px;stroke-linejoin:round;paint-order:stroke':''}">${t}</text>`),
+   v:(px,y,b,h,k,r=0,op=1)=>{if(b>0&&h>0)uit.push(`<rect x="${px.toFixed(1)}" y="${y.toFixed(1)}" width="${b.toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" style="fill:var(${k})" fill-opacity="${op}"/>`)},
+   week:(a,b)=>dagen.forEach((d,i)=>{if([0,6].includes(dt(d).getUTCDay()))s.v(L+i*st,a,st,b-a,'--e-week')}),
+   as:y=>dagen.forEach((d,i)=>{const w=dt(d).getUTCDay(),we=w===0||w===6;s.t(x(i),y,KORT[w],15,we?'--e-inkt':'--e-zacht',we?700:400,'middle');s.t(x(i),y+18,dt(d).getUTCDate(),15,'--e-inkt',700,'middle')}),
+   schaal:(m,y,e='',nul=false)=>m.forEach(v=>{const z=nul&&v===0;uit.push(`<line x1="${L}" x2="${B-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" style="stroke:var(${z?'--e-zacht':'--e-lijn'})" stroke-width="${z?1.6:1}"/>`);s.t(L-6,y(v)+5,nl(v,v%1?1:0)+e,14,'--e-zacht',400,'end')}),
+   pluim:(r,y,k)=>{let stuk=[];const af=()=>{if(!stuk.length)return;const q=(a,b)=>`${a.toFixed(1)},${b.toFixed(1)}`;if(stuk.length===1)s.v(stuk[0][0]-5,y(stuk[0][1][2]),10,y(stuk[0][1][0])-y(stuk[0][1][2]),k,5,.28);
+     uit.push(`<polygon points="${stuk.map(([a,v])=>q(a,y(v[2]))).join(' ')} ${[...stuk].reverse().map(([a,v])=>q(a,y(v[0]))).join(' ')}" style="fill:var(${k})" fill-opacity=".27"/><polyline points="${stuk.map(([a,v])=>q(a,y(v[1]))).join(' ')}" fill="none" style="stroke:var(${k})" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`);
+     for(const [a,v] of stuk)uit.push(`<circle cx="${a.toFixed(1)}" cy="${y(v[1]).toFixed(1)}" r="3.4" style="fill:var(${k});stroke:var(--e-rand)" stroke-width="1.4"/>`);stuk=[]};r.forEach((v,i)=>{if(v)stuk.push([x(i),v]);else af()});af()},
+   rij:(y,naam,w,k)=>{s.t(L,y+12,naam,14.5,'--e-zacht');w.forEach((v,i)=>{const b=Math.min(st-3,74),x0=x(i)-b/2;if(!num(v)){s.t(x(i),y+35,'–',14,'--e-zacht',400,'middle');return}const t=Math.max(0,Math.min(1,v/100));s.v(x0,y+18,b,25,'--e-vak',5);if(v>=1)s.v(x0,y+18,b,25,k,5,+(t**.8).toFixed(2));const donker=document.body.classList.contains('dark');s.t(x(i),y+36,n<=10?nl(v)+'%':nl(v),n<=10?14:13,t>.5?(donker?'#0d1b26':'#fff'):'--e-inkt',v>=50?700:400,'middle')});return y+50},
+   svg:(h,l)=>`<svg viewBox="0 0 ${B} ${Math.round(h)}" role="img" aria-label="${l}">${uit.join('')}</svg>`};
+  return s;
+ }
+ const vak=(titel,zin,svg,sl=[])=>`<div class="pVak"><h3>${titel}</h3><p>${zin}</p>${svg}${sl.length?`<div class="pSleutel">${sl.map(([k,t,o])=>`<span><i style="background:var(${k});opacity:${o||1}"></i>${t}</span>`).join('')}</div>`:''}</div>`;
+ const piek=w=>Math.max(0,...w.filter(num)),rijVan=(o,dagen)=>dagen.map(d=>o[d]);
+ function temperatuur(D,g){
+  const tx=rijVan(D.tx,g),tn=rijVan(D.tn,g),alle=[...tx,...tn].filter(Boolean).flat();if(!tx.some(Boolean))return '';
+  const m=stappen(Math.min(...alle)-1.5,Math.max(...alle)+1.5),y=v=>204-(v-m[0])/(m.at(-1)-m[0])*190,s=doek(g);s.week(14,204);s.schaal(m,y,'°',true);s.pluim(tn,y,'--p-tn');s.pluim(tx,y,'--p-tx');
+  g.forEach((_,i)=>{if(s.n>10&&i%2)return;if(tx[i])s.t(s.x(i),Math.max(13,y(tx[i][1])-9),nl(tx[i][1])+'°',16,'--p-tx',700,'middle',true);if(tn[i])s.t(s.x(i),Math.min(202,y(tn[i][1])+21),nl(tn[i][1])+'°',16,'--p-tn',700,'middle',true)});s.as(223);
+  const a=tx.find(Boolean),b=tx.filter(Boolean).at(-1),v=b[1]-a[1];let z=Math.abs(v)<1.5?`De temperatuur verandert weinig, met maxima rond ${nl(b[1])}°.`:`Het wordt geleidelijk ${v<0?'kouder':'zachter'}: maxima van ${nl(a[1])}° naar ${nl(b[1])}°.`;if(b[2]-b[0]>=4)z+=` Aan het eind loopt de verwachting uiteen van ${nl(b[0])} tot ${nl(b[2])}°.`;
+  return vak('Temperatuur',z,s.svg(246,'Temperatuurpluim'),[['--p-tx','maximum'],['--p-tn','minimum']]);
+ }
+ function neerslag(D,g){
+  const r=rijVan(D.rain,g);if(!r.some(Boolean))return '';const m=stappen(0,Math.max(2,...r.filter(Boolean).map(v=>v[2]))*1.05,[.5,1,2,5,10,20,25,50]),y=v=>156-v/m.at(-1)*140,s=doek(g),b=Math.min(26,s.st*.62);s.week(16,156);s.schaal(m,y);
+  r.forEach((v,i)=>{if(!v){s.t(s.x(i),150,'–',14,'--e-zacht',400,'middle');return}s.v(s.x(i)-b/2,y(v[2]),b,y(v[0])-y(v[2]),'--p-nat',4,.28);if(v[1]>=.05)s.v(s.x(i)-b/2,y(v[1]),b,156-y(v[1]),'--p-nat',4,.92);if(v[1]>=.5&&s.n<=10)s.t(s.x(i),y(v[1])-6,nl(v[1],1),15,'--p-gnat',700,'middle',true)});s.as(175);
+  let h=202;for(const [n,k] of [['Kans op minstens 1 mm','r1'],['Kans op minstens 3 mm','r3'],['Kans op minstens 10 mm','r10']]){const w=rijVan(D.kans[k],g);if(k==='r1'||piek(w)>=5)h=s.rij(h,n,w,'--p-nat')}
+  const t=r.map((v,i)=>v&&[v,g[i]]).filter(Boolean).reduce((a,c)=>c[0][1]>a[0][1]?c:a);
+  return vak('Neerslag',t[0][1]>=.5?`Natste dag: ${dagnaam(t[1])}, ongeveer ${nl(t[0][1],1)} mm (tussen ${nl(t[0][0])} en ${nl(t[0][2])} mm).`:'De meeste berekeningen houden het zo goed als droog.',s.svg(h,'Neerslagpluim en neerslagkansen'),[['--p-nat','verwachte hoeveelheid in mm'],['--p-nat','spreiding',.28]]);
+ }
+ function wind(D,g){
+  const w=rijVan(D.wind,g),q=rijVan(D.gust,g),alle=[...w,...q].filter(Boolean).map(v=>v[2]);if(!alle.length)return '';const m=stappen(0,Math.max(Math.max(...alle)*1.08,40),[10,20,25,50]),y=v=>164-v/m.at(-1)*150,s=doek(g);s.week(14,164);s.schaal(m,y);s.pluim(q,y,'--p-stoot');s.pluim(w,y,'--p-wind');
+  q.forEach((v,i)=>{if(v&&!(s.n>10&&i%2))s.t(s.x(i),Math.max(13,y(v[1])-9),nl(v[1]),15,'--p-stoot',700,'middle',true)});s.as(183);let h=210;const k=rijVan(D.kans.g75,g);if(piek(k)>=5)h=s.rij(h,'Kans op zware windstoten (75 km/u of meer)',k,'--p-stoot');
+  const p=q.map((v,i)=>v&&[v[1],g[i]]).filter(Boolean).sort((a,b)=>b[0]-a[0])[0];
+  return vak('Wind in km/u',p?`Sterkste windstoten op ${dagnaam(p[1])}: ongeveer ${5*Math.round(p[0]/5)} km/u.`:'Windstoten zijn niet beschikbaar.',s.svg(h,'Windpluim'),[['--p-stoot','windstoten'],['--p-wind','windsnelheid, hoogste uurwaarde']]);
+ }
+ function zon(D,g){
+  const z=rijVan(D.sun,g),dl=rijVan(D.dl,g);if(!z.some(Boolean))return '';const m=stappen(0,Math.max(...dl.filter(num),...z.filter(Boolean).map(v=>v[2])),[1,2,4]),y=v=>144-v/m.at(-1)*130,s=doek(g),b=Math.min(26,s.st*.62);s.week(14,144);s.schaal(m,y);
+  z.forEach((v,i)=>{if(num(dl[i]))s.uit.push(`<rect x="${(s.x(i)-b/2).toFixed(1)}" y="${y(dl[i]).toFixed(1)}" width="${b.toFixed(1)}" height="${(144-y(dl[i])).toFixed(1)}" rx="4" fill="none" style="stroke:var(--e-zacht)" stroke-opacity=".5" stroke-dasharray="3 3"/>`);if(!v){s.t(s.x(i),138,'–',14,'--e-zacht',400,'middle');return}s.v(s.x(i)-b/2,y(v[2]),b,y(v[0])-y(v[2]),'--p-zon',4,.32);if(v[1]>=.1)s.v(s.x(i)-b/2,y(v[1]),b,144-y(v[1]),'--p-zon',4,.92);if(v[1]>=.5&&s.n<=10)s.t(s.x(i),y(v[1])-6,nl(v[1]),15,'--p-gzon',700,'middle',true)});s.as(163);
+  let h=190;for(const [n,k] of [['Kans op minstens zon en wolken (40% zon)','s40'],['Kans op vrij zonnig weer (60% zon)','s60'],['Kans op een zonnige dag (80% zon)','s80']]){const w=rijVan(D.kans[k],g);if(k==='s40'||piek(w)>=5)h=s.rij(h,n,w,'--p-kzon')}
+  const t=z.map((v,i)=>v&&[v[1],g[i]]).filter(Boolean).reduce((a,c)=>c[0]>a[0]?c:a);
+  return vak('Zonuren',t[0]>=1?`Meeste zon op ${dagnaam(t[1])}: ongeveer ${nl(t[0])} uur.`:'De meeste berekeningen geven weinig zon.',s.svg(h,'Zonpluim en zonkansen'),[['--p-zon','verwacht aantal uren'],['--p-zon','spreiding',.32]]);
+ }
+ function seizoen(D,g){
+  let uit='';
+  for(const [titel,rijen,kl] of [['Vorst en sneeuw',[['Kans op vorst (minimum onder 0°)','vorst'],['Kans op een ijsdag (maximum onder 0°)','ijs'],['Kans op sneeuw (0,1 cm of meer)','sneeuw'],['Kans op een sneeuwdek (1 cm of meer, 08:00)','dek']],'--p-vorst'],['Warmte',[['Kans op 20° of meer','t20'],['Kans op 25° of meer','t25'],['Kans op 30° of meer','t30']],'--p-warm']]){
+   const toon=rijen.map(([n,k])=>[n,rijVan(D.kans[k],g)]).filter(([,w])=>piek(w)>=5);if(!toon.length)continue;const s=doek(g);s.as(15);let h=42;for(const [n,w] of toon)h=s.rij(h,n,w,kl);
+   const [v,n,d]=toon.flatMap(([n,w])=>w.map((v,i)=>[v,n,g[i]])).filter(q=>num(q[0])).reduce((a,c)=>c[0]>a[0]?c:a);uit+=vak(titel,`Grootste kans: ${nl(v)}% op ${n.split(' (')[0].replace('Kans op ','')}, ${dagnaam(d)}.`,s.svg(h,titel));
+  }
+  return uit;
+ }
+ let termijn=5,laatste=null,bezig='';
+ const lees=()=>{try{return JSON.parse(localStorage.getItem(SLEUTEL)||'{}')||{}}catch(e){return {}}};
+ function toon(D,plaats){
+  laatste=[D,plaats];const p=document.getElementById('rwPluim');if(!p)return;let g=D.dagen.slice(0,termijn);
+  while(g.length>5&&!['tx','rain','gust','sun'].some(k=>D[k][g.at(-1)]))g=g.slice(0,-1);
+  const t=new Date(D.at);
+  p.querySelector('.pUit').innerHTML=`<div class="pOnder"><b>${plaats}, komende ${g.length} dagen</b></div>${[temperatuur,neerslag,wind,zon,seizoen].map(f=>f(D,g)).join('')}<details class="rwUitleg"><summary>Uitleg</summary><div class="pOnder">Lijn of donkere staaf: de middelste verwachting. Licht vlak: daar komt 60% van de berekeningen op uit. Bron: ${D.bronnen.join(' en ')}, via Open-Meteo, opgehaald om ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}.</div></details>`;
+  p.querySelectorAll('.pKnop button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.n)===termijn)));
+ }
+ async function laad(){
+  const plek=mixLocationId(),plaats=($('place')?.value||'').split(',')[0]||'Gekozen plaats',start=forecastStartDate(),oud=lees()[plek],p=document.querySelector('#rwPluim .pUit');
+  if(oud&&oud.start===start&&Date.now()-oud.at<3*36e5)return toon(oud,plaats);
+  if(bezig===plek)return;bezig=plek;if(!oud||oud.start!==start)p.innerHTML='<div class="pOnder">Pluimen ophalen…</div>';else toon(oud,plaats);
+  const la=$('lat').value,lo=$('lon').value,basis='temperature_2m,precipitation,snowfall,sunshine_duration,wind_speed_10m,wind_gusts_10m';
+  const haal=async(m,v)=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);try{const r=await fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${la}&longitude=${lo}&hourly=${v}&daily=daylight_duration&models=${m}&timezone=Europe%2FAmsterdam&forecast_days=16&wind_speed_unit=kmh`,{signal:ctl.signal});const j=await r.json();if(!r.ok||j.error){if(r.status===400&&v!==basis)return haal(m,basis);throw Error(j.reason||'HTTP '+r.status)}return perModel(j)}finally{clearTimeout(t)}};
+  try{
+   const u=await Promise.allSettled(MODELLEN.map(([m])=>haal(m,basis+',snow_depth'))),goed=u.map((x,i)=>x.status==='fulfilled'?[x.value,MODELLEN[i][1]]:null).filter(Boolean);
+   if(!goed.length)throw u[0].reason;
+   const D={...samen(goed.map(x=>x[0]),start),bronnen:goed.map(x=>x[1]),at:Date.now(),start},alles=lees();alles[plek]=D;for(const k of Object.keys(alles).sort((a,b)=>alles[b].at-alles[a].at).slice(3))delete alles[k];
+   try{localStorage.setItem(SLEUTEL,JSON.stringify(alles))}catch(e){}
+   if(plek===mixLocationId())toon(D,plaats);
+  }catch(e){console.warn('Pluimen',e);if(!oud)p.innerHTML='<div class="pOnder">De pluimen zijn nu niet beschikbaar. Probeer het later nog eens.</div>'}finally{bezig=''}
+ }
+ const doe=f=>{try{f()}catch(e){console.warn('Vormgeving',e)}};
+ function start(){
+  // Pluimen
+  doe(()=>{const m=document.getElementById('ricoMotionPanel'),k=m.querySelector(':scope>summary'),rest=[...m.children].filter(e=>e!==k),d=document.createElement('details'),p=document.createElement('div');
+   k.textContent='📈 Pluimen en kansen';d.id='rwPluimMeer';d.innerHTML='<summary>Animatie en losse modellen</summary>';d.append(...rest);
+   p.id='rwPluim';p.innerHTML='<div class="pKnop">'+[5,10,15].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===5}">${n} dagen</button>`).join('')+'</div><div class="pUit"></div>';m.append(p,d);
+   p.querySelector('.pKnop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;termijn=Number(b.dataset.n);if(laatste)toon(...laatste);else laad()});
+   m.addEventListener('toggle',e=>{if(e.target===m&&m.open)laad()});
+   new MutationObserver(()=>{if(m.open)laad()}).observe(document.getElementById('results'),{childList:true});
+   const oud=window.ricoOpenMotion;if(oud)window.ricoOpenMotion=t=>{d.open=true;oud(t)};
+   document.addEventListener('click',e=>{if(e.target.closest?.('#themeToggle')&&laatste)setTimeout(()=>toon(...laatste),50)})});
+  // Weerkaart: knop en uitleg achter een regel
+  doe(()=>{const p=document.querySelector('#ricoMapSection .ricomapPanel'),c=p.querySelector(':scope>.rmData'),n=c.nextElementSibling,d=document.createElement('details');d.className='rwUitleg';d.innerHTML='<summary>Uitleg en opnieuw ophalen</summary>';c.before(d);d.append(c);if(n?.classList.contains('note'))d.append(n)});
+  // Records: hoogste en laagste temperatuur zichtbaar, de rest openklappen
+  doe(()=>{const kort=()=>{const p=document.getElementById('ricoRecords');if(!p)return;const g=p.querySelector(':scope>.rrGrid'),n=p.querySelector(':scope>.rrLijst+.note');if(!g||g.dataset.kort)return;g.dataset.kort='1';
+    let d=p.querySelector('.rrVerder');if(!d){d=document.createElement('details');d.className='rrVerder';g.after(d);d.innerHTML='<summary></summary>'}
+    const k=d.querySelector('summary'),ver=d.querySelector('.rrGrid');k.textContent='Alle extremen en verder vooruit';if(ver){const h=document.createElement('h3');h.className='rwRecKop';h.textContent='Dag 6 tot en met 10, onzeker';ver.before(h)}
+    const rest=document.createElement('div');rest.className='rrGrid';rest.append(...[...g.children].filter(e=>!/^Hoogste maximum|^Laagste minimum/.test(e.textContent.trim())));const h=document.createElement('h3');h.className='rwRecKop';h.textContent='Dag 1 tot en met 5';if(rest.children.length)k.after(h,rest);if(n)d.append(n)};
+   const zoek=()=>{const p=document.getElementById('ricoRecords');if(!p){setTimeout(zoek,800);return}new MutationObserver(()=>doe(kort)).observe(p,{childList:true});kort()};zoek()});
+  // Plaats kiezen in een regel
+  doe(()=>{const p=document.getElementById('place').closest('section.panel'),st=document.getElementById('status'),rij=document.createElement('div');rij.className='rwPlekRij';rij.innerHTML='<button type="button" aria-expanded="false"><span></span><i class="rwPijl"></i></button><button type="button" aria-label="Weer verversen">↻ Ververs</button>';p.prepend(rij);p.classList.add('rwDicht');
+   const [a,b]=rij.children,naam=()=>{const t='Plaats of dag kiezen';if(a.firstChild.textContent!==t)a.firstChild.textContent=t},bez=()=>p.classList.toggle('rwBezig',!/^(Klaar|Opgeslagen|$)/.test((st.textContent||'').trim()));
+   a.addEventListener('click',()=>{const dicht=p.classList.toggle('rwDicht');a.setAttribute('aria-expanded',String(!dicht))});b.addEventListener('click',()=>document.getElementById('load').click());new MutationObserver(bez).observe(st,{childList:true,characterData:true,subtree:true});naam();bez()});
+  // Statusregels alleen tonen als er iets te melden is
+  doe(()=>{const stil=(id,rx)=>{const e=document.getElementById(id);if(!e)return;const f=()=>e.classList.toggle('rwWeg',rx.test(e.textContent.trim()));new MutationObserver(f).observe(e,{childList:true,characterData:true,subtree:true});f()};stil('rv93RandstadStatus',/\d+ dagen beschikbaar$/);stil('ricomapStatus',/^\d+ modellen$/);
+   const m=document.getElementById('longRangeMeta'),c=document.querySelector('.longRangeCompare');for(const e of [m,c?.querySelector(':scope>.note:last-child')])if(e){const d=document.createElement('details');d.className='rwUitleg';d.innerHTML='<summary>Uitleg</summary>';e.before(d);d.append(e)}});
+  // GFS: alleen de runs naast elkaar (op verzoek)
+  doe(()=>{const p=document.getElementById('gfsPanel');const weg=()=>{const r=p.querySelector('#gfsRuns');if(!r)return false;for(let e=r.nextElementSibling;e;e=e.nextElementSibling)e.hidden=true,e.style.display='none';for(let e=r.previousElementSibling;e&&e.tagName!=='SUMMARY';e=e.previousElementSibling)if(!e.classList.contains('fixedGfs'))e.style.display='none';return true};let n=0;const probeer=()=>{if(!weg()&&n++<20)setTimeout(probeer,500)};probeer();setTimeout(weg,4000)});
+ }
+ window.rwPluim={perModel,samen,toon};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 <script id="rwRustig">
 /* v102: het startscherm toont alleen de hoofdzaken. Alles daarbuiten staat ingeklapt onder 'Meer'. */
 (()=>{
  const $i=id=>document.getElementById(id);
- const hoofd=['rv67Forecast','rwUrenPanel','ricoMapSection','rv91Randstad','ricoRecords','results','rwMeerDagen','weatherTextPanel','climateStoriesPanel','ricoMotionPanel','warningPanel','longRangePanel','gfsPanel','rwMeer'];
+ const hoofd=['rv67Forecast','rwUrenPanel','results','rwMeerDagen','ricoMapSection','rv91Randstad','ricoRecords','weatherTextPanel','climateStoriesPanel','ricoMotionPanel','warningPanel','longRangePanel','gfsPanel','rwMeer'];
  const nov=new Date().getMonth()===10;
  const groepen=[
   ['rwGWeer','🌦️ Meer weer','Neerslagsom, Randstad, landelijke scan, stormkans kust, meteogrammen, favorieten',['ricoRainStorm','ricoRandstadOverview','nationalScanPanel','ricoCoastStorm','rwMeteoBox','favMiniPanel','comparePanel']],
