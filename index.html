@@ -811,7 +811,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v111</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v112</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -7496,7 +7496,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // GFS: alleen de runs naast elkaar (op verzoek)
   doe(()=>{const p=document.getElementById('gfsPanel');const weg=()=>{const r=p.querySelector('#gfsRuns');if(!r)return false;for(let e=r.nextElementSibling;e;e=e.nextElementSibling)e.hidden=true,e.style.display='none';for(let e=r.previousElementSibling;e&&e.tagName!=='SUMMARY';e=e.previousElementSibling)if(!e.classList.contains('fixedGfs'))e.style.display='none';return true};let n=0;const probeer=()=>{if(!weg()&&n++<20)setTimeout(probeer,500)};probeer();setTimeout(weg,4000)});
  }
- window.rwPluim={perModel,samen,toon};
+ window.rwPluim={perModel,samen,toon,haal:async()=>{const k=()=>{const o=lees()[mixLocationId()];return o&&o.start===forecastStartDate()?o:null},o=k();if(o&&Date.now()-o.at<6*36e5)return o;for(let i=0;bezig&&i<40;i++)await new Promise(r=>setTimeout(r,700));await laad();return k()}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
@@ -7532,11 +7532,92 @@ body:not(.rwAlles) :is(#rv67Forecast,#rwGDubbel,#ricoRandstadOverview,#rwMeteoBo
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<style id="rwWijzerCss">
+#rwWijzer h2,#rwOudNieuw h2{font-size:18px;margin:0 0 4px}#rwWijzer p,#rwOudNieuw p{margin:4px 0 8px;font-size:15px;line-height:1.45}
+.rwWijzerRij{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:9px 0;border-top:1px solid #dfe8ee;font-size:15px}.rwWijzerRij b:last-of-type{text-align:right}.rwWijzerRij .balk{grid-column:1/-1;height:10px;border-radius:6px;background:#e6ecf0;overflow:hidden}.rwWijzerRij .balk i{display:block;height:100%;border-radius:6px;background:var(--k)}.rwWijzerRij small{grid-column:1/-1;font-size:13px;color:#51626e}
+.dark .rwWijzerRij{border-color:#33495a}.dark .rwWijzerRij .balk{background:#2b4153}.dark .rwWijzerRij .balk i{filter:brightness(1.35)}.dark .rwWijzerRij small{color:#b9cddb}
+.rwNacht{display:flex;gap:5px;margin:8px 0}.rwNacht>div{flex:1;min-width:0;text-align:center;padding:8px 1px;border-radius:12px;background:#f2f6fa;font-size:13px;line-height:1.5}.rwNacht b{display:block}.rwNacht .t{font-size:20px;color:#b3261e}.rwNacht .t.kou{color:#1762a6}.rwNacht span{display:block;font-size:12px;color:#51626e}.rwNacht .n{color:#1762a6;font-size:13px}
+.dark .rwNacht>div{background:#22384a}.dark .rwNacht .t{color:#ff8f8a}.dark .rwNacht .t.kou,.dark .rwNacht .n{color:#7cc0f2}.dark .rwNacht span{color:#b9cddb}
+</style>
+<script id="rwWijzerJs">
+/* v112: seizoenswijzer en oud en nieuw, zelfde regels als wijzer.py op de site. */
+(()=>{
+ const num=Number.isFinite,vijf=v=>v<2.5?'minder dan 5%':Math.min(95,Math.max(5,5*Math.round(v/5)))+'%',MND='januari februari maart april mei juni juli augustus september oktober november december'.split(' ');
+ const dag=d=>{const x=new Date(d+'T12:00:00Z');return ['zo','ma','di','wo','do','vr','za'][x.getUTCDay()]+' '+x.getUTCDate()+' '+MND[x.getUTCMonth()]};
+ const S={vorst:['❄️','Vorst','#3b5bb5','nacht met vorst','nachten met vorst'],nachtvorst:['❄️','Nachtvorst','#3b5bb5','nacht met vorst','nachten met vorst'],sneeuw:['🌨️','Sneeuw','#5d7fa3','dag met sneeuw','dagen met sneeuw'],ijs:['🧊','IJsdag','#2a7f9e','ijsdag','ijsdagen'],t20:['🌷','20 graden of meer','#cf6a1a','dag met 20 graden of meer','dagen met 20 graden of meer'],t25:['☀️','Zomerse dag','#cf6a1a','zomerse dag','zomerse dagen'],t30:['🔥','Tropische dag','#c0392b','tropische dag','tropische dagen'],r10:['🌧️','Veel regen','#1c6fb5','dag met veel regen','dagen met veel regen'],g75:['💨','Zware windstoten','#8a5a00','dag met zware windstoten','dagen met zware windstoten']};
+ const Z=[['Winterwijzer','❄️',['vorst','sneeuw','ijs']],['Lentewijzer','🌷',['t20','t25','nachtvorst']],['Zomerwijzer','☀️',['t25','t30','r10']],['Herfstwijzer','🍂',['r10','g75','nachtvorst']]];
+ const U={ijs:'IJsdag: de hele dag onder 0°.',t25:'Zomers: 25° of meer.',t30:'Tropisch: 30° of meer.',r10:'Veel regen: 10 mm of meer op een dag.',g75:'Zware windstoten: 75 km/u of meer.'};
+ const KEY='rw-wijzer-v1',lees=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}},bron=k=>k==='nachtvorst'?'vorst':k;
+ // Vergelijken met ongeveer een etmaal eerder; per plaats een paar momenten bewaren.
+ function eerder(plek,D){
+  const alles=lees(),h=(alles[plek]||[]).filter(x=>D.at-x.at<72*36e5&&x.at<=D.at),oud=h.filter(x=>D.at-x.at>=18*36e5&&D.at-x.at<=42*36e5).sort((a,b)=>Math.abs(D.at-a.at-864e5)-Math.abs(D.at-b.at-864e5))[0];
+  if(!h.some(x=>D.at-x.at<3*36e5)){const k={};for(const s of new Set(Object.keys(S).map(bron)))k[s]=Object.fromEntries(Object.entries(D.kans[s]||{}).filter(([,v])=>num(v)).map(([d,v])=>[d,Math.round(v)]));h.push({at:D.at,k})}
+  alles[plek]=h;for(const p of Object.keys(alles).sort((a,b)=>(alles[b].at(-1)?.at||0)-(alles[a].at(-1)?.at||0)).slice(3))delete alles[p];try{localStorage.setItem(KEY,JSON.stringify(alles))}catch(e){}
+  return oud?.k||{};
+ }
+ function gegevens(D,oud,vandaag){
+  const [titel,icoon,soorten]=Z[Math.floor((Number(vandaag.slice(5,7))%12)/3)],regels=[];
+  for(const s of soorten){const w=Object.entries(D.kans[bron(s)]||{}).filter(([d,v])=>num(v)&&d>=vandaag).sort();if(w.length<7)continue;const [d,top]=w.reduce((a,c)=>c[1]>a[1]?c:a),o=oud[bron(s)]||{},samen=w.filter(([q])=>num(o[q])),v=samen.length>=7?samen.reduce((a,[q,x])=>a+x-o[q],0)/samen.length:null;
+   regels.push({s,d,top,aantal:w.reduce((a,x)=>a+x[1],0)/100,n:w.length,trend:v===null?'':v>=4?'↗ kans groeit':v<=-4?'↘ kans neemt af':'→ weinig veranderd'})}
+  if(!regels.length)return null;const a=regels[0],[,,,een,meer]=S[a.s],t='de komende '+(a.n>=13?'twee weken':a.n+' dagen'),k=Math.round(a.aantal);
+  return {titel,icoon,regels,zin:a.top<10?`De kans op een ${een} is ${t} heel klein.`:a.aantal<.75||a.top<40?`Een ${een} is ${t} mogelijk, maar op geen enkele dag is de kans groot.`:`Reken op ongeveer ${k} ${k===1?een:meer} in ${t}.`};
+ }
+ const paneel=id=>{let p=document.getElementById(id);if(!p){p=document.createElement('section');p.className='panel';p.id=id;p.hidden=true;const voor=document.getElementById(id==='rwOudNieuw'?'results':'ricoRecords');if(voor)voor.before(p);else document.querySelector('.wrap').append(p)}return p};
+ const plaats=()=>($('place')?.value||'').split(',')[0]||'Gekozen plaats';
+ let plekW='';
+ async function wijzer(){
+  const plek=mixLocationId();const D=await window.rwPluim.haal();if(plek!==mixLocationId())return;const p=paneel('rwWijzer');
+  const g=D&&gegevens(D,eerder(plek,D),nlToday());if(!g){if(plekW!==plek)p.hidden=true;return}plekW=plek;
+  p.innerHTML=`<h2>${g.icoon} ${g.titel} · ${plaats()}</h2><p>${g.zin}</p>${g.regels.map(r=>{const [i,n,k]=S[r.s],uit=r.top>=5?[`grootst op ${dag(r.d)}`,r.trend].filter(Boolean).join(' · '):'';return `<div class="rwWijzerRij"><b>${i} ${n}</b><b>${vijf(r.top)}</b><div class="balk"><i style="--k:${k};width:${r.top<2.5?0:Math.max(4,Math.min(100,r.top))}%"></i></div>${uit?`<small>${uit}</small>`:''}</div>`}).join('')}<details class="rwUitleg"><summary>Uitleg</summary><div class="note">De kans geldt voor de dag waarop die het grootst is, in de komende twee weken. ${g.regels.map(r=>U[r.s]||'').join(' ')} De wijzer wisselt mee met het seizoen.</div></details>`;p.hidden=false;
+ }
+ // ---------- Oud en nieuw: alleen van 26 december tot 1 januari 03:00 ----------
+ const nuLokaal=()=>new Date().toLocaleString('sv-SE',{timeZone:'Europe/Amsterdam'}).replace(' ','T').slice(0,16);
+ const jaar=()=>{const n=nuLokaal();if(n>=n.slice(0,4)+'-12-26')return Number(n.slice(0,4));return n<n.slice(0,4)+'-01-01T03:00'?Number(n.slice(0,4))-1:null};
+ const gevoel=(t,w)=>t>=10||w<5?t:Math.min(t,13.12+.6215*t-11.37*w**.16+.3965*t*w**.16),bft=w=>{const i=[1,6,12,20,29,39,50,62,75,89,103,118].findIndex(g=>w<g);return i<0?12:i};
+ const med=a=>{const b=[...a].sort((x,y)=>x-y),i=b.length>>1;return b.length?b.length%2?b[i]:(b[i-1]+b[i])/2:null},gem=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const cache={};
+ async function haalNacht(j){
+  const k=mixLocationId()+j;if(cache[k]&&Date.now()-cache[k].at<36e5)return cache[k];
+  const q=`latitude=${$('lat').value}&longitude=${$('lon').value}&timezone=Europe%2FAmsterdam&wind_speed_unit=kmh&start_date=${j}-12-31&end_date=${j+1}-01-01`,json=async u=>{const r=await fetch(u),x=await r.json();if(!r.ok||x.error)throw Error(x.reason||'HTTP '+r.status);return x.hourly};
+  const [e,g,v]=await Promise.allSettled([...['ecmwf_ifs025_ensemble','ncep_gefs025'].map(m=>json(`https://ensemble-api.open-meteo.com/v1/ensemble?${q}&hourly=temperature_2m,precipitation,snowfall,wind_speed_10m&models=${m}`)),json(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_direction_10m,visibility,relative_humidity_2m,wind_speed_10m`)]);
+  const ens=[e,g].filter(x=>x.status==='fulfilled').map(x=>x.value);if(!ens.length)throw e.reason;
+  return cache[k]={at:Date.now(),ens,v:v.status==='fulfilled'?v.value:null};
+ }
+ function nacht(D,j,nu){
+  const T=u=>`${u<24?j+'-12-31':j+1+'-01-01'}T${String(u%24).padStart(2,'0')}:00`,velden=(h,n)=>Object.keys(h).filter(k=>k.startsWith(n+'_member')),leden=(h,n,t)=>{const i=h.time.indexOf(t);return i<0?[]:velden(h,n).map(k=>h[k][i]).filter(num)};
+  const per=f=>gem(D.ens.map(f).filter(num)),t=u=>per(h=>med(leden(h,'temperature_2m',T(u)))),w=u=>per(h=>med(leden(h,'wind_speed_10m',T(u)))),r=u=>per(h=>{const a=leden(h,'precipitation',T(u));return a.length>=5?100*a.filter(x=>x>=.1).length/a.length:null});
+  const som=(n,g)=>per(h=>{const i=h.time.indexOf(T(24)),a=velden(h,n).map(k=>h[k].slice(i,i+3)).filter(x=>x.length===3&&x.every(num)).map(x=>x[0]+x[1]+x[2]);return i>0&&a.length>=5?100*a.filter(x=>x>=g).length/a.length:null});
+  const t0=t(24),w0=w(24),kans=som('precipitation',.3),sneeuw=som('snowfall',.05);if(!num(t0))return null;const g=Math.round(t0),ver=Math.round((Date.parse(j+'-12-31')-Date.parse(nu.slice(0,10)))/864e5);
+  let z=`Rond middernacht ${!num(kans)?'is het weer nog onzeker':kans<25?'is het waarschijnlijk droog':kans<45?'is het vaker droog dan nat, maar een bui is mogelijk':kans<60?'is het nog onzeker of het droog blijft':'valt er waarschijnlijk neerslag'}. ${g>0?`Het is dan ongeveer ${g} graden.`:g===0?'De temperatuur ligt dan rond het vriespunt.':`Het vriest dan, rond ${g} graden.`}`;
+  if(num(sneeuw)&&sneeuw>=20)z+=` Er is ook kans op sneeuw, ongeveer ${5*Math.round(sneeuw/5)}%.`;
+  if(num(w0))z+=' Er staat '+(w0<9?'weinig wind, dus rook van vuurwerk kan blijven hangen.':w0<12?'een zwakke wind.':w0<29?'een matige wind.':w0<39?'een vrij krachtige wind.':w0<50?'een krachtige wind.':'een harde wind.');
+  if(D.v&&ver<=3){const i=D.v.time.indexOf(T(24)),vak=k=>(D.v[k]||[]).slice(i-1,i+3).filter(num),x=D.v.wind_direction_10m?.[i],zicht=Math.min(...vak('visibility')),vocht=Math.max(...vak('relative_humidity_2m')),ww=Math.min(...vak('wind_speed_10m'));
+   if(num(x)&&(!num(ww)||ww>=6))z+=` De wind komt uit het ${'noorden noordoosten oosten zuidoosten zuiden zuidwesten westen noordwesten'.split(' ')[Math.round(x/45)%8]}.`;
+   if(zicht<1000&&(!num(ww)||ww<15)||vocht>=98&&ww<9)z+=' Er is kans op mist. Samen met vuurwerkrook kan het zicht dan heel slecht worden.'}
+  const vakken=[18,20,22,24,26].filter(u=>T(u)>=nu).map(u=>{const a=t(u),b=w(u),c=r(u);if(!num(a)||!num(c))return '';const f=num(b)?gevoel(a,b):a;return `<div><b>${u%24} uur</b><b class="t${a<0?' kou':''}">${Math.round(a)}°</b>${a-f>=1?`<span>voelt als ${Math.round(f)}°</span>`:''}<span class="n">☂ ${5*Math.round(c/5)}%</span>${num(b)?`<span>${bft(b)} Bft</span>`:''}</div>`}).filter(Boolean);
+  return {z,vakken,kans,ver};
+ }
+ async function oudNieuw(){
+  const j=jaar(),p=paneel('rwOudNieuw');if(!j){p.hidden=true;return}const plek=mixLocationId(),D=await haalNacht(j);if(plek!==mixLocationId())return;
+  const n=nacht(D,j,nuLokaal());if(!n){p.hidden=true;return}
+  p.innerHTML=`<h2>🎆 Oud en nieuw · ${plaats()}</h2><p>${n.z}</p>${n.vakken.length?`<div class="rwNacht">${n.vakken.join('')}</div>`:''}<div class="note">${num(n.kans)?`Kans op neerslag tussen 23 en 2 uur: ongeveer ${5*Math.round(n.kans/5)}%. `:''}${n.ver>=3?'Dit is een eerste indicatie en kan nog veranderen.':''}</div>`;p.hidden=false;
+ }
+ let vorig='',getoond='',klok=0;const doe=async f=>{try{await f()}catch(e){console.warn('Wijzer',e)}};
+ const alles=async()=>{getoond=vorig=mixLocationId();await doe(oudNieuw);await doe(wijzer)};
+ function start(){
+  const plan=ms=>{clearTimeout(klok);klok=setTimeout(alles,ms)};plan(9000);
+  new MutationObserver(()=>{const k=mixLocationId();if(!getoond||k===vorig)return;vorig=k;for(const i of ['rwWijzer','rwOudNieuw']){const p=document.getElementById(i);if(p)p.hidden=true}plan(1500)}).observe(document.getElementById('results'),{childList:true});
+  setInterval(()=>{if(document.visibilityState==='visible')alles()},30*60000);
+ }
+ window.rwWijzer={gegevens,nacht,jaar};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 <script id="rwRustig">
 /* v102: het startscherm toont alleen de hoofdzaken. Alles daarbuiten staat ingeklapt onder 'Meer'. */
 (()=>{
  const $i=id=>document.getElementById(id);
- const hoofd=['rv67Forecast','rwUrenPanel','results','rwStreep','rwMeerDagen','ricoMapSection','rv91Randstad','ricoRecords','weatherTextPanel','climateStoriesPanel','ricoMotionPanel','warningPanel','longRangePanel','rwEigen','gfsPanel','rwMeer'];
+ const hoofd=['rv67Forecast','rwUrenPanel','rwOudNieuw','results','rwStreep','rwMeerDagen','ricoMapSection','rv91Randstad','rwWijzer','ricoRecords','weatherTextPanel','climateStoriesPanel','ricoMotionPanel','warningPanel','longRangePanel','rwEigen','gfsPanel','rwMeer'];
  const nov=new Date().getMonth()===10;
  const groepen=[
   ['rwGWeer','🌦️ Meer weer','Mist en gladheid, neerslagsom, landelijke scan, stormkans kust, favorieten',['fineSignalsPanel','ricoRainStorm','ricoRandstadOverview','nationalScanPanel','ricoCoastStorm','rwMeteoBox','favMiniPanel','comparePanel']],
