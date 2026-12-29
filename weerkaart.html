@@ -4013,7 +4013,7 @@ function nsAggregate(modelSets){
   const phi=(x.point.lat||52)*Math.PI/180;
   const cosH=Math.max(-1,Math.min(1,-Math.tan(phi)*Math.tan(decl)));
   const daylight=24*Math.acos(cosH)/Math.PI;
-  const v={model:ms.name,key:ms.key,group:ms.group,tx:get(x.daily.temperature_2m_max),tn:get(x.daily.temperature_2m_min),rain:get(x.daily.precipitation_sum),sun:Number.isFinite(sunRaw)?Math.max(0,Math.min(sunRaw/3600,daylight)):null,wind:get(x.daily.wind_speed_10m_max),gust:get(x.daily.wind_gusts_10m_max),dir:get(x.daily.wind_direction_10m_dominant),snow:get(x.daily.snowfall_sum)};
+  const v={model:ms.name,key:ms.key,group:ms.group,tx:get(x.daily.temperature_2m_max),tn:get(x.daily.temperature_2m_min),rain:get(x.daily.precipitation_sum),sun:Number.isFinite(sunRaw)?Math.max(0,Math.min(sunRaw/3600,daylight)):null,wind:get(x.daily.wind_speed_10m_max),gust:get(x.daily.wind_gusts_10m_max),dir:get(x.daily.wind_direction_10m_dominant),snow:get(x.daily.snowfall_sum),code:get(x.daily.weather_code)};
   if([v.tx,v.tn,v.rain,v.sun,v.wind,v.gust].some(Number.isFinite))q.vals.push(v)
  }
  const allDates=Object.keys(raw).sort();
@@ -4034,7 +4034,7 @@ function nsAggregate(modelSets){
          ? ['ecmwf','gfs','aifs','arpege','icon']
          : ['ecmwf','gfs','aifs'];
    const pool=x.vals.filter(v=>allowed.includes(v.key));
-   return {point:x.point,tx:nsMedian(pool.map(v=>v.tx)),tn:nsMedian(pool.map(v=>v.tn)),rain:nsMedian(pool.map(v=>v.rain)),sun:nsMedian(pool.map(v=>v.sun)),wind:nsMedian(pool.map(v=>v.wind)),gust:nsMax(pool.map(v=>v.gust)),dir:nsCircularMean(pool.map(v=>v.dir)),snow:nsMedian(pool.map(v=>v.snow)),models:[...new Set(pool.map(v=>v.model))],modelVals:pool.map(v=>({model:v.model,key:v.key,tx:v.tx,tn:v.tn,rain:v.rain,sun:v.sun,wind:v.wind,gust:v.gust,dir:v.dir,snow:v.snow}))}
+   return {point:x.point,tx:nsMedian(pool.map(v=>v.tx)),tn:nsMedian(pool.map(v=>v.tn)),rain:nsMedian(pool.map(v=>v.rain)),sun:nsMedian(pool.map(v=>v.sun)),wind:nsMedian(pool.map(v=>v.wind)),gust:nsMax(pool.map(v=>v.gust)),dir:nsCircularMean(pool.map(v=>v.dir)),snow:nsMedian(pool.map(v=>v.snow)),onweer:(c=>c.length>=2?Math.round(100*c.filter(v=>v>=95).length/c.length):null)(pool.map(v=>v.code).filter(Number.isFinite)),models:[...new Set(pool.map(v=>v.model))],modelVals:pool.map(v=>({model:v.model,key:v.key,tx:v.tx,tn:v.tn,rain:v.rain,sun:v.sun,wind:v.wind,gust:v.gust,dir:v.dir,snow:v.snow}))}
   });
   const valid=pts.filter(x=>Number.isFinite(x.tx)&&Number.isFinite(x.tn));
   const models=[...new Set(pts.flatMap(x=>x.models||[]))];
@@ -5268,7 +5268,8 @@ function ricoAtlasDailyWeather(p,date,hourly){
  const bright=sky&&['sun','mostly_sunny'].includes(sky.type);
  const conflict=!!hourly&&((bright&&hourly.cloud>=65)||(sky?.type==='cloud'&&hourly.cloud<=25)||(rain!==null&&rain>=5&&hourly.cloud<=25&&!daytimeWet));
  const snow=Number.isFinite(p.snow)?p.snow:null,zonnig=ratio!==null&&ratio>=.3;
- if(snow!==null&&snow>=.5&&Number.isFinite(p.tx)&&p.tx<6)return {symbol:p.tx>=3?'🌧️❄️':zonnig?'🌦️❄️':'🌨️',ratio,source:'dagmodelmix',conflict};
+ if(snow!==null&&snow>=.2&&Number.isFinite(p.tx)&&p.tx<6)return {symbol:p.tx>=3?'🌧️❄️':zonnig?'🌦️❄️':'🌨️',ratio,source:'dagmodelmix',conflict};
+ if(rain!==null&&rain>=.3&&Number.isFinite(p.onweer)&&p.onweer>=40)return {symbol:'⛈️',ratio,source:'dagmodelmix',conflict};
  if(rain!==null&&rain>=10)return {symbol:'🌧️🌧️',ratio,source:'dagmodelmix',conflict};
  if(rain!==null&&rain>=7)return {symbol:'🌧️',ratio,source:'dagmodelmix',conflict};
  if(rain!==null&&rain>=1)return {symbol:ratio!==null&&ratio>=.55?'🌦️':'🌧️',ratio,source:'dagmodelmix',conflict};

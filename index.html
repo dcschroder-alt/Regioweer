@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v119</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v120</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -3118,6 +3118,8 @@ function drawWeather(ctx,t,cx,cy,s){
  else if(t==='partly'){sun(cx-13,cy-11,18);cloud(cx+9,cy+8,.78)}
  else if(t==='mostly_cloudy'){sun(cx-18,cy-14,14);cloud(cx+4,cy+5,1)}
  else if(t==='sunshowers'){sun(cx-17,cy-16,17);cloud(cx+6,cy+2,.92);drops(cy+23)}
+ else if(t==='onweer'){cloud(cx,cy-3);drops(cy+20,true);ctx.fillStyle='#ffb014';ctx.beginPath();ctx.moveTo(cx+4,cy+6);ctx.lineTo(cx-8,cy+24);ctx.lineTo(cx,cy+24);ctx.lineTo(cx-5,cy+40);ctx.lineTo(cx+11,cy+19);ctx.lineTo(cx+3,cy+19);ctx.lineTo(cx+9,cy+6);ctx.closePath();ctx.fill()}
+ else if(t==='sneeuw'||t==='nattesneeuw'){cloud(cx,cy-3);const vlok=(x,y,r)=>{ctx.strokeStyle='#11a3cf';ctx.lineWidth=2.6;for(let a=0;a<6;a++){const q=a*Math.PI/3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.sin(q)*r,y+Math.cos(q)*r);ctx.stroke()}ctx.lineWidth=3};vlok(cx-13,cy+26,9);if(t==='sneeuw')vlok(cx+13,cy+26,9);else{ctx.strokeStyle='#0b4fae';ctx.beginPath();ctx.moveTo(cx+16,cy+18);ctx.lineTo(cx+10,cy+34);ctx.stroke()}}
  else{cloud(cx,cy-3);if(t==='showers'||t==='rain')drops(cy+20,t==='rain')}
  ctx.restore();
 }
@@ -3516,7 +3518,33 @@ $('modelmixPng')?.addEventListener('click',()=>drawModelmixCardsPng().catch(e=>s
 /* v101.0 — één Randstad-weertype voor de app-PNG en vijfdaagse widget.
    Dagelijks: neerslag en fractie van de astronomisch mogelijke zonneschijn;
    nooit uurwaarden als vervanging van de dagmodelmix. */
-function ricoRandstadWeatherView(rain,sun,date){
+// Zelfde regels als de site: sneeuwkans uit de pluimen samen met het maximum.
+function rwWinterIcoon(basis,kans,max){
+ if(!/^(🌧️|🌦️)/u.test(basis||'')||!Number.isFinite(kans)||!Number.isFinite(max))return basis;
+ if(kans>=50&&max<6)return max>=3?'🌧️❄️':basis.startsWith('🌦️')?'🌦️❄️':'🌨️';
+ return kans>=35&&max<5?'🌧️❄️':basis;
+}
+// Sneeuwkans voor de Randstad: de cijfers van de eigen site, anders de landelijke scan.
+const rwRandstad=(()=>{
+ const KEY='rw-randstad-sneeuw-v1';let o=null,bezig=false,laatst=0;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ async function haal(){
+  if(bezig||navigator.onLine===false||!/github\.io$|^app\.test$/.test(location.hostname)||Date.now()-laatst<6e5||o&&Date.now()-o.at<36e5)return;bezig=true;laatst=Date.now();
+  try{const r=await fetch('/ricoweer-kaarten/weerbericht.json',{cache:'no-cache'}),m=await r.json(),k=m?.kansen?.sneeuw;if(r.ok&&k){o={at:Date.now(),van:Date.parse(m.publishedAt),k};try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}document.dispatchEvent(new Event('rw:randsneeuw'))}}catch(e){console.warn('Sneeuwkans Randstad',e.message)}finally{bezig=false}
+ }
+ return {haal,kans:date=>{
+  haal();if(o&&Date.now()-o.van<24*36e5&&Number.isFinite(o.k[date]))return o.k[date];
+  const d=ricoRandstadSharedDays().find(x=>x?.date===date),v=(d?.pts||[]).filter(p=>/^Randstad/.test(p?.point?.r||'')).map(p=>p.snow).filter(Number.isFinite);
+  return v.length?(nsMedian(v)>=.2?60:0):null},
+  onweer:date=>{const d=ricoRandstadSharedDays().find(x=>x?.date===date),v=(d?.pts||[]).filter(p=>/^Randstad/.test(p?.point?.r||'')).map(p=>p.onweer).filter(Number.isFinite);return v.length?nsMedian(v):null}};
+})();
+setTimeout(()=>rwRandstad.haal(),1500);
+function rwRandTekst(rain,sun,date,max){const w=ricoRandstadWeatherView(rain,sun,date,max);return /sneeuw|onweer/.test(w.type)?w.icon+' '+w.label:nsWx(rain,sun,date)}
+function ricoRandstadWeatherView(rain,sun,date,max){
+ const w=ricoRandstadBasis(rain,sun,date),i=rwWinterIcoon(w.icon,rwRandstad.kans(date),max);
+ if(i===w.icon&&/^(🌧️|🌦️)/u.test(i)&&rwRandstad.onweer(date)>=40)return {type:'onweer',icon:'⛈️',label:'kans op onweer'};
+ return i===w.icon?w:i==='🌧️❄️'?{type:'nattesneeuw',icon:i,label:'regen of natte sneeuw'}:{type:'sneeuw',icon:i,label:i==='🌨️'?'sneeuw':'sneeuwbuien'};
+}
+function ricoRandstadBasis(rain,sun,date){
  const mm=(rain&&typeof rain==='object')?rain.mix:rain;
  const sky=ricoDailySky(sun,date,52.10,4.70);
  if(Number.isFinite(mm)&&mm>=0.25){
@@ -3527,8 +3555,8 @@ function ricoRandstadWeatherView(rain,sun,date){
  if(sky)return {type:sky.type,icon:sky.icon,label:sky.label.toLowerCase()};
  return {type:'cloud',icon:'☁️',label:'zonneschijn onbekend'};
 }
-function randstadPngWeatherType(rain,sun,date){
- return ricoRandstadWeatherView(rain,sun,date).type;
+function randstadPngWeatherType(rain,sun,date,max){
+ return ricoRandstadWeatherView(rain,sun,date,max).type;
 }
 async function getRandstadSunTimes(rows){
  try{
@@ -3657,7 +3685,7 @@ async function drawRandstadCardsPng(options={}){
   box(left,top,cardW,cardH,'#fff','#cbdbea');
   x.textAlign='center';label(NL[dt.getDay()].toUpperCase(),mid,top+37,'bold 27px Arial','#183b64');
   label(dt.toLocaleDateString('nl-NL',{day:'numeric',month:'long'}),mid,top+66,'19px Arial','#5c7088');
-  drawWeatherPng(x,randstadPngWeatherType(rain,sun,d.date),mid,top+145,1.04,sun,mm);
+  drawWeatherPng(x,randstadPngWeatherType(rain,sun,d.date,tx),mid,top+145,1.04,sun,mm);
   label(Number.isFinite(tx)?`${Math.round(tx)}°`:'—',mid-57,top+250,'bold 44px Arial','#d63736');
   label(Number.isFinite(tn)?`${Math.round(tn)}°`:'—',mid+63,top+250,'bold 37px Arial','#1468b8');
   const txs=rs.map(q=>q?.tx).filter(Number.isFinite),tns=rs.map(q=>q?.tn).filter(Number.isFinite);
@@ -3712,7 +3740,7 @@ async function drawRandstadCardsPng(options={}){
  if(options.returnDataUrl){
   const url=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=()=>reject(fr.error);fr.readAsDataURL(blob)});
   return {dataUrl:url,rows:prepared.map(v=>({date:v.d.date,max:v.tx,min:v.tn,rain:v.rain?.mix,sun:v.sun,wind:v.wind,
-         type:randstadPngWeatherType(v.rain,v.sun,v.d.date)}))};
+         type:randstadPngWeatherType(v.rain,v.sun,v.d.date,v.tx)}))};
  }
  download(blob,`regioweer-randstad-${rows.length}-dagen-${$('date').value}.png`);
 }
@@ -4417,7 +4445,7 @@ function nsMax(a){a=a.filter(Number.isFinite);return a.length?Math.max(...a):nul
 function nsCircularMean(a){a=a.filter(Number.isFinite);if(!a.length)return null;const rad=a.map(v=>v*Math.PI/180),x=rad.reduce((s,v)=>s+Math.cos(v),0)/a.length,y=rad.reduce((s,v)=>s+Math.sin(v),0)/a.length;return (Math.atan2(y,x)*180/Math.PI+360)%360}
 function nsDir(v){return Number.isFinite(v)?v100WindDir(v):'—'}
 function nsFmt(v,d=1){return Number.isFinite(v)?v.toFixed(d).replace('.',','):'—'}
-function nsWx(rain,sun,date){if(Number.isFinite(rain)&&rain>=8)return'🌧️ nat';if(Number.isFinite(rain)&&rain>=1)return'🌦️ buien/regen';const sky=ricoDailySky(sun,date);if(sky)return sky.icon+' '+sky.label.toLowerCase();if(Number.isFinite(rain)&&rain<1)return'🌥️ overwegend droog (zon onbekend)';return'ℹ️ weerbeeld beperkt'}
+function nsWx(rain,sun,date,snow,tx,onweer){if(Number.isFinite(rain)&&rain>=.3&&Number.isFinite(snow)&&snow>=.2&&Number.isFinite(tx)&&tx<6)return tx>=3?'🌧️❄️ regen of natte sneeuw':'🌨️ sneeuw';if(Number.isFinite(rain)&&rain>=.3&&Number.isFinite(onweer)&&onweer>=40)return'⛈️ kans op onweer';if(Number.isFinite(rain)&&rain>=8)return'🌧️ nat';if(Number.isFinite(rain)&&rain>=1)return'🌦️ buien/regen';const sky=ricoDailySky(sun,date);if(sky)return sky.icon+' '+sky.label.toLowerCase();if(Number.isFinite(rain)&&rain<1)return'🌥️ overwegend droog (zon onbekend)';return'ℹ️ weerbeeld beperkt'}
 // Extra plaatsen, gekozen op afstand tot de bestaande punten. Alleen voor de weerkaart:
 // landelijke medianen, regio's en teksten blijven op NATIONAL_POINTS rusten.
 const MAP_EXTRA_POINTS=[{n:'Vlieland',r:'Kaart',lat:53.3,lon:5.07},{n:'Ameland',r:'Kaart',lat:53.45,lon:5.77},{n:'Delfzijl',r:'Kaart',lat:53.33,lon:6.92},{n:'Winschoten',r:'Kaart',lat:53.14,lon:7.03},{n:'Assen',r:'Kaart',lat:53.0,lon:6.56},{n:'Hoogeveen',r:'Kaart',lat:52.72,lon:6.48},{n:'Heerenveen',r:'Kaart',lat:52.96,lon:5.92},{n:'Stavoren',r:'Kaart',lat:52.89,lon:5.36},{n:'Drachten',r:'Kaart',lat:53.11,lon:6.1},{n:'Dokkum',r:'Kaart',lat:53.32,lon:6.0},{n:'Zwolle',r:'Kaart',lat:52.51,lon:6.09},{n:'Hardenberg',r:'Kaart',lat:52.58,lon:6.62},{n:'Almelo',r:'Kaart',lat:52.36,lon:6.66},{n:'Borculo',r:'Kaart',lat:52.12,lon:6.52},{n:'Deventer',r:'Kaart',lat:52.26,lon:6.16},{n:'Harderwijk',r:'Kaart',lat:52.34,lon:5.62},{n:'Amersfoort',r:'Kaart',lat:52.16,lon:5.39},{n:'Tiel',r:'Kaart',lat:51.89,lon:5.43},{n:'Gorinchem',r:'Kaart',lat:51.84,lon:4.97},{n:'Alkmaar',r:'Kaart',lat:52.63,lon:4.75},{n:'Terneuzen',r:'Kaart',lat:51.34,lon:3.83},{n:'Zierikzee',r:'Kaart',lat:51.65,lon:3.92},{n:'Tilburg',r:'Kaart',lat:51.56,lon:5.09},{n:'Uden',r:'Kaart',lat:51.66,lon:5.62},{n:'Weert',r:'Kaart',lat:51.25,lon:5.71},{n:'Sittard',r:'Kaart',lat:51.0,lon:5.87},{n:'Middelharnis',r:'Kaart',lat:51.76,lon:4.17},{n:'Steenwijk',r:'Kaart',lat:52.79,lon:6.12},{n:'Reusel',r:'Kaart',lat:51.36,lon:5.17},{n:'Ter Apel',r:'Kaart',lat:52.88,lon:7.06}];
@@ -4449,7 +4477,7 @@ function nsAggregate(modelSets){
   const phi=(x.point.lat||52)*Math.PI/180;
   const cosH=Math.max(-1,Math.min(1,-Math.tan(phi)*Math.tan(decl)));
   const daylight=24*Math.acos(cosH)/Math.PI;
-  const v={model:ms.name,key:ms.key,group:ms.group,tx:get(x.daily.temperature_2m_max),tn:get(x.daily.temperature_2m_min),rain:get(x.daily.precipitation_sum),sun:Number.isFinite(sunRaw)?Math.max(0,Math.min(sunRaw/3600,daylight)):null,wind:get(x.daily.wind_speed_10m_max),gust:get(x.daily.wind_gusts_10m_max),dir:get(x.daily.wind_direction_10m_dominant),snow:get(x.daily.snowfall_sum)};
+  const v={model:ms.name,key:ms.key,group:ms.group,tx:get(x.daily.temperature_2m_max),tn:get(x.daily.temperature_2m_min),rain:get(x.daily.precipitation_sum),sun:Number.isFinite(sunRaw)?Math.max(0,Math.min(sunRaw/3600,daylight)):null,wind:get(x.daily.wind_speed_10m_max),gust:get(x.daily.wind_gusts_10m_max),dir:get(x.daily.wind_direction_10m_dominant),snow:get(x.daily.snowfall_sum),code:get(x.daily.weather_code)};
   if([v.tx,v.tn,v.rain,v.sun,v.wind,v.gust].some(Number.isFinite))q.vals.push(v)
  }
  const allDates=Object.keys(raw).sort();
@@ -4470,7 +4498,7 @@ function nsAggregate(modelSets){
          ? ['ecmwf','gfs','aifs','arpege','icon']
          : ['ecmwf','gfs','aifs'];
    const pool=x.vals.filter(v=>allowed.includes(v.key));
-   return {point:x.point,tx:nsMedian(pool.map(v=>v.tx)),tn:nsMedian(pool.map(v=>v.tn)),rain:nsMedian(pool.map(v=>v.rain)),sun:nsMedian(pool.map(v=>v.sun)),wind:nsMedian(pool.map(v=>v.wind)),gust:nsMax(pool.map(v=>v.gust)),dir:nsCircularMean(pool.map(v=>v.dir)),snow:nsMedian(pool.map(v=>v.snow)),models:[...new Set(pool.map(v=>v.model))],modelVals:pool.map(v=>({model:v.model,key:v.key,tx:v.tx,tn:v.tn,rain:v.rain,sun:v.sun,wind:v.wind,gust:v.gust,dir:v.dir,snow:v.snow}))}
+   return {point:x.point,tx:nsMedian(pool.map(v=>v.tx)),tn:nsMedian(pool.map(v=>v.tn)),rain:nsMedian(pool.map(v=>v.rain)),sun:nsMedian(pool.map(v=>v.sun)),wind:nsMedian(pool.map(v=>v.wind)),gust:nsMax(pool.map(v=>v.gust)),dir:nsCircularMean(pool.map(v=>v.dir)),snow:nsMedian(pool.map(v=>v.snow)),onweer:(c=>c.length>=2?Math.round(100*c.filter(v=>v>=95).length/c.length):null)(pool.map(v=>v.code).filter(Number.isFinite)),models:[...new Set(pool.map(v=>v.model))],modelVals:pool.map(v=>({model:v.model,key:v.key,tx:v.tx,tn:v.tn,rain:v.rain,sun:v.sun,wind:v.wind,gust:v.gust,dir:v.dir,snow:v.snow}))}
   });
   const pts=everyPt.filter(x=>!MAP_EXTRA_NAMES.has(x.point.n)),rd=v=>typeof v==='number'?Math.round(v*10)/10:v,slim=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,rd(v)]));
   const extra=everyPt.filter(x=>MAP_EXTRA_NAMES.has(x.point.n)).map(x=>({...slim(x),models:x.models.length,modelVals:x.modelVals.map(({model,key,dir,...v})=>slim(v))}));
@@ -4481,12 +4509,12 @@ function nsAggregate(modelSets){
 }
 function nsRegion(day,regions){
  const a=day.pts.filter(x=>regions.includes(x.point.r));
- return{n:a.filter(x=>Number.isFinite(x.tx)).length,tx:nsMedian(a.map(x=>x.tx)),tn:nsMedian(a.map(x=>x.tn)),tx0:nsMin(a.map(x=>x.tx)),tx1:nsMax(a.map(x=>x.tx)),tn0:nsMin(a.map(x=>x.tn)),tn1:nsMax(a.map(x=>x.tn)),rain:nsMedian(a.map(x=>x.rain)),sun:nsMedian(a.map(x=>x.sun)),wind:nsMedian(a.map(x=>x.wind)),gust:nsMax(a.map(x=>x.gust)),dir:nsCircularMean(a.map(x=>x.dir))}
+ return{n:a.filter(x=>Number.isFinite(x.tx)).length,tx:nsMedian(a.map(x=>x.tx)),tn:nsMedian(a.map(x=>x.tn)),tx0:nsMin(a.map(x=>x.tx)),tx1:nsMax(a.map(x=>x.tx)),tn0:nsMin(a.map(x=>x.tn)),tn1:nsMax(a.map(x=>x.tn)),rain:nsMedian(a.map(x=>x.rain)),snow:nsMedian(a.map(x=>x.snow)),onweer:nsMedian(a.map(x=>x.onweer)),sun:nsMedian(a.map(x=>x.sun)),wind:nsMedian(a.map(x=>x.wind)),gust:nsMax(a.map(x=>x.gust)),dir:nsCircularMean(a.map(x=>x.dir))}
 }
 function nsRegionLine(label,r,date=''){
  if(!r||!Number.isFinite(r.tx))return `<div class="nationalRegion"><strong>${label} · —</strong><small>scan nog niet beschikbaar</small></div>`;
  const month=Number((date||'').slice(5,7)),winter=month>=11||month<=3;const bits=[];if(winter&&Number.isFinite(r.tn))bits.push(`TN ${Math.round(r.tn)}°`);if(Number.isFinite(r.sun))bits.push(`☀ ${Math.round(r.sun)} u`);if(Number.isFinite(r.rain))bits.push(`☔ ${Math.round(r.rain)} mm`);if(Number.isFinite(r.wind))bits.push(`💨 ${nsDir(r.dir)} ${bftText(r.wind)}`);if(Number.isFinite(r.gust)&&r.gust>=30)bits.push(`stoten ${Math.round(r.gust)} km/u`);
- return `<div class="nationalRegion ricoRegionVisual"><span class="ricoRegionName">${label}</span><span class="ricoRegionIcon">${nsWx(r.rain,r.sun,date).split(' ')[0]}</span><span class="ricoRegionWeather">${nsWx(r.rain,r.sun,date).replace(/^\S+\s*/, '')}</span><strong class="ricoRegionTemp">${Math.round(r.tx)}°</strong>${Number.isFinite(r.tn)?`<span class="ricoRegionLow">min ${Math.round(r.tn)}°</span>`:''}<span class="ricoRegionStats">${Number.isFinite(r.sun)?`<span>☀ ${Math.round(r.sun)} u</span>`:''}${Number.isFinite(r.rain)?`<span>☔ ${Math.round(r.rain)} mm</span>`:''}${Number.isFinite(r.wind)?`<span>💨 ${bftText(r.wind)}</span>`:''}</span>${Number.isFinite(r.gust)&&r.gust>=30?`<small>Windstoten ${Math.round(r.gust)} km/u</small>`:''}</div>`
+ return `<div class="nationalRegion ricoRegionVisual"><span class="ricoRegionName">${label}</span><span class="ricoRegionIcon">${nsWx(r.rain,r.sun,date,r.snow,r.tx,r.onweer).split(' ')[0]}</span><span class="ricoRegionWeather">${nsWx(r.rain,r.sun,date,r.snow,r.tx,r.onweer).replace(/^\S+\s*/, '')}</span><strong class="ricoRegionTemp">${Math.round(r.tx)}°</strong>${Number.isFinite(r.tn)?`<span class="ricoRegionLow">min ${Math.round(r.tn)}°</span>`:''}<span class="ricoRegionStats">${Number.isFinite(r.sun)?`<span>☀ ${Math.round(r.sun)} u</span>`:''}${Number.isFinite(r.rain)?`<span>☔ ${Math.round(r.rain)} mm</span>`:''}${Number.isFinite(r.wind)?`<span>💨 ${bftText(r.wind)}</span>`:''}</span>${Number.isFinite(r.gust)&&r.gust>=30?`<small>Windstoten ${Math.round(r.gust)} km/u</small>`:''}</div>`
 }
 function nsRandstadLine(label,r){return Number.isFinite(r?.tx)?`${label} <strong>${Math.round(r.tx)}°</strong>`:`${label} —`}
 function nsExtreme(arr,key,mode='max'){const a=arr.filter(x=>Number.isFinite(x[key]));if(!a.length)return null;return a.reduce((best,x)=>mode==='max'?(x[key]>best[key]?x:best):(x[key]<best[key]?x:best))}
@@ -4653,7 +4681,7 @@ function rwSunConsistency(date, sunHours, timing=null){
  return {status:conflict?'conflict':'checked',cloud,note:conflict?'Let op: dagzonuren en uurbewolking spreken elkaar tegen; het zonnige dagbeeld is onzeker.':'Dagzonuren en beschikbare uurbewolking zijn afzonderlijke modelbronnen.'};
 }
 function nsNationalDuiding(d,timing=null){
- const w=nsRegion(d,['Wadden']),n=nsRegion(d,['Noord']),m=nsRegion(d,['Midden']),z=nsRegion(d,['Zuid']),valid=d.pts.filter(x=>Number.isFinite(x.tx)||Number.isFinite(x.tn)),rain=nsRainScope(d),cf=nsConfidence(d,true),sun=nsMedian(valid.map(x=>x.sun)),sunCheck=rwSunConsistency(d.date,sun,timing),wx=sunCheck.status==='conflict'?'🌥️ wisselend bewolkt (zon onzeker)':nsWx(rain.mix,sun,d.date),top=nsTopModelSignal(d,'tx');
+ const w=nsRegion(d,['Wadden']),n=nsRegion(d,['Noord']),m=nsRegion(d,['Midden']),z=nsRegion(d,['Zuid']),valid=d.pts.filter(x=>Number.isFinite(x.tx)||Number.isFinite(x.tn)),rain=nsRainScope(d),cf=nsConfidence(d,true),sun=nsMedian(valid.map(x=>x.sun)),sunCheck=rwSunConsistency(d.date,sun,timing),wx=sunCheck.status==='conflict'?'🌥️ wisselend bewolkt (zon onzeker)':nsWx(rain.mix,sun,d.date,nsMedian(valid.map(x=>x.snow)),nsMedian(valid.map(x=>x.tx)),nsMedian(valid.map(x=>x.onweer))),top=nsTopModelSignal(d,'tx');
  let a=`${wx.charAt(0).toUpperCase()+wx.slice(1)}. `+nsTempRangeSentence([n?.tx,m?.tx,z?.tx],'Landinwaarts');const expected=nsMax([n?.tx,m?.tx,z?.tx]);if(top&&Number.isFinite(expected)&&Math.round(top.value)>=Math.round(expected)+1)a+=` Lokaal is in ${nsArea({point:top.point})} ${Math.round(top.value)} graden mogelijk; het hoogste signaal komt van ${top.model}.`;
  const tt=nsNationalTimingText(timing);if(tt)a+=` ${tt}`;if(sunCheck.status==='conflict')a+=` ${sunCheck.note}`;
  if(Number.isFinite(rain.mix)){if(rain.lo===0&&rain.hi===0)a+=' Het blijft volgens alle gebruikte modellen droog.';else a+=` De landelijke neerslagmediaan ligt rond ${nsFmt(rain.mix)} mm, met een modelrange van ${nsFmt(rain.lo)}–${nsFmt(rain.hi)} mm.`}
@@ -4662,7 +4690,7 @@ function nsNationalDuiding(d,timing=null){
 }
 function nsRandstadDuiding(d,rs,rain,models,timing=null){
  const txVals=rs.map(x=>x.tx),sun=nsMedian(rs.map(x=>x.sun)),wind=nsMedian(rs.map(x=>x.wind)),gust=nsMax(rs.map(x=>x.gust)),dir=nsCircularMean(rs.map(x=>x.dir)),regions=['Randstad-kust','Randstad-west','Randstad-oost'],top=nsTopModelSignal(d,'tx',regions);
- const wx=nsWx(rain?.mix,sun,d.date),expected=nsMax(txVals);
+ const wx=rwRandTekst(rain?.mix,sun,d.date,nsMedian(txVals.filter(Number.isFinite))),expected=nsMax(txVals);
  let a=`${wx.charAt(0).toUpperCase()+wx.slice(1)} in de Randstad. ${nsTempRangeSentence(txVals,'Overdag')}`;
  if(top&&Number.isFinite(expected)&&Math.round(top.value)>=Math.round(expected)+1)a+=` Lokaal kan het in ${nsArea({point:top.point})} ${Math.round(top.value)}° worden (${top.model}).`;
  const timingText=nsRandstadTimingText(timing);if(timingText)a+=` ${timingText}`;
@@ -4679,7 +4707,7 @@ async function nsOpenRandstad(date){
  const region=(name,r)=>`<div class="nationalCard"><b>${name}</b><span>${Number.isFinite(r.tx)?`TX <strong>${Math.round(r.tx)}°</strong>`:'TX —'}${Number.isFinite(r.tn)?` · TN ${Math.round(r.tn)}°`:''}</span><small>${Number.isFinite(r.sun)?`☀ ${Math.round(r.sun)} u · `:''}${Number.isFinite(r.rain)?`☔ ${nsFmt(r.rain)} mm · `:''}${Number.isFinite(r.wind)?`💨 ${nsDir(r.dir)} ${bftText(r.wind)}`:''}</small></div>`;
  $('randstadModalTitle').textContent=`🏙️ Randstad · ${dayShort(d.date)}`;
  $('randstadModalMeta').textContent=`${models.length} ${models.length===1?'model':'modellen'} · modelzekerheid ${cf.label}${cf.spread!=null?` · TX-spreiding circa ${nsFmt(cf.spread,1)}°`:''}`;
- $('randstadModalBody').innerHTML=`<section class="rico971Hero"><div><div class="rico971Eyebrow">${nsWx(rain.mix,sun,d.date)}</div><div class="rico971Lead">Randstad · ${dayShort(d.date)}</div><div class="rico971Minor">${Number.isFinite(tn)?`Minimum ${Math.round(tn)}° · `:''}${nsRainText(rain,'Neerslag')}</div></div><div class="rico971Big">${Number.isFinite(tx)?`${Math.round(tx)}°`:'—'}</div></section><div class="rico971Stats"><div><span>☀️ Zon</span><strong>${Number.isFinite(sun)?Math.round(sun)+' uur':'—'}</strong></div><div><span>🌧️ Neerslag</span><strong>${Number.isFinite(rain.mix)?nsFmt(rain.mix)+' mm':'—'}</strong></div><div><span>💨 Windstoten</span><strong>${Number.isFinite(gust)?Math.round(gust)+' km/u':'—'}</strong></div><div><span>🎯 Zekerheid</span><strong>${cf.label}</strong></div></div><h3 class="rico971Section">Verschillen binnen de Randstad</h3><div class="randstadDetailGrid rico971Regions">${region('🌊 Kust',rk)}${region('🏙️ Westelijk binnenland',rw)}${region('🌳 Utrecht/Flevoland',ro)}</div><div id="nsRandstadDayparts">${nsDaypartPanel(null)}</div><details class="rico971Detail"><summary>📝 Uitgebreide dagduiding</summary><div class="ricoRandstadConfidence">🎯 <strong>Temperatuurzekerheid: ${cf.label}</strong>${cf.spread!=null?` · TX-spreiding ${nsFmt(cf.spread,1)}°`:``} · ${models.length} modellen</div><div class="randstadDuiding" id="randstadDuidingText">${nsRandstadDuiding(d,rs,rain,models)} <small>Uurtiming wordt opgehaald…</small></div></details><details class="rico971Detail"><summary>🌡️ Extremen en hoogste modelsignalen</summary>${nsExtremePanel(d,['Randstad-kust','Randstad-west','Randstad-oost'])}<div class="nationalCard"><span>${nsSignalCards(d,['Randstad-kust','Randstad-west','Randstad-oost'])||'Geen opvallende modelsignalen.'}</span></div></details><details class="rico971Detail"><summary>🧩 ${models.length} modellen · modeldetails</summary><p>${models.join(' · ')||'Nog geen bruikbare modeldata'}</p><p>Temperatuurspreiding: ${cf.spread!=null?nsFmt(cf.spread,1)+'°':'onbekend'}</p></details>`;
+ $('randstadModalBody').innerHTML=`<section class="rico971Hero"><div><div class="rico971Eyebrow">${rwRandTekst(rain.mix,sun,d.date,tx)}</div><div class="rico971Lead">Randstad · ${dayShort(d.date)}</div><div class="rico971Minor">${Number.isFinite(tn)?`Minimum ${Math.round(tn)}° · `:''}${nsRainText(rain,'Neerslag')}</div></div><div class="rico971Big">${Number.isFinite(tx)?`${Math.round(tx)}°`:'—'}</div></section><div class="rico971Stats"><div><span>☀️ Zon</span><strong>${Number.isFinite(sun)?Math.round(sun)+' uur':'—'}</strong></div><div><span>🌧️ Neerslag</span><strong>${Number.isFinite(rain.mix)?nsFmt(rain.mix)+' mm':'—'}</strong></div><div><span>💨 Windstoten</span><strong>${Number.isFinite(gust)?Math.round(gust)+' km/u':'—'}</strong></div><div><span>🎯 Zekerheid</span><strong>${cf.label}</strong></div></div><h3 class="rico971Section">Verschillen binnen de Randstad</h3><div class="randstadDetailGrid rico971Regions">${region('🌊 Kust',rk)}${region('🏙️ Westelijk binnenland',rw)}${region('🌳 Utrecht/Flevoland',ro)}</div><div id="nsRandstadDayparts">${nsDaypartPanel(null)}</div><details class="rico971Detail"><summary>📝 Uitgebreide dagduiding</summary><div class="ricoRandstadConfidence">🎯 <strong>Temperatuurzekerheid: ${cf.label}</strong>${cf.spread!=null?` · TX-spreiding ${nsFmt(cf.spread,1)}°`:``} · ${models.length} modellen</div><div class="randstadDuiding" id="randstadDuidingText">${nsRandstadDuiding(d,rs,rain,models)} <small>Uurtiming wordt opgehaald…</small></div></details><details class="rico971Detail"><summary>🌡️ Extremen en hoogste modelsignalen</summary>${nsExtremePanel(d,['Randstad-kust','Randstad-west','Randstad-oost'])}<div class="nationalCard"><span>${nsSignalCards(d,['Randstad-kust','Randstad-west','Randstad-oost'])||'Geen opvallende modelsignalen.'}</span></div></details><details class="rico971Detail"><summary>🧩 ${models.length} modellen · modeldetails</summary><p>${models.join(' · ')||'Nog geen bruikbare modeldata'}</p><p>Temperatuurspreiding: ${cf.spread!=null?nsFmt(cf.spread,1)+'°':'onbekend'}</p></details>`;
  $('randstadModal').classList.remove('hidden');$('randstadModal').setAttribute('aria-hidden','false');
  try{const timing=await nsFetchRandstadTiming(d.date);const el=$('randstadDuidingText');if(el&&$('randstadModalTitle')?.textContent.includes(dayShort(d.date))){el.textContent=nsRandstadDuiding(d,rs,rain,models,timing);const p=$('nsRandstadDayparts');if(p)p.innerHTML=nsDaypartPanel(timing)}}catch(e){const el=$('randstadDuidingText');if(el)el.textContent=nsRandstadDuiding(d,rs,rain,models)}
 }
@@ -4714,7 +4742,7 @@ async function nsOpenNational(date){
  const d=nationalScanLastPack?.days?.find(x=>x.date===date);if(!d)return;const w=nsRegion(d,['Wadden']),n=nsRegion(d,['Noord']),m=nsRegion(d,['Midden']),z=nsRegion(d,['Zuid']),rain=nsRainScope(d),models=nsDayModels(d),cf=nsConfidence(d,true),valid=d.pts.filter(x=>Number.isFinite(x.tx)||Number.isFinite(x.tn)),sun=nsMedian(valid.map(x=>x.sun));
  const region=(name,r)=>`<div class="nationalCard"><b>${name}</b><span>${Number.isFinite(r?.tx)?`TX <strong>${Math.round(r.tx)}°</strong>`:'TX —'}${Number.isFinite(r?.tn)?` · TN ${Math.round(r.tn)}°`:''}</span><small>${Number.isFinite(r?.sun)?`☀ ${Math.round(r.sun)} u · `:''}${Number.isFinite(r?.rain)?`☔ ${nsFmt(r.rain)} mm · `:''}${Number.isFinite(r?.wind)?`💨 ${nsDir(r.dir)} ${bftText(r.wind)}`:''}${Number.isFinite(r?.gust)&&r.gust>=40?` · stoten ${Math.round(r.gust)} km/u`:''}</small></div>`;
  $('randstadModalTitle').textContent=`🇳🇱 Nederland · ${dayShort(d.date)}`;$('randstadModalMeta').textContent=`${models.length} ${models.length===1?'model':'modellen'} · modelzekerheid ${cf.label}${cf.spread!=null?` · TX-spreiding excl. Wadden circa ${nsFmt(cf.spread,1)}°`:''}`;
- $('randstadModalBody').innerHTML=`<div class="assistantCard"><b>${nsWx(rain.mix,sun,d.date)}</b><span>${nsRainText(rain,'Landelijk')}</span></div><div id="nsNationalDayparts">${nsDaypartPanel(null)}</div>${nsExtremePanel(d)}<div class="randstadDetailGrid">${region('🌊 Wadden',w)}${region('🧭 Noord',n)}${region('🏙️ Midden',m)}${region('🌳 Zuid',z)}</div><div class="nationalCard"><b>📝 Landelijke dagduiding</b><div class="randstadDuiding" id="nationalDuidingText">${nsNationalDuiding(d)} <small>Uurtiming wordt opgehaald…</small></div></div><div class="nationalCard"><b>🔎 Hoogste modelsignalen</b><span>${nsSignalCards(d)||'Geen opvallende modelsignalen.'}</span></div><div class="nationalCard"><b>🧩 Modellen voor deze dag</b><span>${models.join(' · ')||'Nog geen bruikbare modeldata'}</span></div>`;
+ $('randstadModalBody').innerHTML=`<div class="assistantCard"><b>${nsWx(rain.mix,sun,d.date,nsMedian(valid.map(x=>x.snow)),nsMedian(valid.map(x=>x.tx)),nsMedian(valid.map(x=>x.onweer)))}</b><span>${nsRainText(rain,'Landelijk')}</span></div><div id="nsNationalDayparts">${nsDaypartPanel(null)}</div>${nsExtremePanel(d)}<div class="randstadDetailGrid">${region('🌊 Wadden',w)}${region('🧭 Noord',n)}${region('🏙️ Midden',m)}${region('🌳 Zuid',z)}</div><div class="nationalCard"><b>📝 Landelijke dagduiding</b><div class="randstadDuiding" id="nationalDuidingText">${nsNationalDuiding(d)} <small>Uurtiming wordt opgehaald…</small></div></div><div class="nationalCard"><b>🔎 Hoogste modelsignalen</b><span>${nsSignalCards(d)||'Geen opvallende modelsignalen.'}</span></div><div class="nationalCard"><b>🧩 Modellen voor deze dag</b><span>${models.join(' · ')||'Nog geen bruikbare modeldata'}</span></div>`;
  $('randstadModal').classList.remove('hidden');$('randstadModal').setAttribute('aria-hidden','false');try{const timing=await nsFetchNationalTiming(d.date),el=$('nationalDuidingText');if(el&&$('randstadModalTitle')?.textContent.includes(dayShort(d.date))){el.textContent=nsNationalDuiding(d,timing);const p=$('nsNationalDayparts');if(p)p.innerHTML=nsDaypartPanel(timing)}}catch(e){const el=$('nationalDuidingText');if(el)el.textContent=nsNationalDuiding(d)}
 }
 function nsBindNationalCards(){document.querySelectorAll('.nationalDayCard[data-national-date]').forEach(el=>{if(el.dataset.bound)return;el.dataset.bound='1';const open=()=>nsOpenNational(el.dataset.nationalDate);el.addEventListener('click',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})})}
@@ -4734,7 +4762,7 @@ function nsGustSupport(day,threshold=60){
 }
 function nsCompactDay(d,prevNational){
  const valid=d.pts.filter(x=>Number.isFinite(x.tx)||Number.isFinite(x.tn)),w=nsRegion(d,["Wadden"]),n=nsRegion(d,["Noord"]),m=nsRegion(d,["Midden"]),z=nsRegion(d,["Zuid"]),rk=nsRegion(d,["Randstad-kust"]),rw=nsRegion(d,["Randstad-west"]),ro=nsRegion(d,["Randstad-oost"]);
- const ex={warm:nsExtreme(valid,"tx","max"),coldNight:nsExtreme(valid,"tn","min"),wet:nsExtreme(valid,"rain","max"),windy:nsExtreme(valid,"gust","max")},wx=nsWx(nsMedian(valid.map(x=>x.rain)),nsMedian(valid.map(x=>x.sun)),d.date),cf=nsConfidence(d,true),sig=nsScanMaxSignal(d,"tx"),runChange=nsRunChange(d,prevNational);
+ const ex={warm:nsExtreme(valid,"tx","max"),coldNight:nsExtreme(valid,"tn","min"),wet:nsExtreme(valid,"rain","max"),windy:nsExtreme(valid,"gust","max")},wx=nsWx(nsMedian(valid.map(x=>x.rain)),nsMedian(valid.map(x=>x.sun)),d.date,nsMedian(valid.map(x=>x.snow)),nsMedian(valid.map(x=>x.tx)),nsMedian(valid.map(x=>x.onweer))),cf=nsConfidence(d,true),sig=nsScanMaxSignal(d,"tx"),runChange=nsRunChange(d,prevNational);
  const regs=[["Wadden",w],["noord",n],["midden",m],["zuid",z]].filter(([,r])=>Number.isFinite(r.tx)).map(([a,r])=>`${a} <strong>${Math.round(r.tx)}°</strong>`).join(" · ");
  const rs=[rk,rw,ro],rWind=nsRandstadWind(rs),randstad=[nsRandstadLine("kust",rk),nsRandstadLine("westelijk binnenland",rw),nsRandstadLine("Utrecht/Flevoland",ro)].join(" · "); const regionalWeather=[['Wadden',w],['Noord',n],['Midden',m],['Zuid',z]].filter(([,r])=>Number.isFinite(r?.tx)).map(([name,r])=>{const parts=[`${name} <strong>${Math.round(r.tx)}°</strong>`];if(Number.isFinite(r.sun))parts.push(`☀ ${Math.round(r.sun)} u`);if(Number.isFinite(r.rain))parts.push(`☔ ${Math.round(r.rain)} mm`);if(Number.isFinite(r.wind))parts.push(`💨 ${nsDir(r.dir)} ${bftText(r.wind)}`);return parts.join(' · ')}).join('<br>');
  const rainNL=nsRainScope(d),rainRS=nsRainScope(d,["Randstad-kust","Randstad-west","Randstad-oost"]),rainNLText=nsRainText(rainNL,"Landelijk"),rainRSText=nsRainText(rainRS,"Randstad");
@@ -4754,7 +4782,7 @@ function renderNationalScanData(days,models,fromCache=false){
   if(d.coverage<.35)return `<div class="nationalDay"><b style="font-size:16px">${dayShort(d.date)} · landelijke scan nog niet beschikbaar</b><div class="nationalCard"><span>Te weinig geldige scanpunten om een betrouwbaar landelijk beeld te tonen.</span><small>${d.models.length?`Beschikbare modellen: ${d.models.join(' + ')}`:'Geen bruikbare modeldekking.'}</small></div></div>`;
   const w=nsRegion(d,['Wadden']),n=nsRegion(d,['Noord']),m=nsRegion(d,['Midden']),z=nsRegion(d,['Zuid']),rk=nsRegion(d,['Randstad-kust']),rw=nsRegion(d,['Randstad-west']),ro=nsRegion(d,['Randstad-oost']);
   const ex={warm:nsExtreme(valid,'tx','max'),coolTx:nsExtreme(valid,'tx','min'),coldNight:nsExtreme(valid,'tn','min'),warmNight:nsExtreme(valid,'tn','max'),wet:nsExtreme(valid,'rain','max'),sunny:nsExtreme(valid,'sun','max'),windy:nsExtreme(valid,'gust','max')};
-  const notes=nsNotable(d,ex),stories=nsRegionalStory(d,w,n,m,z,ex),tempDiff=ex.warm&&ex.coolTx?Math.round(ex.warm.tx-ex.coolTx.tx):null,wx=nsWx(nsMedian(valid.map(x=>x.rain)),nsMedian(valid.map(x=>x.sun)),d.date),rs=[rk,rw,ro],rSun=nsMedian(rs.map(x=>x.sun)),rRain=nsMedian(rs.map(x=>x.rain)),rGust=nsMax(rs.map(x=>x.gust));
+  const notes=nsNotable(d,ex),stories=nsRegionalStory(d,w,n,m,z,ex),tempDiff=ex.warm&&ex.coolTx?Math.round(ex.warm.tx-ex.coolTx.tx):null,wx=nsWx(nsMedian(valid.map(x=>x.rain)),nsMedian(valid.map(x=>x.sun)),d.date,nsMedian(valid.map(x=>x.snow)),nsMedian(valid.map(x=>x.tx)),nsMedian(valid.map(x=>x.onweer))),rs=[rk,rw,ro],rSun=nsMedian(rs.map(x=>x.sun)),rRain=nsMedian(rs.map(x=>x.rain)),rGust=nsMax(rs.map(x=>x.gust));
   const lowTx=nsShowLowTx(d,ex)?nsExtremeHtml('Laagste TX',ex.coolTx,'tx','min'):'';
   const warmSpread=nsPointSpread(ex.warm,'tx');
   const tropicalPossible=(Number.isFinite(ex.warm?.tx)&&ex.warm.tx>=30)||(warmSpread&&warmSpread.maxValue>=30);
@@ -5808,7 +5836,10 @@ function ricoAtlasDailyWeather(p,date,hourly){
  const sky=ricoSunSky(ratio);
  const bright=sky&&['sun','mostly_sunny'].includes(sky.type);
  const conflict=!!hourly&&((bright&&hourly.cloud>=65)||(sky?.type==='cloud'&&hourly.cloud<=25)||(rain!==null&&rain>=5&&hourly.cloud<=25&&!daytimeWet));
- if(rain!==null&&rain>=7)return {symbol:'🌧️',ratio,source:'dagmodelmix',conflict};
+ const snow=Number.isFinite(p.snow)?p.snow:null;
+ if(snow!==null&&snow>=.2&&Number.isFinite(p.tx)&&p.tx<6)return {symbol:p.tx>=3?'🌧️❄️':ratio!==null&&ratio>=.3?'🌦️❄️':'🌨️',ratio,source:'dagmodelmix',conflict};
+ if(rain!==null&&rain>=.3&&Number.isFinite(p.onweer)&&p.onweer>=40)return {symbol:'⛈️',ratio,source:'dagmodelmix',conflict};
+ if(rain!==null&&rain>=7)return {symbol:rain>=10?'🌧️🌧️':'🌧️',ratio,source:'dagmodelmix',conflict};
  if(rain!==null&&rain>=1)return {symbol:ratio!==null&&ratio>=.55?'🌦️':'🌧️',ratio,source:'dagmodelmix',conflict};
  if(sky)return {symbol:sky.icon,ratio,source:'dagmodelmix · '+sky.label,conflict};
  // Geen dagzonuren: uurbewolking is alleen een expliciete fallback.
@@ -7994,6 +8025,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   document.addEventListener('click',function(e){if(e.target&&e.target.id==='rv66Mode')requestAnimationFrame(draw)});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)draw()});
   document.addEventListener('rico:national-scan-updated',function(){prevKey='';requestAnimationFrame(draw)});
+  document.addEventListener('rw:randsneeuw',function(){requestAnimationFrame(draw)});
   setInterval(draw,60000);
  }
  function downloadRandstadGraph(){
@@ -8020,9 +8052,9 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   var visual=document.body.classList.contains('rv66-visual');host.hidden=!visual;
   if(!visual)return;
   var rows=getRows();if(!rows.length){host.hidden=true;return}
-  var key=dayCount+'|'+localISO(new Date())+'|morgen|'+rows.map(r=>[r.date,r.max,r.min,r.precip,r.pop,r.sun,JSON.stringify(r.ensRange||0),r.count].join(':')).join('|');
+  var key=dayCount+'|'+localISO(new Date())+'|morgen|'+rows.map(r=>[r.date,r.max,r.min,r.precip,r.pop,r.sun,r.snowChance,JSON.stringify(r.ensRange||0),r.count].join(':')).join('|');
   var regionRows=[];try{regionRows=ricoRandstadSharedRows(rows[0].date,dayCount).map(r=>({date:r.date,max:r.max,min:r.min,precip:r.rain,sun:r.sun,pop:null,count:r.count||0,ensRange:r.ensRange||null}))}catch(e){console.warn('Randstad modelmix',e)}
-  key+='|randstad:'+regionRows.map(r=>[r.date,r.max,r.min,r.precip,r.sun,JSON.stringify(r.ensRange)].join(':')).join('|');
+  key+='|randstad:'+regionRows.map(r=>[r.date,r.max,r.min,r.precip,r.sun,rwRandstad.kans(r.date),rwRandstad.onweer(r.date),JSON.stringify(r.ensRange)].join(':')).join('|');
   if(key===prevKey)return;prevKey=key;
   var title=document.getElementById('rv89Title');if(title)title.textContent='📈 Modelmix in beeld · '+rows.length+' dagen';
   var btn=document.getElementById('rv89Days');if(btn)btn.textContent=dayCount===10?'15 dagen tonen':'10 dagen tonen';var btnR=document.getElementById('rwRandDagen');if(btnR)btnR.textContent=dayCount===10?'15 dagen tonen':'10 dagen tonen';
@@ -8032,7 +8064,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   rows.forEach(function(r){
    var d=document.createElement('div');d.className='rv67-day';
    var date=document.createElement('div');date.className='rv67-date';date.textContent=safeDate(r.date);d.appendChild(date);
-   var ico=document.createElement('div');ico.className='rv67-icon';ico.textContent=ricoDayIcon(num(r.precip),num(r.sun),r.date);d.appendChild(ico);
+   var ico=document.createElement('div');ico.className='rv67-icon';ico.textContent=(w=>/❄️|🌨️|⛈️/u.test(w)?w:ricoDayIcon(num(r.precip),num(r.sun),r.date))(forecastIcon(r));d.appendChild(ico);
    var temp=document.createElement('div');temp.className='rv67-temp';var bar=document.createElement('div');bar.className='rv67-tempbar';bar.style.height=Math.max(7,Math.min(82,((num(r.max)-min)/range)*75+7))+'px';
    var tx=document.createElement('span');tx.className='rv67-tx';var wide=ricoRange(r);tx.textContent=Math.round(num(r.max))+'°';if(wide)d.classList.add('rwFarDay');bar.appendChild(tx);temp.appendChild(bar);d.appendChild(temp);
    var tn=document.createElement('div');tn.className='rv67-tn';tn.textContent=num(r.min)===null?'–':Math.round(num(r.min))+'°';tn.setAttribute('aria-label','Minimumtemperatuur');d.appendChild(tn);
@@ -8045,7 +8077,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   var rh=document.getElementById('rv91Randstad'),rg=document.getElementById('rv91RandstadGraph'),rt=document.getElementById('rv91RandstadTitle');
   if(rh&&rg){rh.hidden=false;var status=document.getElementById('rv93RandstadStatus');if(status)status.textContent=regionRows.length?'Randstad-kust, -west en -oost · '+regionRows.length+' dagen beschikbaar':'Randstadgegevens worden geladen uit de landelijke scan. Zijn ze na het verversen nog niet beschikbaar, controleer dan de landelijke scan.';var dl=document.getElementById('rv93RandstadDownload');if(dl){dl.disabled=!regionRows.length;dl.title=regionRows.length?'Download Randstadgrafiek':'Wacht op regionale scangegevens';}if(!regionRows.length){rg.replaceChildren();rg.style.display='none'}else rg.style.display='grid';if(regionRows.length){if(rt)rt.textContent='🏙️ Randstad · modelmix in beeld · '+regionRows.length+' dagen';
    var rmax=Math.max(1,...regionRows.map(r=>Math.max(0,num(r.max)||0))),rmin=Math.min(0,...regionRows.map(r=>num(r.min)||0)),rrange=Math.max(4,rmax-rmin),rrain=Math.max(1,...regionRows.map(r=>Math.max(0,num(r.precip)||0)));
-   var rf=document.createDocumentFragment();regionRows.forEach(function(r){var d=document.createElement('div');d.className='rv67-day';var sun=num(r.sun),rain=num(r.precip),mx=num(r.max),mn=num(r.min);d.innerHTML='<div class="rv67-date"></div><div class="rv67-icon"></div><div class="rv67-temp"><div class="rv67-tempbar"><span class="rv67-tx"></span></div></div><div class="rv67-tn"></div><div class="rv67-rain"><i></i></div><div class="rv67-rainval"></div>';d.querySelector('.rv67-date').textContent=safeDate(r.date);d.querySelector('.rv67-icon').textContent=ricoDayIcon(rain,sun,r.date);d.querySelector('.rv67-tempbar').style.height=Math.max(7,Math.min(82,((mx-rmin)/rrange)*75+7))+'px';var ver=r.ensRange?ricoRange(r):null;if(ver&&ver.none)ver=null;if(ver)d.classList.add('rwFarDay');d.querySelector('.rv67-tx').textContent=mx===null?'–':Math.round(mx)+'°';d.querySelector('.rv67-tn').textContent=mn===null?'–':Math.round(mn)+'°';d.querySelector('.rv67-rain i').style.width=rain===null?'0%':Math.max(0,Math.min(100,rain/rrain*100))+'%';d.querySelector('.rv67-rainval').textContent=rain===null?'– mm':rain.toLocaleString('nl-NL',{maximumFractionDigits:1})+' mm';rf.appendChild(d)});var pos=rg.scrollLeft;rg.replaceChildren(rf);rg.style.gridTemplateColumns='repeat('+regionRows.length+',minmax(66px,1fr))';rg.scrollLeft=pos;
+   var rf=document.createDocumentFragment();regionRows.forEach(function(r){var d=document.createElement('div');d.className='rv67-day';var sun=num(r.sun),rain=num(r.precip),mx=num(r.max),mn=num(r.min);d.innerHTML='<div class="rv67-date"></div><div class="rv67-icon"></div><div class="rv67-temp"><div class="rv67-tempbar"><span class="rv67-tx"></span></div></div><div class="rv67-tn"></div><div class="rv67-rain"><i></i></div><div class="rv67-rainval"></div>';d.querySelector('.rv67-date').textContent=safeDate(r.date);d.querySelector('.rv67-icon').textContent=(i=>/^(🌧️|🌦️)(🌧️|💧)?$/u.test(i)&&rwRandstad.onweer(r.date)>=40?'⛈️':i)(rwWinterIcoon(ricoDayIcon(rain,sun,r.date),rwRandstad.kans(r.date),mx));d.querySelector('.rv67-tempbar').style.height=Math.max(7,Math.min(82,((mx-rmin)/rrange)*75+7))+'px';var ver=r.ensRange?ricoRange(r):null;if(ver&&ver.none)ver=null;if(ver)d.classList.add('rwFarDay');d.querySelector('.rv67-tx').textContent=mx===null?'–':Math.round(mx)+'°';d.querySelector('.rv67-tn').textContent=mn===null?'–':Math.round(mn)+'°';d.querySelector('.rv67-rain i').style.width=rain===null?'0%':Math.max(0,Math.min(100,rain/rrain*100))+'%';d.querySelector('.rv67-rainval').textContent=rain===null?'– mm':rain.toLocaleString('nl-NL',{maximumFractionDigits:1})+' mm';rf.appendChild(d)});var pos=rg.scrollLeft;rg.replaceChildren(rf);rg.style.gridTemplateColumns='repeat('+regionRows.length+',minmax(66px,1fr))';rg.scrollLeft=pos;
   }}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
@@ -8991,7 +9023,7 @@ html.ricoWidgetMode #ricoLiveShell .ricoLiveFooter{font-size:10px!important;line
   const d=model.byDate.get(date);const r=model.rows.get(date);
   const ok=!!d&&!!r&&r.regions>=2&&Number.isFinite(r.max)&&Number.isFinite(r.min)&&d.coverage>=0.35;
   if(!ok)return `<div class="ricoRSDay" data-rs-date="${date}"><div class="ricoRSUnavailable"><b>${dateLabel(date,i)}</b><p>Regionale modelmix nog niet volledig beschikbaar.</p></div></div>`;
-  const wx=typeof ricoRandstadWeatherView==='function'?ricoRandstadWeatherView(r.rain,r.sun,date):{icon:'🌤️',label:'weerbeeld',type:'unknown'};
+  const wx=typeof ricoRandstadWeatherView==='function'?ricoRandstadWeatherView(r.rain,r.sun,date,r.max):{icon:'🌤️',label:'weerbeeld',type:'unknown'};
   const wind=Number.isFinite(r.wind)?`${Number.isFinite(r.dir)?nsDir(r.dir)+' ':''}${bft(r.wind)}`:'—';
   const indicative=i>=10;
   return `<details class="ricoRSDay" data-rs-date="${date}" data-rs-type="${wx.type}"><summary><span class="ricoRSDate">${dateLabel(date,i)}</span><span class="ricoRSIcon" aria-hidden="true">${wx.icon}</span><span class="ricoRSWx">${wx.label}</span><span class="ricoRSTemps"><strong>${fmt(Math.round(r.max),'°')}</strong><small>${fmt(Math.round(r.min),'°')}</small></span><span class="ricoRSStats">☀ ${fmt(r.sun,' u')} · ☔ ${fmt(r.rain,' mm',1)}<br>💨 ${wind}</span>${indicative?'<span class="ricoRSBadge">Indicatief</span>':''}</summary>${dayDetails(date,d)}</details>`;
@@ -9008,7 +9040,7 @@ html.ricoWidgetMode #ricoLiveShell .ricoLiveFooter{font-size:10px!important;line
   const tx=rows.map(r=>r.max).filter(Number.isFinite);const min=tx.length?Math.min(...tx):null,max=tx.length?Math.max(...tx):null;
   const wet=rows.filter(r=>Number.isFinite(r.rain)&&r.rain>=0.25).length;
   $id('ricoRSStatus').textContent=`${usable.length} van ${range} dagen beschikbaar${model.scan.fromCache?' · cache':''}`;
-  const describe=r=>{const w=typeof ricoRandstadWeatherView==='function'?ricoRandstadWeatherView(r.rain,r.sun,r.date):null;const k=String(w?.type||'').toLowerCase();if(Number.isFinite(r.rain)&&r.rain>=3)return 'regenachtig';if(Number.isFinite(r.rain)&&r.rain>=0.5)return 'wisselvallig met buien';if(/sun|zon|clear/.test(k)||Number.isFinite(r.sun)&&r.sun>=5)return 'vrij zonnig';if(/cloud|bewolk/.test(k))return 'overwegend bewolkt';return 'meestal droog';};
+  const describe=r=>{const w=typeof ricoRandstadWeatherView==='function'?ricoRandstadWeatherView(r.rain,r.sun,r.date,r.max):null;if(w?.type==='nattesneeuw')return 'wisselvallig met regen of natte sneeuw';if(w?.type==='sneeuw')return 'winters met sneeuw';if(w?.type==='onweer')return 'wisselvallig met kans op onweer';const k=String(w?.type||'').toLowerCase();if(Number.isFinite(r.rain)&&r.rain>=3)return 'regenachtig';if(Number.isFinite(r.rain)&&r.rain>=0.5)return 'wisselvallig met buien';if(/sun|zon|clear/.test(k)||Number.isFinite(r.sun)&&r.sun>=5)return 'vrij zonnig';if(/cloud|bewolk/.test(k))return 'overwegend bewolkt';return 'meestal droog';};
   const period=(from,to)=>{const part=dates.slice(from,to).map(d=>model.rows.get(d)).filter(r=>r&&Number.isFinite(r.max)&&Number.isFinite(r.min));if(!part.length)return '';const rain=part.filter(r=>Number.isFinite(r.rain)&&r.rain>=0.5).length;const hi=Math.round(Math.max(...part.map(r=>r.max))),lo=Math.round(Math.min(...part.map(r=>r.max)));const mood=rain>=Math.ceil(part.length/2)?'geregeld neerslag':rain?'af en toe neerslag':'overwegend droog';return `${mood}, maxima ${lo}${lo===hi?'':'–'+hi}°`;};
   const first=dates[0]&&model.rows.get(dates[0]);const second=dates[1]&&model.rows.get(dates[1]);
   const firstLabel=model.first===nlToday()?'Vandaag':'Morgen';const secondLabel=firstLabel==='Vandaag'?'Morgen':'Overmorgen';
