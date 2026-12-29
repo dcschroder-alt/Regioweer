@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v116</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v117</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -7730,7 +7730,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
    }
    const begin=plus(b,18)>heel?plus(b,18):heel,kern=[...Array(9)].map((_,i)=>plus(b,24+i)).filter(t=>t>=begin).map(t=>[t,uur(t)]);if(!delen.length||!kern.length||kern.some(([,u])=>!u))return null;
    const laag=kern.reduce((a,c)=>Math.round(c[1].t*10)<Math.round(a[1].t*10)?c:a),lo=laag[1].t,g=Math.round(lo),av=uur(plus(b,21)>begin?plus(b,21):begin)||laag[1];
-   const koel=av.t-lo<1&&g>0?`Het koelt vannacht nauwelijks af, tot rond ${g}°.`:`Het koudst is het rond ${uurVan(laag[0])} uur, ongeveer ${g}°.`;
+   const n3=plus(b,27)>=begin?uur(plus(b,27)):null,koel=n3&&g>0&&av.t<=lo&&n3.t-av.t>=1?`Het koelt vannacht niet af. Het wordt juist iets zachter, rond ${Math.round(n3.t)}°.`:av.t-lo<1&&g>0?`Het koelt vannacht nauwelijks af, tot rond ${g}°.`:`Het koudst is het rond ${uurVan(laag[0])} uur, ongeveer ${g}°.`;
    const [advies,zinnen]=krabben(b),m=Number(d.slice(5,7)),zomer=m>=5&&m<=9&&(!advies||advies==='nee');
    const regel=zomer?'😴 '+slapen((uur(plus(b,23))||laag[1]).t,lo):({ja:`🧊 Krabben? Ja, reken ${h<9?'vanochtend':'morgenochtend'} op een bevroren autoruit.`,misschien:'🧊 Krabben? Misschien, de autoruit kan net bevriezen.',nee:'🚗 Krabben? Nee, dat is niet nodig.'}[advies]||'');
    const v=kansen?.vorst?.[dplus(d,1)];if(advies&&!zomer&&num(v)&&v>=10&&v<90)zinnen.unshift(`De kans op vorst is ongeveer ${Math.min(95,5*Math.round(v/5))}%.`);
@@ -7746,6 +7746,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
     for(let h=16;h<32;h++){const t=plus(b,h);if(t<plus(nu,-1)||zon(t)>-10||zon(plus(t,1))>-10)continue;const u=uur(t),v=uur(plus(t,1));if(!u||!num(u.wolk)){vak=[];break}vak.push([h,(!v||!num(v.kans)||v.kans<40)&&!mistig(u)?u.wolk:100])}
     if(vak.length<2)continue;
     for(const [soort,grens] of [['goed',25],['redelijk',50]]){for(let a=0;a<vak.length;a++)for(let z=a+2;z<=vak.length;z++)if(vak.slice(a,z).every(x=>x[1]<=grens)&&(!best||z-a>best[1]-best[0]))best=[a,z,soort];if(best)break}
+    if(best&&best[2]==='goed'&&best[1]-best[0]<3)best[2]='redelijk';
     const [k,w]=fase(d),r={d,k,w,soort:best?best[2]:'slecht'};
     if(best){r.van=vak[best[0]][0];r.tot=vak[best[1]-1][0]+1;r.licht=k>.4&&vak.slice(best[0],best[1]).filter(([h])=>maanhoogte(plus(b,h).slice(0,13)+':30')>3).length>(best[1]-best[0])/2;if(r.licht&&k>.75)r.soort='redelijk'}
     uit.push(r);
