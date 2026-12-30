@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v126</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v127</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -1507,6 +1507,8 @@ function precipitationPhase(r){
  const mixed=codes.filter(c=>c===68||c===69).length;
  const wet=Number.isFinite(r?.precip)&&r.precip>=0.1;
  if(!wet)return '';
+ // Bij 6,5 graden of meer zijn het buien met hooguit korrelhagel.
+ if(Number.isFinite(r.max)&&r.max>=6.5)return 'regen';
  // Sneeuw is pas het hoofdscenario bij een meerderheid van de modellen.
  if(snow!==null?snow>50:solid>=2)return 'sneeuw of natte sneeuw';
  if(snow!==null?snow>=20:(solid>0||mixed>0))return 'regen of natte sneeuw mogelijk';
@@ -5639,7 +5641,7 @@ function ricoDayIcon(rain,sun,date,lat=52.1,lon=5.1,snow=0){
  const sky=ricoDailySky(sun,date,lat,lon);
  if(Number.isFinite(snow)&&snow>=.5)return sky&&!['cloud','mostly_cloudy'].includes(sky.type)?'🌦️❄️':'🌨️';
  if(Number.isFinite(snow)&&snow>=.1&&rain>=.3)return '🌧️❄️';
- if(Number.isFinite(rain)&&rain>=5)return rain>=10?'🌧️🌧️':'🌧️';
+ if(Number.isFinite(rain)&&rain>=5)return (Number(sun)||0)/Math.max(1,ricoDaylightHours(date,lat)||12)>=.4?'🌦️':rain>=10?'🌧️🌧️':'🌧️';
  if(Number.isFinite(rain)&&rain>=.3)return (sky&&sky.type!=='cloud'?'🌦️':'🌧️')+(rain<1?'💧':'');
  return sky?.icon||'⛅';
 }
@@ -5687,7 +5689,7 @@ function ricoDrawMapMarkers(){
  for(const x of chosen){
   const n=x.point.n,{w,h}=geo.get(x);shown++;
   const v=ricoVal(x),s=ricoLayerStyle(key,v),dir=Number.isFinite(x.dir)?x.dir:null;
-  const pre=key==='sky'?`<i>${ricoDayIcon(x.rain,x.sun,ricoMapDate,x.point.lat,x.point.lon,x.snow)}</i>`:key==='wind'&&dir!==null?`<i class="rmArrow" style="transform:rotate(${Math.round(dir+180)}deg)">↑</i>`:'';
+  const pre=key==='sky'?`<i>${ricoDayIcon(x.rain,x.sun,ricoMapDate,x.point.lat,x.point.lon,x.tx>=6.5?0:x.snow)}</i>`:key==='wind'&&dir!==null?`<i class="rmArrow" style="transform:rotate(${Math.round(dir+180)}deg)">↑</i>`:'';
   const html=`<div class="rmPin${n===ricoMapPlace?' rmPicked':''}"><span class="rmVal" style="background:${s.color};color:${ricoInk(s.color)}">${pre}${s.label}</span>${names?`<span class="rmName">${ricoEsc(n)}</span>`:''}</div>`;
   const m=L.marker([x.point.lat,x.point.lon],{icon:L.divIcon({className:'rmIcon',html,iconSize:[w,h],iconAnchor:[w/2,15]}),keyboard:true,title:`${n}: ${ricoPointText(key,v)}`,alt:`${n}: ${ricoPointText(key,v)}`,zIndexOffset:n===ricoMapPlace?1000:0});
   m.on('click',()=>{ricoMapPlace=ricoMapPlace===n?'':n;ricoDrawMapMarkers();ricoMapSide()}).addTo(ricoLeafletLayer);
@@ -5710,7 +5712,7 @@ function ricoMapSide(){
  else{
   const field=key==='sky'?'tx':key,mv=(cur.modelVals||[]).map(m=>m[field]).filter(Number.isFinite),lo=Math.min(...mv),hi=Math.max(...mv);
   html+=`<section class="rmPlace"><div class="rmPlaceHead"><h4>${ricoEsc(ricoMapPlace)}</h4><button type="button" id="rmClose" aria-label="Sluit ${ricoEsc(ricoMapPlace)}">✕</button></div><p>${ricoLayerLabels[field]}: <b>${ricoPointText(key,ricoVal(cur))}</b>${mv.length>1&&ricoPointText(field,lo)!==ricoPointText(field,hi)?`; de ${mv.length} modellen geven ${ricoPointText(field,lo)} tot ${ricoPointText(field,hi)}`:mv.length===1?'; één model':`; ${mv.length} modellen zijn het eens`}.</p><div class="rmRows">`;
-  for(const d of days){const p=ricoDayPts(d).find(x=>x.point?.n===ricoMapPlace);if(!p||!Number.isFinite(p.tx))continue;html+=`<button type="button" data-rmday="${d.date}" class="${d.date===ricoMapDate?'on':''}"><span>${dayShort(d.date)}</span><i>${ricoDayIcon(p.rain,p.sun,d.date,p.point.lat,p.point.lon,p.snow)}</i><b>${Math.round(p.tx)}°<em>${Number.isFinite(p.tn)?Math.round(p.tn)+'°':''}</em></b><span>${ricoPointText('rain',p.rain)}</span><span>${ricoPointText('wind',p.wind)}</span></button>`}
+  for(const d of days){const p=ricoDayPts(d).find(x=>x.point?.n===ricoMapPlace);if(!p||!Number.isFinite(p.tx))continue;html+=`<button type="button" data-rmday="${d.date}" class="${d.date===ricoMapDate?'on':''}"><span>${dayShort(d.date)}</span><i>${ricoDayIcon(p.rain,p.sun,d.date,p.point.lat,p.point.lon,p.tx>=6.5?0:p.snow)}</i><b>${Math.round(p.tx)}°<em>${Number.isFinite(p.tn)?Math.round(p.tn)+'°':''}</em></b><span>${ricoPointText('rain',p.rain)}</span><span>${ricoPointText('wind',p.wind)}</span></button>`}
   html+=`</div><button type="button" class="primary" id="rmUse">Volledige verwachting voor ${ricoEsc(ricoMapPlace)}</button></section>`;
  }
  side.innerHTML=html;
@@ -5888,7 +5890,7 @@ function ricoAtlasDailyWeather(p,date,hourly){
  if(snow!==null&&snow>=.2&&Number.isFinite(p.tx)&&p.tx<6)return {symbol:p.tx>=3?'🌧️❄️':ratio!==null&&ratio>=.3?'🌦️❄️':'🌨️',ratio,source:'dagmodelmix',conflict};
  if(rain!==null&&rain>=.3&&Number.isFinite(p.onweer)&&p.onweer>=40)return {symbol:'⛈️',ratio,source:'dagmodelmix',conflict};
  if(rain!==null&&rain>=7)return {symbol:rain>=10?'🌧️🌧️':'🌧️',ratio,source:'dagmodelmix',conflict};
- if(rain!==null&&rain>=1)return {symbol:ratio!==null&&ratio>=.55?'🌦️':'🌧️',ratio,source:'dagmodelmix',conflict};
+ if(rain!==null&&rain>=1)return {symbol:ratio!==null&&ratio>=.4?'🌦️':'🌧️',ratio,source:'dagmodelmix',conflict};
  if(sky)return {symbol:sky.icon,ratio,source:'dagmodelmix · '+sky.label,conflict};
  // Geen dagzonuren: uurbewolking is alleen een expliciete fallback.
  if(hourly){
@@ -7888,7 +7890,8 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   if(typeof lastRows==='undefined'||!lastRows?.length)return;
   const plek=mixLocationId(),extra=await haal(plek);if(plek!==mixLocationId())return;geefReserve(plek);
   const lat=Number($('lat').value),lon=Number($('lon').value),kansen=await kansenVan(plek);if(plek!==mixLocationId())return;
-  const N=maak(window.rwUren.uren(),extra,kansen,lat,lon),nu=lokaal(Date.now()),v=N.vannacht(nu),p=paneel();try{window.rwSneeuw?.toon(N,kansen,nu)}catch(e){console.warn('Sneeuw',e)}laatste={plek,N};kaarten();
+  const nu=lokaal(Date.now());let k2=kansen;try{k2=window.rwSneeuw?.zuiver(maak(window.rwUren.uren(),extra,kansen,lat,lon),kansen,nu)||kansen}catch(e){console.warn('Hagel',e)}
+  const N=maak(window.rwUren.uren(),extra,k2,lat,lon),v=N.vannacht(nu),p=paneel();try{window.rwSneeuw?.toon(N,kansen,nu)}catch(e){console.warn('Sneeuw',e)}laatste={plek,N};kaarten();
   if(!v){p.hidden=true;return}
   const ms=N.middernacht(v.d),st=extra?N.sterren(nu):[],zw=st.length>2?N.zwerm(nu,st):'',open=p.querySelector('details')?.open;
   const html=`<h2>🌙 Vannacht · ${($('place')?.value||'').split(',')[0]}</h2><div class="rwNachtRij">${v.delen.map(x=>`<div><b>${x.naam}</b><small>rond ${x.om} uur</small>${rwSym(x.maan?x.sym:x.sym.replace(/^🌙/u,'✨'),false,'rwSym',ms)}<b class="t${x.t<0?' kou':''}">${Math.round(x.t)}°</b></div>`).join('')}</div><p>🌡️ ${[v.koel,...v.zinnen].join(' ')}</p>${v.regel?`<p>${v.regel}</p>`:''}<p>🌙 ${N.maanzin(v.d)}</p>`
@@ -7957,11 +7960,22 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   const top=Math.max(...uren.map(x=>x[1])),vak=uren.filter(x=>x[1]>=.35*top).map(x=>x[0]);
   return [cm,uren.reduce((a,x)=>a+x[1]*x[2],0)/cm,vak[0],vak.at(-1)+1];
  }
+ // De pluimen tellen korrelhagel ook als sneeuw. Te zacht voor vlokken: laagste natteboltemperatuur in de natte uren.
+ function teWarm(N,d,tmax,nu){
+  const b=d+'T00:00',grens=plus(nu,-1),natte=[];
+  for(let h=0;h<24;h++){const t=plus(b,h);if(t<grens)continue;const u=N.uur(t);if(!u||!num(u.dauw))continue;if(num(u.code)&&u.code>=51||num(u.mm)&&u.mm>=.1)natte.push(u.t-(u.t-u.dauw)/3)}
+  return natte.length>=3?Math.min(...natte)>=(tmax>=7?1.5:3):tmax>=6.5;
+ }
+ function zuiver(N,kansen,nu){
+  if(!kansen?.sneeuw)return kansen;const k={...kansen.sneeuw};
+  for(const r of lastRows||[])if(k[r.date]>=20&&r.date>=nu.slice(0,10)&&teWarm(N,r.date,r.max,nu))k[r.date]=0;
+  return {...kansen,sneeuw:k};
+ }
  function sneeuw(N,kansen,rijen,nu){
   const uit=[],van0=nu.slice(0,10);
   for(const r of rijen){
    const ver=Math.round((Date.parse(r.date)-Date.parse(van0))/864e5),kans=kansen?.sneeuw?.[r.date];
-   if(ver<0||ver>5||!num(kans)||kans<40||!(r.rain>=.3))continue;
+   if(ver<0||ver>5||!num(kans)||kans<40||!(r.rain>=.3)||teWarm(N,r.date,r.max,nu))continue;
    const c=cijfers(N,r.date,nu);if(!c)continue;const [cm,t,van,tot]=c;
    const wanneer=t===null||tot-van>10?'':`, vooral tussen ${van} en ${tot} uur`,soort=t===null||cm<.5||t>1.2?'nee':t<=.3?'ja':'even';
    const zin=soort==='ja'?`Dan kan er ${cm<1?'een dun laagje':`ongeveer ${Math.max(1,Math.round(.7*cm))} tot ${Math.max(2,Math.round(1.3*cm))} cm`} blijven liggen.`:soort==='even'?"Het kan even wit worden, vooral op gras en auto's, maar het smelt snel.":'Dat blijft niet liggen.';
@@ -7974,7 +7988,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
  const regels=l=>{if(l.length>1&&l.every(r=>r.soort==='nee')){const d=l.map(r=>`${dag(r.d)} ${r.kans}%`);return [`Kans op natte sneeuw: ${d.slice(0,-1).join(', ')} en ${d.at(-1)}. Die smelt meteen weg.`]}return l.map(regel).map(t=>t[0].toUpperCase()+t.slice(1))};
  let vorig='';
  function toon(N,kansen,nu){
-  let p=document.getElementById('rwSneeuwPanel');const l=sneeuw(N,kansen,(lastRows||[]).map(r=>({date:r.date,rain:r.precip})),nu);
+  let p=document.getElementById('rwSneeuwPanel');const l=sneeuw(N,kansen,(lastRows||[]).map(r=>({date:r.date,rain:r.precip,max:r.max})),nu);
   if(!l.length){if(p&&!p.hidden)p.hidden=true;vorig='';return}
   if(!p){p=document.createElement('section');p.id='rwSneeuwPanel';p.className='panel';document.getElementById('results').before(p)}
   const html=`<h2>❄️ Blijft de sneeuw liggen? ${kop(l)}</h2>`+regels(l).map(t=>{return `<p><b>${t.slice(0,t.indexOf(':')+1)}</b>${t.slice(t.indexOf(':')+1)}</p>`}).join('');
@@ -8028,7 +8042,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   setTimeout(alles,1500);setTimeout(alles,8000);setInterval(alles,6e4);document.addEventListener('visibilitychange',alles);
   const n=document.getElementById('nowUpdated');if(n)new MutationObserver(alles).observe(n,{childList:true});
  }
- window.rwSneeuw={toon,sneeuw,kop,regel,regels,zon,kwBeeld};
+ window.rwSneeuw={zuiver,toon,sneeuw,kop,regel,regels,zon,kwBeeld};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
@@ -8065,7 +8079,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
  }
  function regels(t,max){const uit=[];let r='';for(const w of t.split(' ')){if((r+' '+w).trim().length>max){uit.push(r);r=w}else r=(r+' '+w).trim()}uit.push(r);return uit.slice(0,2)}
  const kader=(k,b)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${document.querySelector('#rwSymVerloop defs')?.innerHTML||''}<linearGradient id="dl" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${k[0]}"/><stop offset=".62" stop-color="${k[1]}"/><stop offset="1" stop-color="${k[2]}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#dl)"/>${b}</svg>`;
- const voet=()=>`<rect x="0" y="${H-92}" width="${W}" height="92" fill="#0b2138" fill-opacity=".42"/>`+tx(64,H-35,'Ricoweer',34,800)+tx(W-64,H-35,`gemaakt om ${new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Amsterdam'})}`,28,400,'#e6eff7','end');
+ const voet=()=>`<rect x="0" y="${H-92}" width="${W}" height="92" fill="#0b2138" fill-opacity=".42"/>`+tx(W/2,H-34,'regioweer.wordpress.com',36,700,'#ffffff','middle');
  const nat=r=>num(r.precip)&&(r.precip>=.3||r.pop>=30);
  let gebied='plaats';const rand=()=>gebied==='randstad',titel=()=>rand()?'Randstad':plaats(),punt=()=>rand()?[52.1,4.75]:[Number($('lat').value),Number($('lon').value)];
  const NAAM={nattesneeuw:'Regen of natte sneeuw',onweer:'Kans op onweer'};
@@ -8111,7 +8125,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
    if(b.dataset.s){soort=b.dataset.s;return ververs()}
    if(b.dataset.a==='dicht')return d.close();
    if(!bestand)return meld('Het plaatje wordt nog gemaakt.');
-   if(b.dataset.a==='deel'&&navigator.canShare?.({files:[bestand]})){try{await navigator.share({files:[bestand]})}catch(x){if(x.name!=='AbortError')meld('Delen lukte niet. Probeer Opslaan.')}return}
+   if(b.dataset.a==='deel'&&navigator.canShare?.({files:[bestand]})){try{const d={files:[bestand],text:'https://regioweer.wordpress.com'};await navigator.share(navigator.canShare(d)?d:{files:[bestand]})}catch(x){if(x.name!=='AbortError')meld('Delen lukte niet. Probeer Opslaan.')}return}
    const a=document.createElement('a');a.href=adres;a.download=bestand.name;a.click();meld(b.dataset.a==='deel'?'Delen kan hier niet, daarom is het plaatje opgeslagen.':'Het plaatje is opgeslagen.');
   });
   return d;
