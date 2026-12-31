@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v130</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v131</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -3574,12 +3574,22 @@ function rwWinterIcoon(basis,kans,max){
 }
 // Sneeuwkans voor de Randstad: de cijfers van de eigen site, anders de landelijke scan.
 const rwRandstad=(()=>{
- const KEY='rw-randstad-sneeuw-v1';let o=null,bezig=false,laatst=0;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
- async function haal(){
-  if(bezig||navigator.onLine===false||!/github\.io$|^app\.test$/.test(location.hostname)||Date.now()-laatst<6e5||o&&Date.now()-o.at<36e5)return;bezig=true;laatst=Date.now();
-  try{const r=await fetch('/ricoweer-kaarten/weerbericht.json',{cache:'no-cache'}),m=await r.json(),k=m?.kansen?.sneeuw;if(r.ok&&k){o={at:Date.now(),van:Date.parse(m.publishedAt),k};try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}document.dispatchEvent(new Event('rw:randsneeuw'))}}catch(e){console.warn('Sneeuwkans Randstad',e.message)}finally{bezig=false}
+ const KEY='rw-randstad-site-v2';let o=null,bezig=false,laatst=0;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ // Zelfde menging als gelijk() in cijfers.py van de site.
+ function mengsel(m){
+  const d=(m.days||[]).filter(r=>r?.date&&Number.isFinite(r.max)&&Number.isFinite(r.min)),e=Object.fromEntries((m.ensembleDays||[]).filter(r=>r?.sources).map(r=>[r.date,r])),uit={};
+  for(const r of d){const n={max:r.max,min:r.min,rain:r.rain,sun:r.sun},v=Math.round((Date.parse(r.date)-Date.parse(d[0].date))/864e5);
+   if(v>=2)for(const [a,b] of [['max','tx'],['min','tn'],['rain','rain'],['sun','sun']]){const q=e[r.date]?.[b];if(Array.isArray(q)&&q.length===3&&q.every(Number.isFinite)&&q[0]<=q[1]&&q[1]<=q[2])n[a]=v>=5?q[1]:(r[a]+q[1])/2}
+   n.min=Math.min(n.min,n.max);uit[r.date]=n}
+  return uit;
  }
- return {haal,kans:date=>{
+ // De bouwer van de site opent de app ook; die moet zijn eigen uitkomst niet terugkrijgen.
+ const bouwer=navigator.webdriver&&/github\.io$/.test(location.hostname);
+ async function haal(){
+  if(bezig||navigator.onLine===false||!/github\.io$|^app\.test$/.test(location.hostname)||Date.now()-laatst<6e5||o&&Date.now()-o.at<12e5)return;bezig=true;laatst=Date.now();
+  try{const r=await fetch('/ricoweer-kaarten/weerbericht.json',{cache:'no-cache'}),m=await r.json(),k=m?.kansen?.sneeuw;if(r.ok&&k){o={at:Date.now(),van:Date.parse(m.publishedAt),k,b:mengsel(m)};try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}document.dispatchEvent(new Event('rw:randsneeuw'))}}catch(e){console.warn('Sneeuwkans Randstad',e.message)}finally{bezig=false}
+ }
+ return {haal,mengsel,cijfers:r=>{haal();const n=!bouwer&&o?.b&&Date.now()-o.van<12*36e5&&r&&o.b[r.date];if(!n)return r;const x={...r};for(const a of ['max','min','rain','sun'])if(Number.isFinite(n[a]))x[a]=n[a];return x},kans:date=>{
   haal();if(o&&Date.now()-o.van<24*36e5&&Number.isFinite(o.k[date]))return o.k[date];
   const d=ricoRandstadSharedDays().find(x=>x?.date===date),v=(d?.pts||[]).filter(p=>/^Randstad/.test(p?.point?.r||'')).map(p=>p.snow).filter(Number.isFinite);
   return v.length?(nsMedian(v)>=.2?60:0):null},
@@ -3679,7 +3689,7 @@ function ricoRandstadSharedRows(start,limit=15){
   }).filter(r=>Number.isFinite(r.tx)&&Number.isFinite(r.tn));
   if(!vals.length)return null;
   return {date:d.date,max:nsMedian(vals.map(r=>r.tx)),min:nsMedian(vals.map(r=>r.tn)),sun:nsMedian(vals.map(r=>r.sun)),rain:nsMedian(vals.map(r=>r.rain)),regions:vals.length,source:'landelijke scan · Randstadpunten'};
- }).filter(Boolean);
+ }).filter(Boolean).map(rwRandstad.cijfers);
 }
 async function drawRandstadCardsPng(options={}){
  // De landelijke scan wordt onafhankelijk geladen. Gebruik direct de beschikbare
@@ -8142,6 +8152,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   const b=document.createElement('button');b.id='rwDeelKnop';b.type='button';b.textContent='📤 Delen';b.addEventListener('click',()=>open('plaats'));k.append(b);
  }
  function open(q){gebied=q;if(!dagen().length)return;if(rand()&&soort==='vandaag')soort='zeven';if(!rand()&&soort==='grafiek')soort='vandaag';const d=venster();d.querySelector('img').removeAttribute('src');if(!d.open)d.showModal();ververs()}
+ document.addEventListener('rw:randsneeuw',()=>{if(rand()&&soort!=='grafiek'&&document.getElementById('rwDeel')?.open)ververs()});
  window.rwDeel={open};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,400));else setTimeout(start,400);
 })();
