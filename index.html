@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v134</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v135</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -1020,7 +1020,7 @@ function withSlot(work){return new Promise((resolve,reject)=>{queue.push({work,r
        const concurrentLimit=response.status===429&&/too many concurrent requests/i.test(reason);
        log({at:Date.now(),endpoint:nameOf(url),status:response.status,reason,limited,concurrentLimit,ms:Date.now()-started});
        if(response.ok){delete coolDown[url];ricoApiRecovered();await store(url,response);return response}
-       if(response.status===503||response.status===429){coolDown[url]=Date.now()+Math.min(20*60000,5*60000);try{sessionStorage.setItem(COOLDOWN_KEY,JSON.stringify(coolDown))}catch(e){}}
+       if(response.status===503||response.status===429){coolDown[url]=Date.now()+(/minutely/i.test(reason)?65000:5*60000);try{sessionStorage.setItem(COOLDOWN_KEY,JSON.stringify(coolDown))}catch(e){}}
        if(response.status===400&&/invalid value|invalid string value|cannot initialize multidomains/i.test(reason))invalidUntil.set(url,Date.now()+6*3600000);
        if(response.status===400&&/no data is available for this location/i.test(reason))rememberNegative(url,6*3600000);
        if(response.status===400&&/requested model run is not available/i.test(reason))rememberNegative(url,/single-runs-api/.test(url)?9*60000:2*3600000);
@@ -7536,7 +7536,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   return uit;
  }
  let termijn=5,laatste=null,bezig='';
- const lees=()=>{try{return JSON.parse(localStorage.getItem(SLEUTEL)||'{}')||{}}catch(e){return {}}};
+ // Alles staat ook in het geheugen: is de opslag van de telefoon vol, dan werkt het gewoon door.
+ const geheugen={};
+ const lees=()=>{let o={};try{o=JSON.parse(localStorage.getItem(SLEUTEL)||'{}')||{}}catch(e){}for(const k in geheugen)if(!o[k]||geheugen[k].at>=o[k].at)o[k]=geheugen[k];return o};
+ const bewaar=(plek,D)=>{geheugen[plek]=D;const a=lees();for(const k of Object.keys(a).sort((x,y)=>a[y].at-a[x].at).slice(3)){delete a[k];delete geheugen[k]}try{for(const k of ['rw-pluim-v1','rw-pluim-v2'])localStorage.removeItem(k);localStorage.setItem(SLEUTEL,JSON.stringify(a))}catch(e){console.warn('Pluim niet opgeslagen',e.name)}};
+ const meld=()=>document.dispatchEvent(new Event('rw:pluim'));
+ // Nog bruikbaar? Zonder de extra modellen na een half uur opnieuw proberen.
+ const vers=(o,uren)=>!!o&&o.start===forecastStartDate()&&o.lt!==undefined&&Date.now()-o.at<(o.vol?uren:.5)*36e5;
+ let pogingen=0,klokP=0,misPlek='';
  function toon(D,plaats){
   laatste=[D,plaats];const p=document.getElementById('rwPluim');if(!p)return;let g=D.dagen.slice(0,termijn);
   while(g.length>5&&!['tx','rain','gust','sun'].some(k=>D[k][g.at(-1)]))g=g.slice(0,-1);
@@ -7546,20 +7553,27 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  async function laad(){
   const plek=mixLocationId(),plaats=($('place')?.value||'').split(',')[0]||'Gekozen plaats',start=forecastStartDate(),oud=lees()[plek],p=document.querySelector('#rwPluim .pUit');
-  if(oud&&oud.start===start&&oud.lt!==undefined&&Date.now()-oud.at<3*36e5)return toon(oud,plaats);
+  if(vers(oud,3))return toon(oud,plaats);
+  if(misPlek!==plek){clearTimeout(klokP);klokP=0;pogingen=0;misPlek=''}else if(klokP)return; // er staat al een nieuwe poging klaar
   if(bezig===plek)return;bezig=plek;if(!oud||oud.start!==start)p.innerHTML='<div class="pOnder">Pluimen ophalen…</div>';else toon(oud,plaats);
   const la=$('lat').value,lo=$('lon').value,basis='temperature_2m,precipitation,snowfall,sunshine_duration,wind_speed_10m,wind_gusts_10m';
-  const haal=async(m,v)=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);try{const r=await fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${la}&longitude=${lo}&hourly=${v}&daily=daylight_duration&models=${m}&timezone=Europe%2FAmsterdam&forecast_days=16&wind_speed_unit=kmh`,{signal:ctl.signal});const j=await r.json();if(!r.ok||j.error){if(r.status===400&&v!==basis)return haal(m,basis);throw Error(j.reason||'HTTP '+r.status)}const pm=perModel(j);try{pm._leden=window.rwLang?.leden(j,start)}catch(e){console.warn('Leden',e)}return pm}finally{clearTimeout(t)}};
-  // Extra pluimen, alleen voor 'Welke kant kan het op?'. Lukt er een niet, dan gaat het zonder.
-  const extra=[['AIFS','ecmwf_aifs025_ensemble'],['AIGFS','ncep_aigefs025'],['GEM','gem_global_ensemble']].map(async([naam,m])=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);try{const r=await fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${la}&longitude=${lo}&hourly=temperature_2m,precipitation&models=${m}&timezone=Europe%2FAmsterdam&forecast_days=16`,{signal:ctl.signal}),j=await r.json();if(!r.ok||j.error)throw Error(j.reason||'HTTP '+r.status);return [naam,window.rwLang.leden(j,start)]}catch(e){console.warn('Pluim '+naam,e.message);return null}finally{clearTimeout(t)}});
+  const vraag=async(m,v,extra='')=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),90000);try{const r=await fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${la}&longitude=${lo}&hourly=${v}${extra}&models=${m}&timezone=Europe%2FAmsterdam&forecast_days=16&wind_speed_unit=kmh`,{signal:ctl.signal}),j=await r.json();if(!r.ok||j.error)throw Object.assign(Error(j.reason||'HTTP '+r.status),{status:r.status});return j}finally{clearTimeout(t)}};
+  const leden=j=>{try{return window.rwLang.leden(j,start)}catch(e){console.warn('Leden',e);return []}};
+  const haal=async(m,v)=>{let j;try{j=await vraag(m,v,'&daily=daylight_duration')}catch(e){if(e.status===400&&v!==basis)j=await vraag(m,basis,'&daily=daylight_duration');else throw e}const pm=perModel(j);pm._leden=leden(j);return pm};
+  const reken=l=>{const g=l.filter(x=>x[1]?.length>=10);try{return g.length?window.rwLang.reken(g.map(x=>x[1]),start,g.map(x=>x[0])):null}catch(e){console.warn('Lange termijn',e);return null}};
   try{
    const u=await Promise.allSettled(MODELLEN.map(([m])=>haal(m,basis+',snow_depth'))),goed=u.map((x,i)=>x.status==='fulfilled'?[x.value,MODELLEN[i][1]]:null).filter(Boolean);
    if(!goed.length)throw u[0].reason;
-   const D={...samen(goed.map(x=>x[0]),start),bronnen:goed.map(x=>x[1]),at:Date.now(),start},alles=lees();D.lt=null;try{for(const k of ['rw-pluim-v1','rw-pluim-v2'])localStorage.removeItem(k)}catch(e){}try{const l=[...goed.map(x=>[x[1].split(' ')[0],x[0]._leden]),...(await Promise.all(extra))].filter(x=>x?.[1]?.length>=10);if(l.length)D.lt=window.rwLang.reken(l.map(x=>x[1]),start,l.map(x=>x[0]))}catch(e){console.warn('Lange termijn',e)}alles[plek]=D;for(const k of Object.keys(alles).sort((a,b)=>alles[b].at-alles[a].at).slice(3))delete alles[k];
-   try{localStorage.setItem(SLEUTEL,JSON.stringify(alles))}catch(e){}
-   if(plek===mixLocationId())toon(D,plaats);
-  }catch(e){console.warn('Pluimen',e);if(!oud)p.innerHTML='<div class="pOnder">De pluimen zijn nu niet beschikbaar. Probeer het later nog eens.</div>'}finally{bezig=''}
+   const eerst=goed.map(x=>[x[1].split(' ')[0],x[0]._leden]),D={...samen(goed.map(x=>x[0]),start),bronnen:goed.map(x=>x[1]),at:Date.now(),start,lt:reken(eerst),vol:false};
+   pogingen=0;misPlek='';bewaar(plek,D);if(plek===mixLocationId())toon(D,plaats);
+   // De extra pluimen zijn alleen voor 'Welke kant kan het op?' en houden de rest niet op.
+   (async()=>{const erbij=[];for(const [naam,m] of [['AIFS','ecmwf_aifs025_ensemble'],['AIGFS','ncep_aigefs025'],['GEM','gem_global_ensemble']]){if(plek!==mixLocationId())return;try{erbij.push([naam,leden(await vraag(m,'temperature_2m,precipitation'))])}catch(e){console.warn('Pluim '+naam,e.message)}}
+    D.vol=erbij.length===3;D.klaar=true;if(erbij.length)D.lt=reken([...eerst,...erbij])||D.lt;bewaar(plek,D);meld()})();
+  }catch(e){console.warn('Pluimen',e);if(!oud)p.innerHTML='<div class="pOnder">De pluimen zijn nu niet beschikbaar. De app probeert het zo opnieuw.</div>';
+   if(plek===mixLocationId()){misPlek=plek;if(pogingen<4){pogingen++;clearTimeout(klokP);klokP=setTimeout(()=>{klokP=0;laad().then(meld)},pogingen<3?70000:310000)}}
+  }finally{bezig=''}
  }
+
  const doe=f=>{try{f()}catch(e){console.warn('Vormgeving',e)}};
  function start(){
   // Pluimen
@@ -7589,7 +7603,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // GFS: alleen de runs naast elkaar (op verzoek)
   doe(()=>{const p=document.getElementById('gfsPanel');const weg=()=>{const r=p.querySelector('#gfsRuns');if(!r)return false;for(let e=r.nextElementSibling;e;e=e.nextElementSibling)e.hidden=true,e.style.display='none';for(let e=r.previousElementSibling;e&&e.tagName!=='SUMMARY';e=e.previousElementSibling)if(!e.classList.contains('fixedGfs'))e.style.display='none';return true};let n=0;const probeer=()=>{if(!weg()&&n++<20)setTimeout(probeer,500)};probeer();setTimeout(weg,4000)});
  }
- window.rwPluim={perModel,samen,toon,nu:()=>{const o=lees()[mixLocationId()];return o&&Date.now()-o.at<30*36e5?o:null},haal:async()=>{const k=()=>{const o=lees()[mixLocationId()];return o&&o.start===forecastStartDate()?o:null},o=(x=>x?.lt===undefined?null:x)(k());if(o&&Date.now()-o.at<6*36e5)return o;for(let i=0;bezig&&i<40;i++)await new Promise(r=>setTimeout(r,700));await laad();return k()}};
+ window.rwPluim={perModel,samen,toon,nu:()=>{const o=lees()[mixLocationId()];return o&&Date.now()-o.at<30*36e5?o:null},haal:async()=>{const k=()=>{const o=lees()[mixLocationId()];return o&&o.start===forecastStartDate()?o:null},o=k();if(vers(o,6))return o;for(let i=0;bezig&&i<40;i++)await new Promise(r=>setTimeout(r,700));await laad();return k()}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
@@ -7701,7 +7715,7 @@ body:not(.rwAlles) :is(#rv67Forecast,#rwGDubbel,#ricoRandstadOverview,#rwMeteoBo
  let vorig='',getoond='',klok=0;const doe=async f=>{try{await f()}catch(e){console.warn('Wijzer',e)}};
  const alles=async()=>{getoond=vorig=mixLocationId();await doe(oudNieuw);await doe(wijzer)};
  function start(){
-  const plan=ms=>{clearTimeout(klok);klok=setTimeout(alles,ms)};plan(1800);
+  const plan=ms=>{clearTimeout(klok);klok=setTimeout(alles,ms)};plan(1800);document.addEventListener('rw:pluim',()=>plan(100));
   new MutationObserver(()=>{const k=mixLocationId();if(!getoond||k===vorig)return;vorig=k;for(const i of ['rwWijzer','rwOudNieuw']){const p=document.getElementById(i);if(p)p.hidden=true}plan(1500)}).observe(document.getElementById('results'),{childList:true});
   setInterval(()=>{if(document.visibilityState==='visible')alles()},30*60000);
  }
@@ -8279,17 +8293,20 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
    `<h3>Kans op een reeks dagen</h3><div class="lOnder">${dag(L.dagen[0])} tot en met ${dag(L.dagen.at(-1))}</div>${R.map(r=>`<div class="rwWijzerRij"><b>${r.ic} ${r.naam}</b><b>${vijf(r.kans)}</b><div class="balk"><i style="--k:${r.kl};width:${Math.max(4,Math.min(100,r.kans))}%"></i></div>${r.rond&&r.kans>=5?`<small>meeste kans rond ${kdag(r.rond)}</small>`:''}</div>`).join('')||'<p>Geen van de reeksen heeft nu een duidelijke kans.</p>'}${weinig.length&&R.length?`<div class="lOnder" style="margin-top:8px">Kleiner dan 5%: ${weinig.map(r=>r.naam.toLowerCase()).join(', ')}.</div>`:''}`+
    `<details class="rwUitleg"><summary>Uitleg</summary><div class="note">De app verdeelt ${L.aantal} berekeningen van ${rij(L.bronnen)} in groepen die op elkaar lijken, op temperatuur en neerslag vanaf dag zes. Het percentage is het deel van de berekeningen in die groep, geen zekerheid. De groepen lopen in elkaar over en kunnen per run verschuiven. Elk model telt even zwaar. AIFS en AIGFS zijn de AI-pluimen van ECMWF en de Amerikaanse weerdienst, GEM komt uit Canada. Droog bij de mogelijkheden: minder dan 1 mm per dag. Droge reeks: minder dan 0,5 mm per dag. Natte dag: 1 mm of meer.</div></details>`;
  }
- let plekL='',bezig=false;
+ let plekL='',bezig=false,nog=false,vorigH='';
  async function toon(){
-  if(bezig)return;bezig=true;const plek=mixLocationId();
-  try{const D=await window.rwPluim.haal();if(plek!==mixLocationId())return;let p=document.getElementById('rwLang');
-   if(!p){p=document.createElement('section');p.className='panel';p.id='rwLang';p.hidden=true;const na=document.getElementById('rwWijzer'),voor=document.getElementById('ricoRecords');if(na)na.after(p);else if(voor)voor.before(p);else document.querySelector('.wrap').append(p)}
-   if(!D?.lt){if(plekL!==plek)p.hidden=true;return}plekL=plek;const la=Number($('lat').value),lo=Number($('lon').value);
-   const h=html(D.lt,rwPlekNaam()||'Gekozen plaats',la>50.7&&la<53.7&&lo>3.2&&lo<7.3);if(p.dataset.h!==h.length+h.slice(0,900)){p.innerHTML=h;p.dataset.h=h.length+h.slice(0,900)}p.hidden=false;
-  }catch(e){console.warn('Lange termijn',e)}finally{bezig=false}
+  if(bezig){nog=true;return}bezig=true;nog=false;const plek=mixLocationId();
+  let p=document.getElementById('rwLang');
+  if(!p){p=document.createElement('section');p.className='panel';p.id='rwLang';const na=document.getElementById('rwWijzer'),voor=document.getElementById('ricoRecords');if(na)na.after(p);else if(voor)voor.before(p);else document.querySelector('.wrap').append(p)}
+  const kaal=t=>{p.innerHTML=`<h2>🔭 Welke kant kan het op?</h2><p>${t}</p>`;vorigH='';p.hidden=false};
+  if(plekL!==plek)kaal('De pluimen worden opgehaald…');
+  try{const D=await window.rwPluim.haal();if(plek!==mixLocationId())return;
+   if(!D?.lt){if(plekL!==plek)kaal(D?'Er zijn nu te weinig gegevens voor de lange termijn.':'De pluimen zijn nu niet beschikbaar. De app probeert het zo opnieuw.');return}plekL=plek;const la=Number($('lat').value),lo=Number($('lon').value);
+   const h=html(D.lt,rwPlekNaam()||'Gekozen plaats',la>50.7&&la<53.7&&lo>3.2&&lo<7.3)+(D.klaar?'':'<div class="lOnder">AIFS, AIGFS en GEM worden nog opgehaald.</div>');if(h!==vorigH){const open=p.querySelector('details')?.open;p.innerHTML=h;vorigH=h;if(open)p.querySelector('details').open=true}p.hidden=false;
+  }catch(e){console.warn('Lange termijn',e)}finally{bezig=false;if(nog)setTimeout(toon,200)}
  }
- function start(){let klok=0,vorig='';const plan=ms=>{clearTimeout(klok);klok=setTimeout(()=>{vorig=mixLocationId();toon()},ms)};plan(3200);
-  new MutationObserver(()=>{const k=mixLocationId();if(!vorig||k===vorig)return;vorig=k;const p=document.getElementById('rwLang');if(p)p.hidden=true;plan(2600)}).observe(document.getElementById('results'),{childList:true});
+ function start(){let klok=0,vorig='';const plan=ms=>{clearTimeout(klok);klok=setTimeout(()=>{vorig=mixLocationId();toon()},ms)};plan(2200);document.addEventListener('rw:pluim',()=>plan(150));
+  new MutationObserver(()=>{const k=mixLocationId();if(!vorig||k===vorig)return;vorig=k;const p=document.getElementById('rwLang');if(p)p.hidden=true;plekL='';plan(2600)}).observe(document.getElementById('results'),{childList:true});
   setInterval(()=>{if(document.visibilityState==='visible')toon()},30*60000)}
  window.rwLang={leden,reken,html,toon};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
