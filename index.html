@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v135</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v136</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -7455,7 +7455,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* v108: pluimen in dezelfde vorm als pluimen.py op de site, voor de gekozen plaats. */
 (()=>{
  const num=Number.isFinite,B=480,L=40,R=12,KORT=['zo','ma','di','wo','do','vr','za'],LANG=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],MND='januari februari maart april mei juni juli augustus september oktober november december'.split(' ');
- const SLEUTEL='rw-pluim-v3',MODELLEN=[['ecmwf_ifs025_ensemble','ECMWF ENS'],['ncep_gefs_seamless','GFS GEFS']];   // seamless: tot dag 10 fijn, daarna de versie die verder gaat
+ const SLEUTEL='rw-pluim-v4',MODELLEN=[['ecmwf_ifs025_ensemble','ECMWF ENS'],['ncep_gefs_seamless','GFS GEFS']];   // seamless: tot dag 10 fijn, daarna de versie die verder gaat
  const nl=(v,n=0)=>n?v.toFixed(n).replace('.',','):String(Math.floor(v+.5)),dt=d=>new Date(d+'T12:00:00Z'),dagnaam=d=>`${LANG[dt(d).getUTCDay()]} ${dt(d).getUTCDate()} ${MND[dt(d).getUTCMonth()]}`;
  const kw=(a,p)=>{const b=[...a].sort((x,y)=>x-y),h=(b.length-1)*p,l=Math.floor(h);return b[l]+(b[Math.min(l+1,b.length-1)]-b[l])*(h-l)};
  const gem=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
@@ -7539,7 +7539,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  // Alles staat ook in het geheugen: is de opslag van de telefoon vol, dan werkt het gewoon door.
  const geheugen={};
  const lees=()=>{let o={};try{o=JSON.parse(localStorage.getItem(SLEUTEL)||'{}')||{}}catch(e){}for(const k in geheugen)if(!o[k]||geheugen[k].at>=o[k].at)o[k]=geheugen[k];return o};
- const bewaar=(plek,D)=>{geheugen[plek]=D;const a=lees();for(const k of Object.keys(a).sort((x,y)=>a[y].at-a[x].at).slice(3)){delete a[k];delete geheugen[k]}try{for(const k of ['rw-pluim-v1','rw-pluim-v2'])localStorage.removeItem(k);localStorage.setItem(SLEUTEL,JSON.stringify(a))}catch(e){console.warn('Pluim niet opgeslagen',e.name)}};
+ const bewaar=(plek,D)=>{geheugen[plek]=D;const a=lees();for(const k of Object.keys(a).sort((x,y)=>a[y].at-a[x].at).slice(3)){delete a[k];delete geheugen[k]}try{for(const k of ['rw-pluim-v1','rw-pluim-v2','rw-pluim-v3'])localStorage.removeItem(k);localStorage.setItem(SLEUTEL,JSON.stringify(a))}catch(e){console.warn('Pluim niet opgeslagen',e.name)}};
  const meld=()=>document.dispatchEvent(new Event('rw:pluim'));
  // Nog bruikbaar? Zonder de extra modellen na een half uur opnieuw proberen.
  const vers=(o,uren)=>!!o&&o.start===forecastStartDate()&&o.lt!==undefined&&Date.now()-o.at<(o.vol?uren:.5)*36e5;
@@ -8209,29 +8209,37 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
  }
  // modellen: lijst per model van leden; elk model telt even zwaar.
  // Laadt een model nog een nieuwe run, dan is het korter; dan telt alleen het model dat verder komt.
+ // GEM wijkt vaak af en is op deze termijn minder goed: wel laten zien, niet meetellen.
+ const KIJK=['GEM'];
  function reken(modellen,start,namen=[]){
   const dagen=[...Array(15)].map((_,i)=>isoDatePlus(start,i)),reikt=m=>{let e=15;while(e&&m.filter(x=>num(x.tx[e-1])&&num(x.tn[e-1])&&num(x.r[e-1])).length<m.length*.9)e--;return e};
-  const lijst=modellen.map((m,i)=>({m,naam:namen[i]||'',e:reikt(m)})),ver=Math.max(0,...lijst.map(x=>x.e)),mee=lijst.filter(x=>x.e>=ver-2),eind=Math.min(15,...mee.map(x=>x.e));
+  const ieder=modellen.map((m,i)=>({m,naam:namen[i]||'',e:reikt(m)})),gasten=ieder.some(x=>!KIJK.includes(x.naam))?ieder.filter(x=>KIJK.includes(x.naam)):[],lijst=ieder.filter(x=>!gasten.includes(x)),ver=Math.max(0,...lijst.map(x=>x.e)),mee=lijst.filter(x=>x.e>=ver-2),eind=Math.min(15,...mee.map(x=>x.e));
   const alle=mee.flatMap((q,z)=>q.m.map(x=>({...x,z,w:1/q.m.length/mee.length})));if(alle.length<15)return null;
   let M=alle.filter(x=>{for(let i=0;i<eind;i++)if(!num(x.tx[i])||!num(x.tn[i])||!num(x.r[i]))return false;return true});const van=5;
   // Een model dat al in de eerste vier dagen warmer of kouder is dan de rest, heeft een vaste afwijking; die gaat eraf.
   if(mee.length>1){const mid=(z,k)=>wkw(M.filter(x=>x.z===z).map(x=>[gem(x[k].slice(0,4)),1]),.5),scheef=k=>{const a=mee.map((_,z)=>mid(z,k)),b=[...a].filter(num).sort((x,y)=>x-y),m=b.length%2?b[b.length>>1]:(b[b.length/2-1]+b[b.length/2])/2;return a.map(v=>num(v)?Math.max(-2,Math.min(2,v-m)):0)},sx=scheef('tx'),sn=scheef('tn');
    M=M.map(x=>({...x,tx:x.tx.map(v=>num(v)?v-sx[x.z]:v),tn:x.tn.map(v=>num(v)?v-sn[x.z]:v)}))}
   if(M.length<15||eind-van<4)return null;
+  // Meekijkers: zelfde correctie voor een vaste afwijking, daarna ingedeeld bij de dichtstbijzijnde mogelijkheid.
+  const kijkers=gasten.map(q=>{let m=q.m.filter(x=>dagen.slice(0,eind).every((_,i)=>num(x.tx[i])&&num(x.tn[i])&&num(x.r[i])));if(m.length<10)return null;
+   for(const k of ['tx','tn']){const md=(L)=>wkw(L.map(x=>[gem(x[k].slice(0,4)),1]),.5),b=mee.map((_,z)=>md(M.filter(x=>x.z===z))).filter(num),d=Math.max(-2,Math.min(2,md(m)-gem(b)));m=m.map(x=>({...x,[k]:x[k].map(v=>num(v)?v-d:v)}))}
+   return {naam:q.naam,m}}).filter(Boolean);
   const W=M.map(x=>x.w),idx=[...Array(eind-van)].map((_,i)=>van+i);
-  const T=M.map(x=>{const g=glad3(x.tx.map((v,i)=>(v+x.tn[i])/2).slice(0,eind));return idx.map(i=>g[i])}),N=M.map(x=>{const g=glad3(x.r.map(v=>Math.sqrt(v)).slice(0,eind));return idx.map(i=>g[i])});
-  const sd=A=>{const v=A.flat(),m=gem(v);return Math.sqrt(gem(v.map(x=>(x-m)**2)))||1},st=Math.max(sd(T),.8),sn=Math.max(sd(N),.4),X=T.map((t,i)=>[...t.map(v=>v/st),...N[i].map(v=>.55*v/sn)]);
+  const tv=x=>{const g=glad3(x.tx.map((v,i)=>(v+x.tn[i])/2).slice(0,eind));return idx.map(i=>g[i])},nv=x=>{const g=glad3(x.r.map(v=>Math.sqrt(v)).slice(0,eind));return idx.map(i=>g[i])},T=M.map(tv),N=M.map(nv);
+  const sd=A=>{const v=A.flat(),m=gem(v);return Math.sqrt(gem(v.map(x=>(x-m)**2)))||1},st=Math.max(sd(T),.8),sn=Math.max(sd(N),.4),punt=(t,n)=>[...t.map(v=>v/st),...n.map(v=>.55*v/sn)],X=T.map((t,i)=>punt(t,N[i]));
   const samen=(leden,w)=>{const L=leden.map(i=>M[i]),lw=leden.map(i=>W[i]),k=(f,q)=>wkw(L.map((x,z)=>[f(x),lw[z]]),q),ww=lw.reduce((a,b)=>a+b,0),gw=f=>L.reduce((s,x,z)=>s+lw[z]*f(x),0)/ww;
-   return {w,deel:mee.map((_,z)=>w*gw(x=>x.z===z?1:0)),tx:gw(x=>gem(idx.map(i=>x.tx[i]))),tn:gw(x=>gem(idx.map(i=>x.tn[i]))),droog:gw(x=>gem(idx.map(i=>x.r[i]<1?1:0))),mm:gw(x=>gem(idx.map(i=>x.r[i]))),vorst:gw(x=>idx.filter(i=>x.tn[i]<0).length),
+   return {w,ix:leden,deel:mee.map((_,z)=>w*gw(x=>x.z===z?1:0)),tx:gw(x=>gem(idx.map(i=>x.tx[i]))),tn:gw(x=>gem(idx.map(i=>x.tn[i]))),droog:gw(x=>gem(idx.map(i=>x.r[i]<1?1:0))),mm:gw(x=>gem(idx.map(i=>x.r[i]))),vorst:gw(x=>idx.filter(i=>x.tn[i]<0).length),
     trend:gw(x=>gem(x.tx.slice(eind-3,eind))-gem(x.tx.slice(van,van+3))),lijn:dagen.slice(0,eind).map((_,i)=>[.25,.5,.75].map(q=>+k(x=>x.tx[i],q).toFixed(1)))}};
   const alleIx=[...M.keys()],zelfde=(a,b)=>Math.max(...idx.map(i=>Math.abs(a.lijn[i][1]-b.lijn[i][1])))<3&&Math.abs(a.droog-b.droog)<.3;
   let groepen=null;
   const kan=[2,3].map(k=>verdeel(X,W,k)).filter(b=>b&&Math.min(...b.w)>=.1).sort((a,b)=>b.sil-a.sil);
   for(const b of kan){if(b.sil<.1)continue;const G=b.w.map((w,q)=>samen(alleIx.filter(i=>b.g[i]===q),w));if(G.some((x,i)=>G.some((y,z)=>z>i&&zelfde(x,y))))continue;groepen=G;break}
   if(!groepen)groepen=[samen(alleIx,1)];groepen.sort((a,b)=>b.w-a.w);
+  const kern=groepen.map(g=>{const t=g.ix.reduce((s,i)=>s+W[i],0);return X[0].map((_,z)=>g.ix.reduce((s,i)=>s+W[i]*X[i][z],0)/t)});groepen.forEach(g=>delete g.ix);
+  const gast=kijkers.map(q=>{const deel=groepen.map(()=>0);q.m.forEach(x=>{const p=punt(tv(x),nv(x)),a=kern.map(c=>c.reduce((s,v,i)=>s+(v-p[i])**2,0));deel[a.indexOf(Math.min(...a))]+=1/q.m.length});return {naam:q.naam,deel}});
   // Eerste dag waarop de groepen echt uiteen blijven lopen
   let splits=null;if(groepen.length>1){const v=i=>{const a=groepen.map(g=>g.lijn[i][1]);return Math.max(...a)-Math.min(...a)};for(let i=1;i<eind-1;i++)if(v(i)>=2&&v(i+1)>=2){splits=i;break}}
-  return {dagen:dagen.slice(0,eind),van,splits,groepen,reeks:reeksen(M,W,dagen.slice(0,eind)),aantal:M.length,bronnen:mee.map(x=>x.naam),mist:lijst.filter(x=>!mee.includes(x)).map(x=>x.naam)};
+  return {dagen:dagen.slice(0,eind),van,splits,groepen,reeks:reeksen(M,W,dagen.slice(0,eind)),aantal:M.length,bronnen:mee.map(x=>x.naam),gast,mist:lijst.filter(x=>!mee.includes(x)).map(x=>x.naam)};
  }
  const ZOMER=m=>m>=5&&m<=9,TUSSEN=m=>m===4||m===10;
  function soorten(m){
@@ -8287,11 +8295,12 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   const intro=G.length===1?'De berekeningen wijzen voorlopig allemaal ongeveer dezelfde kant op.':`${L.splits?`Tot en met ${kdag(L.dagen[L.splits-1])} zijn de berekeningen het redelijk eens. Daarna zijn er`:'Er zijn'} ${G.length===2?'twee':'drie'} mogelijkheden.`;
   const kaart=(g,z)=>{const dr=heel(g.droog*nd),v=heel(g.vorst);return `<div class="lKaart" style="--k:${kl[z]}"><span class="lSym">${rwSym(symbool(g),false,'rwSym')}</span><div><b>${namen[z]}</b><small>rond ${gr(g.tx)}, 's nachts ${gr(g.tn)}<br>${dr===0?'bijna elke dag neerslag':dr>=nd?'vrijwel elke dag droog':`${dr} van de ${nd} dagen droog`}${v>=1?`, ${v} ${v===1?'vorstnacht':'vorstnachten'}`:''}</small></div>${G.length>1?`<strong>${pct[z]}%</strong>`:''}</div>`};
   // Per model: welk deel van zijn berekeningen bij welke mogelijkheid hoort.
-  const perModel=G.length>1&&L.bronnen.length>1?`<h3>Wat zegt elk model?</h3>${L.bronnen.map((b,m)=>{const t=G.reduce((s,g)=>s+g.deel[m],0)||1;return `<div class="lModel"><b>${b}</b><div>${orde.map(z=>{const p=100*G[z].deel[m]/t;return p<1?'':`<i style="width:${p.toFixed(1)}%;background:${kl[z]}">${p>=18?5*Math.round(p/5)+'%':''}</i>`}).join('')}</div></div>`}).join('')}`:'';
+  const balk=(b,d)=>{const t=d.reduce((s,x)=>s+x,0)||1;return `<div class="lModel"><b>${b}</b><div>${orde.map(z=>{const p=100*d[z]/t;return p<1?'':`<i style="width:${p.toFixed(1)}%;background:${kl[z]}">${p>=18?5*Math.round(p/5)+'%':''}</i>`}).join('')}</div></div>`},gast=L.gast||[];
+  const perModel=G.length>1&&L.bronnen.length+gast.length>1?`<h3>Wat zegt elk model?</h3>${L.bronnen.map((b,m)=>balk(b,G.map(g=>g.deel[m]))).join('')}${gast.length?`<div class="lOnder" style="margin-top:8px">Ter vergelijking, telt niet mee:</div>${gast.map(q=>balk(q.naam,q.deel)).join('')}`:''}`:'';
   const R=L.reeks.filter(r=>r.kans>=2.5).sort((a,b)=>b.kans-a.kans),weinig=L.reeks.filter(r=>r.kans<2.5);
   return `<h2>🔭 Welke kant kan het op? · ${plaats}</h2><p>${intro}</p><div class="lOnder">${per}</div>${G.map(kaart).join('')}${grafiek(L,kl,pct)}<div class="lOnder">Maximumtemperatuur per mogelijkheid.${L.splits?' Vanaf de stippellijn lopen ze uiteen.':''}${L.mist?.length?` ${rij(L.mist)} ${L.mist.length>1?'zijn nu niet compleet en tellen':'is nu niet compleet en telt'} daarom niet mee.`:''}</div>${perModel}`+
    `<h3>Kans op een reeks dagen</h3><div class="lOnder">${dag(L.dagen[0])} tot en met ${dag(L.dagen.at(-1))}</div>${R.map(r=>`<div class="rwWijzerRij"><b>${r.ic} ${r.naam}</b><b>${vijf(r.kans)}</b><div class="balk"><i style="--k:${r.kl};width:${Math.max(4,Math.min(100,r.kans))}%"></i></div>${r.rond&&r.kans>=5?`<small>meeste kans rond ${kdag(r.rond)}</small>`:''}</div>`).join('')||'<p>Geen van de reeksen heeft nu een duidelijke kans.</p>'}${weinig.length&&R.length?`<div class="lOnder" style="margin-top:8px">Kleiner dan 5%: ${weinig.map(r=>r.naam.toLowerCase()).join(', ')}.</div>`:''}`+
-   `<details class="rwUitleg"><summary>Uitleg</summary><div class="note">De app verdeelt ${L.aantal} berekeningen van ${rij(L.bronnen)} in groepen die op elkaar lijken, op temperatuur en neerslag vanaf dag zes. Het percentage is het deel van de berekeningen in die groep, geen zekerheid. De groepen lopen in elkaar over en kunnen per run verschuiven. Elk model telt even zwaar. AIFS en AIGFS zijn de AI-pluimen van ECMWF en de Amerikaanse weerdienst, GEM komt uit Canada. Droog bij de mogelijkheden: minder dan 1 mm per dag. Droge reeks: minder dan 0,5 mm per dag. Natte dag: 1 mm of meer.</div></details>`;
+   `<details class="rwUitleg"><summary>Uitleg</summary><div class="note">De app verdeelt ${L.aantal} berekeningen van ${rij(L.bronnen)} in groepen die op elkaar lijken, op temperatuur en neerslag vanaf dag zes. Het percentage is het deel van de berekeningen in die groep, geen zekerheid. De groepen lopen in elkaar over en kunnen per run verschuiven. Elk model telt even zwaar. AIFS en AIGFS zijn de AI-pluimen van ECMWF en de Amerikaanse weerdienst. GEM komt uit Canada, wijkt vaker af en telt daarom niet mee in de kansen. Droog bij de mogelijkheden: minder dan 1 mm per dag. Droge reeks: minder dan 0,5 mm per dag. Natte dag: 1 mm of meer.</div></details>`;
  }
  let plekL='',bezig=false,nog=false,vorigH='';
  async function toon(){
