@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v127</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v128</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -8060,7 +8060,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
 #rwDeelKnop{border:0;border-radius:999px;background:rgba(23,75,120,.1);color:inherit;font-size:13px;font-weight:700;padding:7px 12px;min-height:36px;margin-left:10px;cursor:pointer}.dark #rwDeelKnop,#nowPanel.rwDonker #rwDeelKnop{background:rgba(255,255,255,.16);color:#f3f8ff}
 #nowPanel .previewHead>div:first-child{display:flex;align-items:center;flex-wrap:wrap}
 #rwDeel{border:0;border-radius:20px;padding:16px;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-sizing:border-box;background:#fff;color:#20303c}#rwDeel::backdrop{background:rgba(10,25,40,.6)}
-#rwDeel h2{font-size:18px;margin:0 0 10px}#rwDeel .rwDeelRij button{padding:0 4px}#rwDeel img{display:block;width:auto;max-width:100%;max-height:56vh;margin:0 auto;border-radius:14px;box-shadow:0 4px 18px rgba(10,40,70,.25)}
+#rwDeel h2{font-size:18px;margin:0 0 10px}#rwDeel .rwDeelRij button{padding:0 2px;font-size:14px}#rwDeel .rwDeelRij button[hidden]{display:none}#rwDeel img{display:block;width:auto;max-width:100%;max-height:56vh;margin:0 auto;border-radius:14px;box-shadow:0 4px 18px rgba(10,40,70,.25)}
 .rwDeelRij{display:flex;gap:8px;margin:0 0 12px}#rwDeel img+.rwDeelRij{margin:14px 0 0}.rwDeelRij button{flex:1;min-height:44px;border-radius:12px;border:1px solid #c5d6e3;background:#f2f7fb;color:#17394f;font-size:15px;font-weight:700}
 .rwDeelRij button[aria-pressed=true],.rwDeelRij .hoofd{background:#1768c5;border-color:#1768c5;color:#fff}.dark #rwDeel{background:#16242f;color:#eaf3fa}.dark .rwDeelRij button:not([aria-pressed=true]):not(.hoofd){background:#22384a;border-color:#3a566b;color:#eaf3fa}
 #rwDeelMeld{font-size:13px;min-height:18px;text-align:center;margin-top:8px}
@@ -8109,7 +8109,13 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   return kader(lucht(),b+voet());
  }
  let soort='vandaag',bestand=null,adres='';
+ async function grafiek(){   // dezelfde grafiek als op de site, met de symbolen erboven
+  bestand=null;const r=await fetch('https://dcschroder-alt.github.io/ricoweer-kaarten/facebook.jpg?t='+Math.floor(Date.now()/6e5),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
+  const blob=await r.blob();if(soort!=='grafiek')return;if(blob.size<2e4)throw Error('leeg');
+  bestand=new File([blob],'weer-randstad-zeven-dagen.jpg',{type:'image/jpeg'});if(adres)URL.revokeObjectURL(adres);adres=URL.createObjectURL(blob);const e=document.querySelector('#rwDeel img');e.src=adres;e.alt='Randstad: zeven dagen met symbolen en grafiek';
+ }
  async function maak(){
+  if(soort==='grafiek')return grafiek();
   const k=soort,q=gebied,svg=k==='vandaag'?vandaag():lijst(k==='tien'?10:7),im=new Image();bestand=null;
   await new Promise((ok,nee)=>{im.onload=ok;im.onerror=()=>nee(Error('tekening'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
   const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob||k!==soort||q!==gebied)return;
@@ -8118,7 +8124,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
  const meld=t=>{document.getElementById('rwDeelMeld').textContent=t};
  function venster(){
   let d=document.getElementById('rwDeel');if(d)return d;d=document.createElement('dialog');d.id='rwDeel';
-  d.innerHTML='<h2></h2><div class="rwDeelRij"><button type="button" data-s="vandaag"></button><button type="button" data-s="zeven">7 dagen</button><button type="button" data-s="tien">10 dagen</button></div><img alt="Voorbeeld"><div class="rwDeelRij"><button type="button" class="hoofd" data-a="deel">Delen</button><button type="button" data-a="bewaar">Opslaan</button><button type="button" data-a="dicht">Sluiten</button></div><div id="rwDeelMeld" role="status"></div>';
+  d.innerHTML='<h2></h2><div class="rwDeelRij"><button type="button" data-s="vandaag"></button><button type="button" data-s="zeven">7 dagen</button><button type="button" data-s="tien">10 dagen</button><button type="button" data-s="grafiek">Grafiek</button></div><img alt="Voorbeeld"><div class="rwDeelRij"><button type="button" class="hoofd" data-a="deel">Delen</button><button type="button" data-a="bewaar">Opslaan</button><button type="button" data-a="dicht">Sluiten</button></div><div id="rwDeelMeld" role="status"></div>';
   document.body.append(d);
   d.addEventListener('click',async e=>{
    if(e.target===d)return d.close();const b=e.target.closest('button');if(!b)return;
@@ -8130,12 +8136,12 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   });
   return d;
  }
- function ververs(){const d=venster();d.querySelector('h2').textContent=rand()?'Randstad delen':'Weerplaatje delen';d.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===soort)));d.querySelector('[data-s=vandaag]').textContent=nlHourNow()>=18?'Morgen':'Vandaag';meld('');maak().catch(e=>{console.warn('Deelplaatje',e);meld('Het plaatje maken lukte niet.')})}
+ function ververs(){const d=venster();d.querySelector('h2').textContent=rand()?'Randstad delen':'Weerplaatje delen';d.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===soort)));d.querySelector('[data-s=vandaag]').textContent=nlHourNow()>=18?'Morgen':'Vandaag';d.querySelector('[data-s=grafiek]').hidden=!rand();meld('');maak().catch(e=>{console.warn('Deelplaatje',e);meld('Het plaatje maken lukte niet.')})}
  function start(){
   const k=document.querySelector('#nowPanel .previewHead>div:first-child');if(!k||document.getElementById('rwDeelKnop'))return;
   const b=document.createElement('button');b.id='rwDeelKnop';b.type='button';b.textContent='📤 Delen';b.addEventListener('click',()=>open('plaats'));k.append(b);
  }
- function open(q){gebied=q;if(!dagen().length)return;if(rand()&&soort==='vandaag')soort='zeven';const d=venster();d.querySelector('img').removeAttribute('src');if(!d.open)d.showModal();ververs()}
+ function open(q){gebied=q;if(!dagen().length)return;if(rand()&&soort==='vandaag')soort='zeven';if(!rand()&&soort==='grafiek')soort='vandaag';const d=venster();d.querySelector('img').removeAttribute('src');if(!d.open)d.showModal();ververs()}
  window.rwDeel={open};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,400));else setTimeout(start,400);
 })();
