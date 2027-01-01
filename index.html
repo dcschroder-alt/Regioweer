@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v140</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v141</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -1596,7 +1596,7 @@ function rwDagTekst(r,tekst,type){
  if(i==='⛈️')return /onweer/i.test(tekst)?tekst:zon?'Zon en buien, kans op onweer':'Buien, kans op onweer';
  if(i==='🌫️')return 'Mistig';
  if(i==='🌧️❄️')return zon?'Zon en kans op een winterse bui':nat>=5?'Perioden met regen of natte sneeuw':'Kans op regen of natte sneeuw';
- if(i==='🌦️❄️')return zon?'Zon en kans op een sneeuwbui':'Kans op een sneeuwbui';
+ if(i==='🌦️❄️'){const bui=Number.isFinite(r.max)&&r.max>=3?'winterse bui':'sneeuwbui';return zon?`Zon en kans op een ${bui}`:`Kans op een ${bui}`}
  if(i==='🌨️')return nat>=5?'Perioden met sneeuw':'Kans op sneeuw';
  return tekst;
 }
@@ -1608,6 +1608,8 @@ function forecastIcon(r,type){
  const phase=precipitationPhase(r),basis=(i=>i==='🌦️'&&Number.isFinite(r?.sun)&&(r.sun<.5||(x=>x!==null&&x<=.2)(sunshineFraction(r)))?'🌧️':i)(iconFor(type||r?._visualType||r?.type||centralWeatherType(r))),codes=(r?.dayCodes||[]).filter(Number.isFinite),deel=f=>codes.length>=6?codes.filter(f).length/codes.length:0,nat=!!phase&&(daytimePrecip(r)>=.15||basis==='🌦️'||basis==='🌧️');
  if(!nat)return deel(c=>c===45||c===48)>=.4?'🌫️':basis;
  if(nat&&deel(c=>c===56||c===57||c===66||c===67)>=.15)return '🌧️🧊';
+ const zonnig=basis==='🌦️'&&(x=>x!==null&&x>=.4)(sunshineFraction(r));
+ if(zonnig&&(phase==='sneeuw of natte sneeuw'||phase==='regen of natte sneeuw mogelijk'&&r.snowChance>=35))return '🌦️❄️';
  if(phase==='sneeuw of natte sneeuw')return Number.isFinite(r.max)&&r.max>=3?'🌧️❄️':basis==='🌦️'?'🌦️❄️':'🌨️';
  if(phase==='regen of natte sneeuw mogelijk'&&r.snowChance>=35)return '🌧️❄️';
  if(nat&&(Number.isFinite(r.thunderChance)&&r.thunderChance>=40||deel(c=>c>=95)>=.15))return '⛈️';
