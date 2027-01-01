@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v150</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v151</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -7196,8 +7196,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <style id="rwUrenCss">
-#rwUrenPanel{--u-inkt:#17344a;--u-zacht:#5c6b76;--u-nacht:#e6ebf3;--u-lijn:#9fb0bf;--u-rand:#fff;--u-rood:#c8102e;--u-min:#126b9e;--u-nat:#2f8fd0;--u-sneeuw:#8f6fdc;--u-zon:#f5b921;--u-goed:#3f8f4f;margin:12px 0 16px;padding:15px}
-.dark #rwUrenPanel{--u-inkt:#e4f1fa;--u-zacht:#b9cddb;--u-nacht:#22384a;--u-lijn:#54708a;--u-rand:#16242f;--u-rood:#ff7f8e;--u-min:#7cc4f0;--u-nat:#4aa5e2;--u-sneeuw:#b79bf2;--u-goed:#3f9a52}
+#rwUrenPanel{--u-inkt:#17344a;--u-zacht:#5c6b76;--u-nacht:#e6ebf3;--u-lijn:#9fb0bf;--u-rand:#fff;--u-rood:#c8102e;--u-min:#126b9e;--u-nat:#2f8fd0;--u-sneeuw:#8457d6;--u-nat2:#7cc0ee;--u-sneeuw2:#bda6f0;--u-zonT:#8a5a00;--u-pijl:#3c6e96;--u-zon:#f5b921;--u-goed:#3f8f4f;margin:12px 0 16px;padding:15px}
+.dark #rwUrenPanel{--u-inkt:#e4f1fa;--u-zacht:#b9cddb;--u-nacht:#22384a;--u-lijn:#54708a;--u-rand:#16242f;--u-rood:#ff7f8e;--u-min:#7cc4f0;--u-nat:#4aa5e2;--u-sneeuw:#b79bf2;--u-nat2:#2c6f9f;--u-sneeuw2:#7a63b4;--u-zonT:#f5c451;--u-pijl:#8fc3e6;--u-goed:#3f9a52}
 #rwUrenPanel[hidden]{display:none!important}#rwUrenPanel svg{display:block;width:100%;max-width:540px;height:auto;margin:8px auto 0;font-family:inherit}#rwUrenPanel strong{font-size:17px}
 @media(max-width:420px){#rwUrenPanel{padding:10px 6px}#rwUrenPanel>strong,#rwUrenPanel>.note{padding:0 6px}}
 </style>
@@ -7268,23 +7268,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const st=(B-L-R)/N,x=i=>L+i*st,uit=[],isLicht=t=>licht(t,rec.off,lat,lon);
   const tekst=(a,b,t,g,k='--u-inkt',dik=400,anker='start',halo=false)=>uit.push(`<text x="${a.toFixed(1)}" y="${b.toFixed(1)}" font-size="${g}" font-weight="${dik}" text-anchor="${anker}" style="fill:var(${k})${halo?';stroke:var(--u-rand);stroke-width:4px;stroke-linejoin:round;paint-order:stroke':''}">${t}</text>`);
   const vak=(a,b,w,h,k,r=0)=>{if(h>0&&w>0)uit.push(`<rect x="${a.toFixed(1)}" y="${b.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" style="fill:var(${k})"/>`)};
-  const boven=70,hoog=118,yR=306,hR=64,yZ=380,hZ=40;
+  const boven=70,hoog=118,yR=306,hR=64,yZ=380,hZ=40,yW=yZ+26;
   for(let i=0,van=-1;i<=2*N;i++){const donker=i<2*N&&!isLicht(new Date(Date.parse(start+':00Z')+(30*i+15)*6e4).toISOString().slice(0,16));if(donker&&van<0)van=i;if(!donker&&van>=0){vak(L+van*st/2,30,(i-van)*st/2,yZ-30,'--u-nacht');van=-1}}
   for(let d=0;d<=D;d++)uit.push(`<line x1="${x(d*24).toFixed(1)}" x2="${x(d*24).toFixed(1)}" y1="30" y2="${yZ}" style="stroke:var(--u-lijn)" stroke-width="1.2"/>`);
   const T=punt.map(p=>p.w[0]),lo=Math.min(...T),hi=Math.max(...T),span=Math.max(4,hi-lo),mid=(lo+hi)/2,y=v=>boven+hoog/2-(v-mid)/span*(hoog-34);
-  if(lo<0&&hi>0)uit.push(`<line x1="${L}" x2="${B-R}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" style="stroke:var(--u-nat)" stroke-dasharray="4 4"/>`);
+  for(let g=-30;g<45;g+=span>14?10:5)if(g>=mid-span*.56&&g<=mid+span*.56)uit.push(`<line x1="${L}" x2="${B-R}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" style="stroke:var(${g?'--u-lijn':'--u-nat'})" stroke-opacity="${g?.75:1}" stroke-dasharray="3 4"/>`);
   const TK=[[36,"#8e0f3a"],[30,"#d0202a"],[24,"#ea6a1c"],[18,"#e3a514"],[13,"#7fae2e"],[8,"#23a39a"],[3,"#2494d6"],[-2,"#2b5fd0"],[-10,"#4b3fb0"]];
-  uit.push(`<linearGradient id="rwTempLijn" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(36).toFixed(1)}" y2="${y(-10).toFixed(1)}">${TK.map(([t,k])=>`<stop offset="${((36-t)/46).toFixed(3)}" stop-color="${k}"/>`).join("")}</linearGradient><path d="${vloeiend(T.map((_,i)=>x(i)),T.map(y))}" fill="none" stroke="url(#rwTempLijn)" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`);
+  const lijn=vloeiend(T.map((_,i)=>x(i)),T.map(y));
+  uit.push(`<linearGradient id="rwTempLijn" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(36).toFixed(1)}" y2="${y(-10).toFixed(1)}">${TK.map(([t,k])=>`<stop offset="${((36-t)/46).toFixed(3)}" stop-color="${k}"/>`).join("")}</linearGradient><linearGradient id="rwVlak" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="rwVlakM" maskUnits="userSpaceOnUse" x="0" y="60" width="${B}" height="150"><rect x="0" y="66" width="${B}" height="140" fill="url(#rwVlak)"/></mask><linearGradient id="rwNatV" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yR-hR}" y2="${yR}"><stop offset="0" style="stop-color:var(--u-nat)"/><stop offset="1" style="stop-color:var(--u-nat2)"/></linearGradient><linearGradient id="rwSnV" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yR-hR}" y2="${yR}"><stop offset="0" style="stop-color:var(--u-sneeuw)"/><stop offset="1" style="stop-color:var(--u-sneeuw2)"/></linearGradient><path d="${lijn} L${B-R},206 L${L},206 Z" fill="url(#rwTempLijn)" mask="url(#rwVlakM)"/><path d="${lijn}" fill="none" stroke="url(#rwTempLijn)" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`);
   const K=[...Array(N)].map((_,i)=>punt[i+1].w[2]||0),Z=[...Array(N)].map((_,i)=>punt[i+1].w[3]||0),W=punt.map(p=>p.w[4]);
   const wit=i=>vlok.plek===mixLocationId()&&vlok.uren.has(punt[i+1].t);
-  K.forEach((k,i)=>{if(k>=3)vak(x(i),yR-hR*k/100,st+.15,hR*k/100,wit(i)?'--u-sneeuw':'--u-nat')});
+  K.forEach((k,i)=>{if(k>=3)uit.push(`<rect x="${(x(i)+.2).toFixed(1)}" y="${(yR-hR*k/100).toFixed(1)}" width="${(st-.4).toFixed(1)}" height="${(hR*k/100).toFixed(1)}" rx=".8" class="${wit(i)?'sneeuw':'nat'}" fill="url(#${wit(i)?'rwSnV':'rwNatV'})"/>`)});
   paars=K.some((k,i)=>k>=10&&wit(i));
   Z.forEach((z,i)=>{if(z>=.03)vak(x(i),yZ-hZ*Math.min(1,z),st+.15,hZ*Math.min(1,z),'--u-zon')});
   for(const q of [yR,yZ])uit.push(`<line x1="${L}" x2="${B-R}" y1="${q}" y2="${q}" style="stroke:var(--u-lijn)"/>`);
   tekst(L+4,50,'Temperatuur',16,'--u-inkt',700,'start',true);tekst(L+4,yR-hR-26,'Kans op neerslag',16,'--u-inkt',700,'start',true);tekst(L+4,yZ-hZ-6,'Zon',16,'--u-inkt',700,'start',true);
-  tekst(L+4,yZ+26,'Wind: richting en hoogste kracht',16,'--u-inkt',700);
-  const stoot=Math.max(0,...punt.slice(1).map(p=>p.w[5]||0));let by=yZ+90,uitleg=[];
-  if(stoot>=50){tekst(L+4,yZ+76,`Windstoten tot ongeveer ${5*Math.round(stoot/5)} km/u`,16,'--u-zacht');by+=26}
+  tekst(L+4,yW+26,'Wind: richting en hoogste kracht',16,'--u-inkt',700);
+  const stoot=Math.max(0,...punt.slice(1).map(p=>p.w[5]||0));const pijl=rijen.some(r=>num(r.windDir))?18:0;let by=yW+90+pijl,uitleg=[];
+  if(stoot>=50){tekst(L+4,yW+76+pijl,`Windstoten tot ongeveer ${5*Math.round(stoot/5)} km/u`,16,'--u-zacht');by+=26}
   tekst(L+4,by-8,'Beste moment buiten',16,'--u-inkt',700);
   const nu=nlToday(),uurNu=nlHourNow();
   rijen.forEach((r,d)=>{
@@ -7294,7 +7295,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    tekst(m,Math.max(y(Math.min(...dicht)),y(Math.min(...dag))-14)+20,min+'°',18,'--u-min',700,'middle',true);
    const kd=K.slice(a,a+24),k=Math.max(...kd);
    if(k>=15){const i0=kd.indexOf(k);let n=0;while(i0+n<24&&kd[i0+n]>=k-1)n++;tekst(Math.min(Math.max(x(a+i0)+n*st/2,x(a)+22),x(a+24)-22),yR-hR*k/100-6,5*Math.round(k/5)+'%',16,'--u-min',700,'middle',true)}
-   const w=W.slice(a,a+24).filter(num);tekst(m,yZ+50,w.length?`${num(r.windDir)?v100WindDir(r.windDir)+' ':''}${bft(Math.max(...w))}`:'–',smal?16:18,'--u-inkt',700,'middle');
+   const w=W.slice(a,a+24).filter(num);const zu=Math.round(num(r.sun)?r.sun:Z.slice(a,a+24).reduce((p,q)=>p+q,0));tekst(m,yZ+18,zu?zu+' uur':'geen',smal?15:16,zu?'--u-zonT':'--u-zacht',zu?700:400,'middle');
+   if(pijl&&num(r.windDir)&&w.length){const kr=bft(Math.max(...w));uit.push(`<path d="M0,-10 L6.5,7 L0,3.2 L-6.5,7 Z" style="fill:var(${kr>=7?'--u-rood':kr>=6?'--u-zonT':'--u-pijl'})" transform="translate(${m.toFixed(1)} ${yW+44}) rotate(${Math.round((r.windDir+180)%360)})"/>`)}
+   tekst(m,yW+50+pijl,w.length?`${num(r.windDir)?v100WindDir(r.windDir)+' ':''}${bft(Math.max(...w))}`:'–',smal?16:18,'--u-inkt',700,'middle');
    const q=beste(u,r.date,r.date===nu?uurNu+1:8,isLicht);
    if(!q){tekst(m,by+25,r.date===nu?'–':'geen',16,'--u-zacht',400,'middle');return}
    uit.push(`<rect x="${(x(a)+(smal?3:5)).toFixed(1)}" y="${by+4}" width="${(24*st-(smal?6:10)).toFixed(1)}" height="30" rx="8" style="fill:${q.droog?'var(--u-goed)':'none'};stroke:var(--u-goed)" stroke-width="2"/>`);
