@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v144</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v145</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -1626,7 +1626,7 @@ function forecastIcon(r,type){
  if(phase==='regen of natte sneeuw mogelijk'&&r.snowChance>=35)return '🌧️❄️';
  if(nat&&(Number.isFinite(r.thunderChance)&&r.thunderChance>=40||deel(c=>c>=95)>=.15))return '⛈️';
  if(!nat&&deel(c=>c===45||c===48)>=.4)return '🌫️';
- if(basis==='🌧️'||basis==='🌦️'){const v=r?.precip;if(basis==='🌧️'&&v>=10)return '🌧️🌧️';if(Number.isFinite(v)&&v<1)return basis+'💧'}
+ if(basis==='🌧️'||basis==='🌦️'){const v=r?.precip;if(basis==='🌧️'&&v>=10)return '🌧️🌧️';if(Number.isFinite(v)&&v<1.5)return basis+'💧'}
  return basis;
 }
 function fmt(n,d=1){return Number.isFinite(n)?n.toFixed(d).replace('.',','):'n.b.'}
@@ -4563,7 +4563,7 @@ function nsMax(a){a=a.filter(Number.isFinite);return a.length?Math.max(...a):nul
 function nsCircularMean(a){a=a.filter(Number.isFinite);if(!a.length)return null;const rad=a.map(v=>v*Math.PI/180),x=rad.reduce((s,v)=>s+Math.cos(v),0)/a.length,y=rad.reduce((s,v)=>s+Math.sin(v),0)/a.length;return (Math.atan2(y,x)*180/Math.PI+360)%360}
 function nsDir(v){return Number.isFinite(v)?v100WindDir(v):'—'}
 function nsFmt(v,d=1){return Number.isFinite(v)?v.toFixed(d).replace('.',','):'—'}
-function nsWx(rain,sun,date,snow,tx,onweer){if(Number.isFinite(rain)&&rain>=.3&&Number.isFinite(snow)&&snow>=.2&&Number.isFinite(tx)&&tx<6)return tx>=3?'🌧️❄️ regen of natte sneeuw':'🌨️ sneeuw';if(Number.isFinite(rain)&&rain>=.3&&Number.isFinite(onweer)&&onweer>=40)return'⛈️ kans op onweer';if(Number.isFinite(rain)&&rain>=8)return'🌧️ nat';if(Number.isFinite(rain)&&rain>=1)return'🌦️ buien/regen';const sky=ricoDailySky(sun,date);if(sky)return sky.icon+' '+sky.label.toLowerCase();if(Number.isFinite(rain)&&rain<1)return'🌥️ overwegend droog (zon onbekend)';return'ℹ️ weerbeeld beperkt'}
+function nsWx(rain,sun,date,snow,tx,onweer){if(Number.isFinite(rain)&&rain>=.3&&Number.isFinite(snow)&&snow>=.2&&Number.isFinite(tx)&&tx<6)return tx>=3?'🌧️❄️ regen of natte sneeuw':'🌨️ sneeuw';if(Number.isFinite(rain)&&rain>=.3&&Number.isFinite(onweer)&&onweer>=40)return'⛈️ kans op onweer';if(Number.isFinite(rain)&&rain>=8)return'🌧️ nat';const sky=ricoDailySky(sun,date);if(Number.isFinite(rain)&&rain>=1)return !sky?'🌧️ regen of buien':['partly','mostly_sunny','sun'].includes(sky.type)?'🌦️ zon en buien':sky.type==='cloud'?'🌧️ regen of buien':'🌦️ veel wolken en buien';if(sky)return sky.icon+' '+sky.label.toLowerCase();if(Number.isFinite(rain)&&rain<1)return'🌥️ overwegend droog (zon onbekend)';return'ℹ️ weerbeeld beperkt'}
 // Extra plaatsen, gekozen op afstand tot de bestaande punten. Alleen voor de weerkaart:
 // landelijke medianen, regio's en teksten blijven op NATIONAL_POINTS rusten.
 const MAP_EXTRA_POINTS=[{n:'Vlieland',r:'Kaart',lat:53.3,lon:5.07},{n:'Ameland',r:'Kaart',lat:53.45,lon:5.77},{n:'Delfzijl',r:'Kaart',lat:53.33,lon:6.92},{n:'Winschoten',r:'Kaart',lat:53.14,lon:7.03},{n:'Assen',r:'Kaart',lat:53.0,lon:6.56},{n:'Hoogeveen',r:'Kaart',lat:52.72,lon:6.48},{n:'Heerenveen',r:'Kaart',lat:52.96,lon:5.92},{n:'Stavoren',r:'Kaart',lat:52.89,lon:5.36},{n:'Drachten',r:'Kaart',lat:53.11,lon:6.1},{n:'Dokkum',r:'Kaart',lat:53.32,lon:6.0},{n:'Zwolle',r:'Kaart',lat:52.51,lon:6.09},{n:'Hardenberg',r:'Kaart',lat:52.58,lon:6.62},{n:'Almelo',r:'Kaart',lat:52.36,lon:6.66},{n:'Borculo',r:'Kaart',lat:52.12,lon:6.52},{n:'Deventer',r:'Kaart',lat:52.26,lon:6.16},{n:'Harderwijk',r:'Kaart',lat:52.34,lon:5.62},{n:'Amersfoort',r:'Kaart',lat:52.16,lon:5.39},{n:'Tiel',r:'Kaart',lat:51.89,lon:5.43},{n:'Gorinchem',r:'Kaart',lat:51.84,lon:4.97},{n:'Alkmaar',r:'Kaart',lat:52.63,lon:4.75},{n:'Terneuzen',r:'Kaart',lat:51.34,lon:3.83},{n:'Zierikzee',r:'Kaart',lat:51.65,lon:3.92},{n:'Tilburg',r:'Kaart',lat:51.56,lon:5.09},{n:'Uden',r:'Kaart',lat:51.66,lon:5.62},{n:'Weert',r:'Kaart',lat:51.25,lon:5.71},{n:'Sittard',r:'Kaart',lat:51.0,lon:5.87},{n:'Middelharnis',r:'Kaart',lat:51.76,lon:4.17},{n:'Steenwijk',r:'Kaart',lat:52.79,lon:6.12},{n:'Reusel',r:'Kaart',lat:51.36,lon:5.17},{n:'Ter Apel',r:'Kaart',lat:52.88,lon:7.06}];
@@ -5713,7 +5713,7 @@ function ricoDayIcon(rain,sun,date,lat=52.1,lon=5.1,snow=0){
  if(Number.isFinite(snow)&&snow>=.5)return sky&&!['cloud','mostly_cloudy'].includes(sky.type)?'🌦️❄️':'🌨️';
  if(Number.isFinite(snow)&&snow>=.1&&rain>=.3)return '🌧️❄️';
  if(Number.isFinite(rain)&&rain>=5)return (Number(sun)||0)/Math.max(1,ricoDaylightHours(date,lat)||12)>=.4?'🌦️':rain>=10?'🌧️🌧️':'🌧️';
- if(Number.isFinite(rain)&&rain>=.3)return (sky&&sky.type!=='cloud'?'🌦️':'🌧️')+(rain<1?'💧':'');
+ if(Number.isFinite(rain)&&rain>=.3)return (sky&&sky.type!=='cloud'?'🌦️':'🌧️')+(rain<1.5?'💧':'');
  return sky?.icon||'⛅';
 }
 function ricoLayerStyle(key,v){
