@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v145</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v146</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -8073,13 +8073,13 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
    const c=cijfers(N,r.date,nu);if(!c)continue;const [cm,t,van,tot]=c;
    const wanneer=t===null||tot-van>10?'':`, vooral tussen ${van} en ${tot} uur`,soort=t===null||cm<.5||t>1.2?'nee':t<=.3?'ja':'even';
    const zin=soort==='ja'?`Dan kan er ${cm<1?'een dun laagje':`ongeveer ${Math.max(1,Math.round(.7*cm))} tot ${Math.max(2,Math.round(1.3*cm))} cm`} blijven liggen.`:soort==='even'?"Het kan even wit worden, vooral op gras en auto's, maar het smelt snel.":'Dat blijft niet liggen.';
-   uit.push({d:r.date,kans:Math.min(95,5*Math.round(kans/5)),soort,wanneer,zin});
+   uit.push({d:r.date,nu:ver===0,kans:Math.min(95,5*Math.round(kans/5)),soort,wanneer,zin});
   }
   return uit.slice(0,4);
  }
- const kop=l=>{const j=l.find(x=>x.soort==='ja');return j?`Ja, dat kan op ${dag(j.d)}.`:l.some(x=>x.soort==='even')?'Hooguit even.':'Waarschijnlijk niet.'};
- const regel=r=>`${dag(r.d)} ${+r.d.slice(8)}: ${r.kans}% kans op ${r.soort==='ja'?'sneeuw':'natte sneeuw'}${r.wanneer}. ${r.zin}`;
- const regels=l=>{if(l.length>1&&l.every(r=>r.soort==='nee')){const d=l.map(r=>`${dag(r.d)} ${r.kans}%`);return [`Kans op natte sneeuw: ${d.slice(0,-1).join(', ')} en ${d.at(-1)}. Die smelt meteen weg.`]}return l.map(regel).map(t=>t[0].toUpperCase()+t.slice(1))};
+ const kop=l=>{const j=l.find(x=>x.soort==='ja');return j?(j.nu?'Ja, dat kan vandaag.':`Ja, dat kan op ${dag(j.d)}.`):l.some(x=>x.soort==='even')?'Hooguit even.':'Waarschijnlijk niet.'};
+ const regel=r=>`${r.nu?'vandaag':dag(r.d)+' '+ +r.d.slice(8)}: ${r.kans}% kans op ${r.soort==='ja'?'sneeuw':'natte sneeuw'}${r.wanneer}. ${r.zin}`;
+ const regels=l=>{if(l.length>1&&l.every(r=>r.soort==='nee')){const d=l.map(r=>`${r.nu?'vandaag':dag(r.d)} ${r.kans}%`);return [`Kans op natte sneeuw: ${d.slice(0,-1).join(', ')} en ${d.at(-1)}. Die smelt meteen weg.`]}return l.map(regel).map(t=>t[0].toUpperCase()+t.slice(1))};
  let vorig='';
  function toon(N,kansen,nu){
   let p=document.getElementById('rwSneeuwPanel');const l=sneeuw(N,kansen,(lastRows||[]).map(r=>({date:r.date,rain:r.precip,max:r.max})),nu);
