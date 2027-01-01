@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v149</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v150</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -7196,8 +7196,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <style id="rwUrenCss">
-#rwUrenPanel{--u-inkt:#17344a;--u-zacht:#5c6b76;--u-nacht:#e6ebf3;--u-lijn:#9fb0bf;--u-rand:#fff;--u-rood:#c8102e;--u-min:#126b9e;--u-nat:#2f8fd0;--u-zon:#f5b921;--u-goed:#3f8f4f;margin:12px 0 16px;padding:15px}
-.dark #rwUrenPanel{--u-inkt:#e4f1fa;--u-zacht:#b9cddb;--u-nacht:#22384a;--u-lijn:#54708a;--u-rand:#16242f;--u-rood:#ff7f8e;--u-min:#7cc4f0;--u-nat:#4aa5e2;--u-goed:#3f9a52}
+#rwUrenPanel{--u-inkt:#17344a;--u-zacht:#5c6b76;--u-nacht:#e6ebf3;--u-lijn:#9fb0bf;--u-rand:#fff;--u-rood:#c8102e;--u-min:#126b9e;--u-nat:#2f8fd0;--u-sneeuw:#8f6fdc;--u-zon:#f5b921;--u-goed:#3f8f4f;margin:12px 0 16px;padding:15px}
+.dark #rwUrenPanel{--u-inkt:#e4f1fa;--u-zacht:#b9cddb;--u-nacht:#22384a;--u-lijn:#54708a;--u-rand:#16242f;--u-rood:#ff7f8e;--u-min:#7cc4f0;--u-nat:#4aa5e2;--u-sneeuw:#b79bf2;--u-goed:#3f9a52}
 #rwUrenPanel[hidden]{display:none!important}#rwUrenPanel svg{display:block;width:100%;max-width:540px;height:auto;margin:8px auto 0;font-family:inherit}#rwUrenPanel strong{font-size:17px}
 @media(max-width:420px){#rwUrenPanel{padding:10px 6px}#rwUrenPanel>strong,#rwUrenPanel>.note{padding:0 6px}}
 </style>
@@ -7205,7 +7205,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* v105: uurverloop voor vijf dagen uit de ECMWF-pluim die de app toch al ophaalt, geschaald naar de modelmix. */
 (()=>{
  const SLEUTEL='rw-uren-v1',num=Number.isFinite,B=480,L=6,R=6;
- const geheugen={},reserve={};
+ const geheugen={},reserve={};let vlok={plek:'',uren:new Set()};
  const lees=()=>{let o={};try{o=JSON.parse(localStorage.getItem(SLEUTEL)||'{}')||{}}catch(e){}for(const k in geheugen)if(!(o[k]?.at>=geheugen[k].at))o[k]=geheugen[k];return o};
  // Pluimuren gaan voor; zijn die er niet of te oud, dan de gewone uurverwachting.
  const kiesUren=plek=>{const r=lees()[plek];return r&&Date.now()-r.at<48*36e5?r:reserve[plek]&&Date.now()-reserve[plek].at<12*36e5?reserve[plek]:null};
@@ -7261,7 +7261,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   for(let i=0;i<X.length-1;i++){const h=Math.max(0,i-1),j=Math.min(X.length-1,i+2);p+=` C${q(X[i]+(X[i+1]-X[h])/6,Y[i]+(Y[i+1]-Y[h])/6)} ${q(X[i+1]-(X[j]-X[i])/6,Y[i+1]-(Y[j]-Y[i])/6)} ${q(X[i+1],Y[i+1])}`}
   return p;
  }
- const bft=v=>{const g=[1,6,12,20,29,39,50,62,75,89,103,118];let i=0;while(i<12&&v>=g[i])i++;return i};
+ const bft=v=>{const g=[1,6,12,20,29,39,50,62,75,89,103,118];let i=0;while(i<12&&v>=g[i])i++;return i};let paars=false;
  function beeld(u,rijen,rec,lat,lon){
   const start=rijen[0].date+'T00:00',punt=[],D=rijen.length,N=24*D,smal=D>5;
   for(let i=0;i<=N;i++){const t=plus(start,i);let w=u.get(t);if((!w||!num(w[0]))&&t.slice(11,13)==='02'&&i)w=punt[i-1].w;if(!w||!num(w[0]))return null;punt.push({t,w})}
@@ -7276,7 +7276,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const TK=[[36,"#8e0f3a"],[30,"#d0202a"],[24,"#ea6a1c"],[18,"#e3a514"],[13,"#7fae2e"],[8,"#23a39a"],[3,"#2494d6"],[-2,"#2b5fd0"],[-10,"#4b3fb0"]];
   uit.push(`<linearGradient id="rwTempLijn" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(36).toFixed(1)}" y2="${y(-10).toFixed(1)}">${TK.map(([t,k])=>`<stop offset="${((36-t)/46).toFixed(3)}" stop-color="${k}"/>`).join("")}</linearGradient><path d="${vloeiend(T.map((_,i)=>x(i)),T.map(y))}" fill="none" stroke="url(#rwTempLijn)" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`);
   const K=[...Array(N)].map((_,i)=>punt[i+1].w[2]||0),Z=[...Array(N)].map((_,i)=>punt[i+1].w[3]||0),W=punt.map(p=>p.w[4]);
-  K.forEach((k,i)=>{if(k>=3)vak(x(i),yR-hR*k/100,st+.15,hR*k/100,'--u-nat')});
+  const wit=i=>vlok.plek===mixLocationId()&&vlok.uren.has(punt[i+1].t);
+  K.forEach((k,i)=>{if(k>=3)vak(x(i),yR-hR*k/100,st+.15,hR*k/100,wit(i)?'--u-sneeuw':'--u-nat')});
+  paars=K.some((k,i)=>k>=10&&wit(i));
   Z.forEach((z,i)=>{if(z>=.03)vak(x(i),yZ-hZ*Math.min(1,z),st+.15,hZ*Math.min(1,z),'--u-zon')});
   for(const q of [yR,yZ])uit.push(`<line x1="${L}" x2="${B-R}" y1="${q}" y2="${q}" style="stroke:var(--u-lijn)"/>`);
   tekst(L+4,50,'Temperatuur',16,'--u-inkt',700,'start',true);tekst(L+4,yR-hR-26,'Kans op neerslag',16,'--u-inkt',700,'start',true);tekst(L+4,yZ-hZ-6,'Zon',16,'--u-inkt',700,'start',true);
@@ -7315,23 +7317,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if($('model').value==='mix'&&navigator.onLine!==false&&!forecastRateLimitedToday()&&pogingen<6&&Date.now()-laatst>(pogingen?120000:0)){pogingen++;laatst=Date.now();setTimeout(()=>{const r=lees()[plek];if(plek===mixLocationId()&&!(r&&Date.now()-r.at<=48*36e5))scanEnsembleAlerts()},4000)}
   }
   if(!rec)return verberg();
-  const sleutel=[plek,rec.at,nlToday(),nlHourNow(),...rijen.map(r=>[r.date,r.max,r.min,r.precip,r.sun,r.windDir].join())].join('|');
+  const sleutel=[plek,rec.at,nlToday(),nlHourNow(),vlok.plek===plek?[...vlok.uren].join():'',...rijen.map(r=>[r.date,r.max,r.min,r.precip,r.sun,r.windDir].join())].join('|');
   if(sleutel===vorige&&!p.hidden)return;
   let svg=null,toon=rijen;for(;toon.length>=5&&!svg;toon=toon.slice(0,-1)){svg=beeld(reeks(rec,toon),toon,rec,Number($('lat').value),Number($('lon').value));if(svg)break}
   if(!svg)return verberg();
-  vorige=sleutel;p.querySelector('.rwUrenVak').innerHTML=svg;
+  vorige=sleutel;p.querySelector('.rwUrenVak').innerHTML=svg;p.querySelector('.rwUrenPaars').hidden=!paars;
   p.querySelector('.rwUrenAantal').textContent={5:'Vijf',6:'Zes',7:'Zeven'}[toon.length];p.querySelector('.rwUrenPlek').textContent=($('place')?.value||'').split(',')[0];p.hidden=false;
  }
  function start(){
   const res=document.getElementById('results');if(!res||document.getElementById('rwUrenPanel'))return;
   const p=document.createElement('section');p.id='rwUrenPanel';p.className='panel';p.hidden=true;
-  p.innerHTML='<strong>🕐 <span class="rwUrenAantal">Zeven</span> dagen in beeld · <span class="rwUrenPlek"></span></strong><div class="rwUrenVak"></div><div class="note">Groen: droog. Groene rand: de meeste kans op droog weer.</div>';
+  p.innerHTML='<strong>🕐 <span class="rwUrenAantal">Zeven</span> dagen in beeld · <span class="rwUrenPlek"></span></strong><div class="rwUrenVak"></div><div class="note"><span class="rwUrenPaars" hidden>Paars: daar kan natte sneeuw of sneeuw vallen. </span>Groen: droog. Groene rand: de meeste kans op droog weer.</div>';
   res.before(p);
   const veilig=()=>{try{teken()}catch(e){console.warn('Uurgrafiek',e);p.hidden=true}};
   let raf=0;new MutationObserver(()=>{if(!raf)raf=setTimeout(()=>{raf=0;veilig()},20)}).observe(res,{childList:true});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)veilig()});setInterval(veilig,60000);veilig();
  }
- window.rwUren={bewaar,teken,reserve:(plek,at,tijd,uur)=>{if(reserve[plek]?.at===at)return;const eerst=!kiesUren(plek);reserve[plek]={at,van:tijd[0],off:(Date.parse(tijd[0]+':00Z')-rwNacht.utc(tijd[0]))/1000,tijd,uur};if(eerst){try{teken()}catch(e){console.warn('Uurgrafiek',e)}}},uren:()=>{const r=kiesUren(mixLocationId());return r&&typeof lastRows!=='undefined'?reeks(r,(lastRows||[]).filter(x=>num(x.max)&&num(x.min)&&x.max>-90)):null}};
+ window.rwUren={bewaar,teken,vlokken:(plek,uren)=>{vlok={plek,uren:new Set(uren)};try{teken()}catch(e){console.warn('Uurgrafiek',e)}},reserve:(plek,at,tijd,uur)=>{if(reserve[plek]?.at===at)return;const eerst=!kiesUren(plek);reserve[plek]={at,van:tijd[0],off:(Date.parse(tijd[0]+':00Z')-rwNacht.utc(tijd[0]))/1000,tijd,uur};if(eerst){try{teken()}catch(e){console.warn('Uurgrafiek',e)}}},uren:()=>{const r=kiesUren(mixLocationId());return r&&typeof lastRows!=='undefined'?reeks(r,(lastRows||[]).filter(x=>num(x.max)&&num(x.min)&&x.max>-90)):null}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
@@ -8004,7 +8006,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   const plek=mixLocationId(),extra=await haal(plek);if(plek!==mixLocationId())return;geefReserve(plek);
   const lat=Number($('lat').value),lon=Number($('lon').value),kansen=await kansenVan(plek);if(plek!==mixLocationId())return;
   const nu=lokaal(Date.now());let k2=kansen;try{k2=window.rwSneeuw?.zuiver(maak(window.rwUren.uren(),extra,kansen,lat,lon),kansen,nu)||kansen}catch(e){console.warn('Hagel',e)}
-  const N=maak(window.rwUren.uren(),extra,k2,lat,lon),v=N.vannacht(nu),p=paneel();try{window.rwSneeuw?.toon(N,kansen,nu)}catch(e){console.warn('Sneeuw',e)}laatste={plek,N};kaarten();
+  const N=maak(window.rwUren.uren(),extra,k2,lat,lon),v=N.vannacht(nu),p=paneel();try{window.rwSneeuw?.toon(N,kansen,nu);window.rwUren.vlokken(plek,window.rwSneeuw?.vlokuren(N,k2)||[])}catch(e){console.warn('Sneeuw',e)}laatste={plek,N};kaarten();
   if(!v){p.hidden=true;return}
   const ms=N.middernacht(v.d),st=extra?N.sterren(nu):[],zw=st.length>2?N.zwerm(nu,st):'',open=p.querySelector('details')?.open;
   const html=`<h2>🌙 Vannacht · ${($('place')?.value||'').split(',')[0]}</h2><div class="rwNachtRij">${v.delen.map(x=>`<div><b>${x.naam}</b><small>rond ${x.om} uur</small>${rwSym(x.maan?x.sym:x.sym.replace(/^🌙/u,'✨'),false,'rwSym',ms)}<b class="t${x.t<0?' kou':''}">${Math.round(x.t)}°</b></div>`).join('')}</div><p>🌡️ ${[v.koel,...v.zinnen].join(' ')}</p>${v.regel?`<p>${v.regel}</p>`:''}<p>🌙 ${N.maanzin(v.d)}</p>`
@@ -8155,7 +8157,14 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   setTimeout(alles,1500);setTimeout(alles,8000);setInterval(alles,6e4);document.addEventListener('visibilitychange',alles);
   const n=document.getElementById('nowUpdated');if(n)new MutationObserver(alles).observe(n,{childList:true});
  }
- window.rwSneeuw={zuiver,toon,sneeuw,kop,regel,regels,zon,kwBeeld};
+ // Uren waarin neerslag als (natte) sneeuw kan vallen; zelfde regel als vlokuren in dagbeeld.py.
+ function vlokuren(N,kansen){
+  const uit=[];
+  for(const r of lastRows||[]){if(!num(r.max)||r.max>=6.5||r.max<-90||!((kansen?.sneeuw?.[r.date]||0)>=40))continue;
+   for(let h=0;h<24;h++){const t=plus(r.date+'T00:00',h),u=N.uur(t);if(u&&num(u.dauw)&&u.t-(u.t-u.dauw)/3<=2.5)uit.push(t)}}
+  return uit;
+ }
+ window.rwSneeuw={vlokuren,zuiver,toon,sneeuw,kop,regel,regels,zon,kwBeeld};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
