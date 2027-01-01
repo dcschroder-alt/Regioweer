@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v139</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v140</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -1185,7 +1185,7 @@ function rwAutoCleanupOldRuns(){
  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
  try{
   // Grote modelcaches: bewaar alleen records van vandaag en gisteren.
-  for(const k of ['rw-forecast-cache-v112-core9','rw-full-modelmix-cache-v104','rw-day-hourly-v106']){
+  for(const k of ['rw-forecast-cache-v113-core9','rw-full-modelmix-cache-v104','rw-day-hourly-v107']){
    const o=read(k);if(!o||Array.isArray(o)||typeof o!=='object')continue;let changed=false;
    for(const id of Object.keys(o)){const ts=o[id]?.savedAt||o[id]?.loadedAt;if(ts&&!rwKeepRecentTs(ts)){delete o[id];removed++;changed=true}}
    if(changed)put(k,o);
@@ -1317,8 +1317,9 @@ const MODELS={
 }
 const CORE_MIX_MODELS=['harmonie','icon_d2','arome','icon','arpege','ecmwf','gfs','aifs','gem'];
 const MODEL_TOTAL=CORE_MIX_MODELS.length;
-const FORECAST_CACHE_KEY='rw-forecast-cache-v112-core9',FORECAST_RATE_KEY='rw-forecast-rate-v112-core9';
-const FULL_MIX_CACHE_KEY='rw-full-modelmix-cache-v112-core9';
+try{for(const k of ['rw-forecast-cache-v112-core9','rw-full-modelmix-cache-v112-core9'])localStorage.removeItem(k)}catch(e){}
+const FORECAST_CACHE_KEY='rw-forecast-cache-v113-core9',FORECAST_RATE_KEY='rw-forecast-rate-v112-core9';
+const FULL_MIX_CACHE_KEY='rw-full-modelmix-cache-v113-core9';
 function mixLocationId(){const lat=Number($('lat').value),lon=Number($('lon').value);return `${Number.isFinite(lat)?lat.toFixed(3):$('lat').value},${Number.isFinite(lon)?lon.toFixed(3):$('lon').value}`}
 function cleanStoredRow(r){if(!r||typeof r!=='object')return null;return {date:r.date,max:r.max,min:r.min,precip:r.precip,dayPrecip:r.dayPrecip,sun:r.sun,snow:r.snow,pop:r.pop,dayPop:r.dayPop,uv:r.uv,gust:r.gust,gustHoog:r.gustHoog,wind:r.wind,windDir:r.windDir,cloud:r.cloud,humidity:r.humidity,dew:r.dew,pressure:r.pressure,cape:r.cape,thunder:r.thunder,hail:r.hail,complete:r.complete!==false,tempHourCount:r.tempHourCount,firstTempHour:r.firstTempHour,lastTempHour:r.lastTempHour,dayCodes:Array.isArray(r.dayCodes)?r.dayCodes:[],codes:Array.isArray(r.codes)?r.codes:[]}}
 function saveFullMixCache(data,mixRows){try{if($('model').value!=='mix'||!mixRows?.length)return;const all=JSON.parse(localStorage.getItem(FULL_MIX_CACHE_KEY)||'{}'),models={};for(const [k,rows] of Object.entries(data||{})){if(!rows?.length)continue;models[k]={runUsed:rows._runUsed||null,loadedAt:rows._loadedAt||Date.now(),rows:Array.from(rows,cleanStoredRow).filter(Boolean)}}const geladen=Object.values(models).map(m=>m.loadedAt).filter(Number.isFinite);all[mixLocationId()]={savedAt:geladen.length?Math.max(...geladen):Date.now(),ankers:lastEnsembleTempAnchors||{},place:$('place').value||'',models,mixRows:Array.from(mixRows,r=>({...cleanStoredRow(r),performanceTx:r.performanceTx,txLow:r.txLow,txHigh:r.txHigh,tnLow:r.tnLow,tnHigh:r.tnHigh,count:r.count,agreement:r.agreement,tempAgreement:r.tempAgreement,precipAgreementScore:r.precipAgreementScore,typeAgreement:r.typeAgreement,sunAgreement:r.sunAgreement,modelKeys:r.modelKeys,mixMode:r.mixMode,type:r.type,shortTermMix:r.shortTermMix,ensembleCount:r.ensembleCount||0,ensembleNames:r.ensembleNames||[],ensembleKeys:r.ensembleKeys||[],ensRange:r.ensRange||null})).filter(Boolean)};const ids=Object.keys(all).sort((a,b)=>(all[b]?.savedAt||0)-(all[a]?.savedAt||0));for(const id of ids.slice(10))delete all[id];localStorage.setItem(FULL_MIX_CACHE_KEY,JSON.stringify(all))}catch(e){console.warn('Volledige modelmixcache opslaan mislukt',e)}}
@@ -1424,7 +1425,7 @@ async function fetchModel(key,visual=true,runOverride=null){
      if(!r.ok||j.error){const msg=j.reason||`HTTP ${r.status}`;if(isForecastRateLimit(msg)){markForecastRateLimited();if(cached)return cached;throw new Error(msg)}throw new Error(msg)}
      if(!j.hourly?.time)throw new Error('Geen uurgegevens');
      let rows=hourlyToDaily(j.hourly);rows._modelUsed=mm;rows._runUsed=isAutoRun()?(j.model_run||j.run_time||j.initialization_time||'nieuwste beschikbare run'):(runOverride||runIso());rows._loadedAt=Date.now();
-     if(key==='gfs' && visual){
+     if((key==='gfs'||key==='gem') && visual){
        try{
          let eu=extraHourlyUrl(mm,'precipitation,sunshine_duration,weather_code');
          if(runOverride&&!isAutoRun()) eu=eu.replace(encodeURIComponent(runIso()),encodeURIComponent(runOverride));
@@ -1444,9 +1445,9 @@ function mergeGfsVisual(rows,j,v){
  const vals=j.hourly?.[v]||[];
  for(let i=0;i<(j.hourly?.time||[]).length;i++){
    const r=map[j.hourly.time[i].slice(0,10)], val=vals[i]; if(!r||val==null)continue;
-   if(v==='precipitation')r.precip=(Number.isFinite(r.precip)?r.precip:0)+(+val||0);
+   const hh=+j.hourly.time[i].slice(11,13);if(v==='precipitation'){r.precip=(Number.isFinite(r.precip)?r.precip:0)+(+val||0);if(hh>=6&&hh<18)r.dayPrecip=(Number.isFinite(r.dayPrecip)?r.dayPrecip:0)+(+val||0)}
    else if(v==='sunshine_duration')r.sun=(Number.isFinite(r.sun)?r.sun:0)+(+val||0)/3600;
-   else if(v==='weather_code'){if(!Array.isArray(r.codes))r.codes=[];r.codes.push(+val)}
+   else if(v==='weather_code'){const c=+val;if(!Array.isArray(r.codes))r.codes=[];r.codes.push(c);if(hh>=8&&hh<19)(r.dayCodes||=[]).push(c);if(c>=71&&c<=77||c===85||c===86){r.snowCodeHours=(r.snowCodeHours||0)+1;r.snowObserved=true}else if(c===68||c===69){r.mixedCodeHours=(r.mixedCodeHours||0)+1;r.snowObserved=true}if(c>=51&&c<=77||c>=80&&c<=86)r.precipCodeHours=(r.precipCodeHours||0)+1;if(c>=95)r.thunder=true;if(c===96||c===99)r.hail=true}
  }
  return rows
 }
@@ -1454,11 +1455,11 @@ function hourlyToDaily(h){
  const map={};
  for(let i=0;i<h.time.length;i++){
    let d=h.time[i].slice(0,10),hr=h.time[i].slice(11,13),t=h.temperature_2m?.[i];
-   if(!map[d])map[d]={date:d,max:-99,min:99,precip:0,dayPrecip:0,sun:0,snow:null,snowObserved:false,snowCodeHours:0,mixedCodeHours:0,precipCodeHours:0,pop:null,uv:null,gust:null,codes:[],dayCodes:[],hours:new Set(),tempHours:new Set()};
+   if(!map[d])map[d]={date:d,max:-99,min:99,precip:null,dayPrecip:null,sun:null,snow:null,snowObserved:false,snowCodeHours:0,mixedCodeHours:0,precipCodeHours:0,pop:null,uv:null,gust:null,codes:[],dayCodes:[],hours:new Set(),tempHours:new Set()};
    let o=map[d]; o.hours.add(hr);
    if(t!=null&&Number.isFinite(+t)){o.tempHours.add(hr);o.max=Math.max(o.max,+t);o.min=Math.min(o.min,+t)}
-   if(h.precipitation?.[i]!=null){const pr=+h.precipitation[i]||0;o.precip+=pr;const hh=+hr;if(hh>=6&&hh<18)o.dayPrecip+=pr;}
-   if(h.sunshine_duration?.[i]!=null)o.sun+=+h.sunshine_duration[i]/3600;
+   if(h.precipitation?.[i]!=null){const pr=+h.precipitation[i]||0;o.precip=(o.precip??0)+pr;const hh=+hr;if(hh>=6&&hh<18)o.dayPrecip=(o.dayPrecip??0)+pr;}
+   if(h.sunshine_duration?.[i]!=null)o.sun=(o.sun??0)+ +h.sunshine_duration[i]/3600;
       if(h.weather_code?.[i]!=null){const wc=+h.weather_code[i];o.codes.push(wc);const hh=+hr;if(hh>=8&&hh<19)o.dayCodes.push(wc);if(wc>=71&&wc<=77||wc===85||wc===86){o.snowCodeHours++;o.snowObserved=true}else if(wc===68||wc===69){o.mixedCodeHours++;o.snowObserved=true}if((wc>=51&&wc<=77)||(wc>=80&&wc<=86))o.precipCodeHours++;}
    if(h.snowfall?.[i]!=null&&Number.isFinite(+h.snowfall[i])){o.snow=(o.snow??0)+Math.max(0,+h.snowfall[i]);o.snowObserved=true;}
  }
@@ -1526,7 +1527,7 @@ function precipitationPhase(r){
 }
 function precipitationPhaseNote(r){const p=precipitationPhase(r);if(!p||p==='regen')return '';return `❄️ ${p.charAt(0).toUpperCase()+p.slice(1)} · neerslagsoort indicatief`;}
 function centralForecastText(r){
- const phase=daytimePrecip(r)>=.1?precipitationPhase(r):'';if(phase==='sneeuw of natte sneeuw')return 'Kans op sneeuw of natte sneeuw';if(phase==='regen of natte sneeuw mogelijk')return 'Kans op regen of natte sneeuw';if(phase.startsWith('neerslagsoort onzeker'))return 'Kans op neerslag, mogelijk winters';const t=centralWeatherType(r),rain=daytimePrecip(r),dayPop=Number.isFinite(r?.dayPop)?Number(r.dayPop):0;
+ const phase=daytimePrecip(r)>=.15?precipitationPhase(r):'';if(phase==='sneeuw of natte sneeuw')return 'Kans op sneeuw of natte sneeuw';if(phase==='regen of natte sneeuw mogelijk')return 'Kans op regen of natte sneeuw';if(phase.startsWith('neerslagsoort onzeker'))return 'Kans op neerslag, mogelijk winters';const t=centralWeatherType(r),rain=daytimePrecip(r),dayPop=Number.isFinite(r?.dayPop)?Number(r.dayPop):0;
  if(rain<0.1){
    let base=({sun:'Veel zon',mostly_sunny:'Vrij zonnig',partly:'Zon en wolken',mostly_cloudy:'Veel bewolking, weinig zon',cloud:'Geheel bewolkt'})[t]||'Veel bewolking';
    // Alleen bij een duidelijke minderheid (maar droge mediaan) kort nuanceren.
@@ -1558,10 +1559,10 @@ function modelAgreementDetail(vals){
   if(!vals?.length)return {total:null,temp:null,precip:null,type:null,sun:null};
   // Alleen TX telt voor de dagkleur. Verschillen in TN/nachtweer worden apart gesignaleerd.
   const temp=spreadScore(vals.map(v=>v.max));
-  const dry=vals.filter(v=>daytimePrecip(v)<0.1).length,wet=vals.filter(v=>daytimePrecip(v)>=0.1).length,known=dry+wet;
+  const bekend=vals.filter(v=>Number.isFinite(v?.precip)),dry=bekend.filter(v=>daytimePrecip(v)<0.1).length,known=bekend.length,wet=known-dry;
   let precip=known?Math.round(Math.max(dry,wet)/known*100):null;
   if(dry===known&&known)precip=100;
-  const types=vals.map(agreementWeatherClass),counts={};for(const t of types)counts[t]=(counts[t]||0)+1;
+  const types=bekend.filter(v=>Number.isFinite(v.sun)).map(agreementWeatherClass),counts={};for(const t of types)counts[t]=(counts[t]||0)+1;
   const type=types.length?Math.round(Math.max(...Object.values(counts))/types.length*100):null;
   const suns=vals.map(v=>v.sun).filter(Number.isFinite);let sun=null;if(suns.length>=2){const sp=Math.max(...suns)-Math.min(...suns);sun=sp<=2?100:sp<=4?90:sp<=6?75:sp<=8?60:45}
   if(vals.length<3)return {total:null,temp,precip,type,sun};
@@ -1569,7 +1570,7 @@ function modelAgreementDetail(vals){
   let total=w?Math.round(parts.reduce((a,x)=>a+x[0]*x[1],0)/w):null;
   if(type>=85&&precip>=85&&temp>=75)total=Math.max(total,82);
   if(type>=90&&precip>=90&&temp>=80)total=Math.max(total,86);
-  const txa=vals.map(v=>v.max).filter(Number.isFinite),pra=vals.map(v=>daytimePrecip(v)).filter(Number.isFinite),txsp=txa.length?Math.max(...txa)-Math.min(...txa):99,pravg=pra.length?pra.reduce((a,b)=>a+b,0)/pra.length:99;
+  const txa=vals.map(v=>v.max).filter(Number.isFinite),pra=bekend.map(v=>daytimePrecip(v)),txsp=txa.length?Math.max(...txa)-Math.min(...txa):99,pravg=pra.length?pra.reduce((a,b)=>a+b,0)/pra.length:99;
   if(txsp<=2.5&&pravg<1.5&&type>=55)total=Math.max(total,72);
   const sunVals=vals.map(v=>v.sun).filter(Number.isFinite),meanSun=sunVals.length?sunVals.reduce((a,b)=>a+b,0)/sunVals.length:null;
   // Bij een vrijwel gelijk dagbeeld (zelfde TX, veel zon, hooguit lichte neerslag)
@@ -1604,7 +1605,7 @@ function mixSourceLabel(r){const m=Number(r?.count)||0,e=Number(r?.ensembleCount
 function iconFor(t){return {sun:'☀️',mostly_sunny:'🌤️',partly:'⛅',mostly_cloudy:'🌥️',cloud:'☁️',sunshowers:'🌦️',showers:'🌦️',rain:'🌧️',clear_night:'🌙',partly_night:'🌙',cloud_night:'☁️',rain_night:'🌧️'}[t]||'☁️'}
 // De neerslagsoort uit de dagmix heeft voorrang op het algemene weersymbool.
 function forecastIcon(r,type){
- const phase=precipitationPhase(r),basis=(i=>i==='🌦️'&&Number.isFinite(r?.sun)&&(r.sun<.5||(x=>x!==null&&x<=.2)(sunshineFraction(r)))?'🌧️':i)(iconFor(type||r?._visualType||r?.type||centralWeatherType(r))),codes=(r?.dayCodes||[]).filter(Number.isFinite),deel=f=>codes.length>=6?codes.filter(f).length/codes.length:0,nat=!!phase&&(daytimePrecip(r)>=.1||basis==='🌦️'||basis==='🌧️');
+ const phase=precipitationPhase(r),basis=(i=>i==='🌦️'&&Number.isFinite(r?.sun)&&(r.sun<.5||(x=>x!==null&&x<=.2)(sunshineFraction(r)))?'🌧️':i)(iconFor(type||r?._visualType||r?.type||centralWeatherType(r))),codes=(r?.dayCodes||[]).filter(Number.isFinite),deel=f=>codes.length>=6?codes.filter(f).length/codes.length:0,nat=!!phase&&(daytimePrecip(r)>=.15||basis==='🌦️'||basis==='🌧️');
  if(!nat)return deel(c=>c===45||c===48)>=.4?'🌫️':basis;
  if(nat&&deel(c=>c===56||c===57||c===66||c===67)>=.15)return '🌧️🧊';
  if(phase==='sneeuw of natte sneeuw')return Number.isFinite(r.max)&&r.max>=3?'🌧️❄️':basis==='🌦️'?'🌦️❄️':'🌨️';
@@ -1705,10 +1706,10 @@ function buildMix(data){
    let thunderChance=pct(vals.filter(v=>v.thunder===true).length,vals.length), hailChance=pct(vals.filter(v=>v.hail===true).length,vals.length);
    let probVals=vals.map(v=>v.pop).filter(Number.isFinite);
    const wetCount=vals.filter(v=>Number.isFinite(v.precip)&&v.precip>=0.1).length; const dryCount=vals.filter(v=>Number.isFinite(v.precip)&&v.precip<0.1).length;
-   const dayWetCount=vals.filter(v=>daytimePrecip(v)>=0.1).length, dayDryCount=vals.filter(v=>daytimePrecip(v)<0.1).length;
-   let precipAgreement=pct(wetCount,vals.length), dayPop=pct(dayWetCount,vals.length); let apiPop=probVals.length?probVals.reduce((a,b)=>a+b,0)/probVals.length:null;
-   let finalPop=dryCount===vals.length?0:(Number.isFinite(apiPop)?Math.max(apiPop,precipAgreement??0):precipAgreement);
-   if(dayDryCount===vals.length)dayPop=0;
+   const metRegen=vals.filter(v=>Number.isFinite(v.precip)),dayWetCount=metRegen.filter(v=>daytimePrecip(v)>=0.1).length, dayDryCount=metRegen.length-dayWetCount;
+   let precipAgreement=pct(wetCount,metRegen.length), dayPop=pct(dayWetCount,metRegen.length); let apiPop=probVals.length?probVals.reduce((a,b)=>a+b,0)/probVals.length:null;
+   let finalPop=metRegen.length&&dryCount===metRegen.length?0:(Number.isFinite(apiPop)?Math.max(apiPop,precipAgreement??0):precipAgreement);
+   if(metRegen.length&&dayDryCount===metRegen.length)dayPop=0;
    let usedKeys=items.map(x=>x.key),txs=vals.map(v=>v.max).filter(Number.isFinite),tns=vals.map(v=>v.min).filter(Number.isFinite);
    const ens=ensembleTempForDate(date),ensTx=ens.map(x=>x.tx).filter(Number.isFinite),ensTn=ens.map(x=>x.tn).filter(Number.isFinite),allTx=[...txs,...ensTx],allTn=[...tns,...ensTn];
    const ad=modelAgreementDetail(vals),tempAgreementWithEns=spreadScore(allTx);
@@ -1885,8 +1886,8 @@ function mixDateFromData(data,date){
  const base=new Date($('date').value+'T12:00:00'),d=new Date(date+'T12:00:00'),off=Math.max(0,Math.round((d-base)/86400000));
  const keys=mixKeysForOffset(off,date,maps);
  const vals=keys.map(k=>maps[k]?.[date]).filter(Boolean);if(!vals.length)return null;
- const probVals=vals.map(v=>v.pop).filter(Number.isFinite),wet=vals.filter(v=>v.precip>=0.1).length,dry=vals.filter(v=>v.precip<0.1).length,precipAgreement=pct(wet,vals.length),apiPop=probVals.length?probVals.reduce((a,b)=>a+b,0)/probVals.length:null;
- const finalPop=dry===vals.length?0:(Number.isFinite(apiPop)?Math.max(apiPop,precipAgreement??0):precipAgreement),tx=vals.map(v=>v.max).filter(Number.isFinite),tn=vals.map(v=>v.min).filter(Number.isFinite),dayPop=pct(vals.filter(v=>daytimePrecip(v)>=0.1).length,vals.length);
+ const probVals=vals.map(v=>v.pop).filter(Number.isFinite),met=vals.filter(v=>Number.isFinite(v.precip)),wet=met.filter(v=>v.precip>=0.1).length,dry=met.length-wet,precipAgreement=pct(wet,met.length),apiPop=probVals.length?probVals.reduce((a,b)=>a+b,0)/probVals.length:null;
+ const finalPop=met.length&&dry===met.length?0:(Number.isFinite(apiPop)?Math.max(apiPop,precipAgreement??0):precipAgreement),tx=vals.map(v=>v.max).filter(Number.isFinite),tn=vals.map(v=>v.min).filter(Number.isFinite),dayPop=pct(met.filter(v=>daytimePrecip(v)>=0.1).length,met.length);
  const r={date,max:modelMedian(vals,'max'),min:modelMedian(vals,'min'),txLow:tx.length?Math.min(...tx):null,txHigh:tx.length?Math.max(...tx):null,tnLow:tn.length?Math.min(...tn):null,tnHigh:tn.length?Math.max(...tn):null,precip:modelMedian(vals,'precip'),dayPrecip:modelMedian(vals,'dayPrecip'),sun:modelMedian(vals,'sun'),pop:finalPop,dayPop,uv:modelMedian(vals,'uv'),wind:modelMedian(vals,'wind'),gust:rwStoot(keys.map(k=>({v:maps[k]?.[date]?.gust,w:adjustedWeight(k,off)}))),gustHoog:maxv(vals,'gust'),snow:modelMedian(vals,'snow'),snowChance:pct(vals.filter(v=>Number.isFinite(v.snow)&&v.snow>0.1).length,vals.filter(v=>Number.isFinite(v.snow)).length),thunderChance:pct(vals.filter(v=>v.thunder===true).length,vals.length),hailChance:pct(vals.filter(v=>v.hail===true).length,vals.length),count:vals.length,agreement:modelAgreement(vals),modelKeys:keys};r.type=centralWeatherType(r);return r;
 }
 function allModelsDryForDate(date){
