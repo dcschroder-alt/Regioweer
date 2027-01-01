@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v148</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v149</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -5729,6 +5729,7 @@ const RICO_UNITS={sky:'°C',tx:'°C',tn:'°C',rain:'mm',sun:'uur',wind:'Bft',gus
 const RICO_PRIORITY=['Houten','Amsterdam','Groningen','Maastricht','Rotterdam','Enschede','Vlissingen','Den Helder','Leeuwarden','Eindhoven','Apeldoorn','Emmen','Breda','Venlo','Emmeloord','Nijmegen','Terschelling'];
 function ricoWindBft(kmh){const limits=[1,6,12,20,29,39,50,62,75,89,103,118],i=limits.findIndex(x=>kmh<x);return i>=0?i:12}
 function ricoEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function ricoKaartSneeuw(x){return x.tx>=6.5?0:x.tx>=3&&x.rain>=.3?Math.min(x.snow,.49):x.snow}
 function ricoDayIcon(rain,sun,date,lat=52.1,lon=5.1,snow=0){
  const sky=ricoDailySky(sun,date,lat,lon);
  if(Number.isFinite(snow)&&snow>=.5)return sky&&!['cloud','mostly_cloudy'].includes(sky.type)?'🌦️❄️':'🌨️';
@@ -5785,7 +5786,7 @@ function ricoDrawMapMarkers(){
  for(const x of chosen){
   const n=x.point.n,{w,h}=geo.get(x);shown++;
   const v=ricoVal(x),s=ricoLayerStyle(key,v),dir=Number.isFinite(x.dir)?x.dir:null;
-  const sym=t=>(typeof rwSym==='function'&&rwSym(t))||t,pre=key==='sky'?`<i>${sym(ricoDayIcon(x.rain,x.sun,ricoMapDate,x.point.lat,x.point.lon,x.tx>=6.5?0:x.snow))}</i>`:key==='wind'&&dir!==null?`<i class="rmArrow" style="transform:rotate(${Math.round(dir+180)}deg)">↑</i>`:'';
+  const sym=t=>(typeof rwSym==='function'&&rwSym(t))||t,pre=key==='sky'?`<i>${sym(ricoDayIcon(x.rain,x.sun,ricoMapDate,x.point.lat,x.point.lon,ricoKaartSneeuw(x)))}</i>`:key==='wind'&&dir!==null?`<i class="rmArrow" style="transform:rotate(${Math.round(dir+180)}deg)">↑</i>`:'';
   const html=`<div class="rmPin${groot?' rmGroot':''}${n===ricoMapPlace?' rmPicked':''}"><span class="rmVal">${pre}${s.label}</span>${names?`<span class="rmName">${ricoEsc(n)}</span>`:''}</div>`;
   const m=L.marker([x.point.lat,x.point.lon],{icon:L.divIcon({className:'rmIcon',html,iconSize:[w,h],iconAnchor:[w/2,15]}),keyboard:true,title:`${n}: ${ricoPointText(key,v)}`,alt:`${n}: ${ricoPointText(key,v)}`,zIndexOffset:n===ricoMapPlace?1000:0});
   m.on('click',()=>{ricoMapPlace=ricoMapPlace===n?'':n;ricoDrawMapMarkers();ricoMapSide()}).addTo(ricoLeafletLayer);
@@ -5808,7 +5809,7 @@ function ricoMapSide(){
  else{
   const field=key==='sky'?'tx':key,mv=(cur.modelVals||[]).map(m=>m[field]).filter(Number.isFinite),lo=Math.min(...mv),hi=Math.max(...mv);
   html+=`<section class="rmPlace"><div class="rmPlaceHead"><h4>${ricoEsc(ricoMapPlace)}</h4><button type="button" id="rmClose" aria-label="Sluit ${ricoEsc(ricoMapPlace)}">✕</button></div><p>${ricoLayerLabels[field]}: <b>${ricoPointText(key,ricoVal(cur))}</b>${mv.length>1&&ricoPointText(field,lo)!==ricoPointText(field,hi)?`; de ${mv.length} modellen geven ${ricoPointText(field,lo)} tot ${ricoPointText(field,hi)}`:mv.length===1?'; één model':`; ${mv.length} modellen zijn het eens`}.</p><div class="rmRows">`;
-  for(const d of days){const p=ricoDayPts(d).find(x=>x.point?.n===ricoMapPlace);if(!p||!Number.isFinite(p.tx))continue;html+=`<button type="button" data-rmday="${d.date}" class="${d.date===ricoMapDate?'on':''}"><span>${dayShort(d.date)}</span><i>${ricoDayIcon(p.rain,p.sun,d.date,p.point.lat,p.point.lon,p.tx>=6.5?0:p.snow)}</i><b>${Math.round(p.tx)}°<em>${Number.isFinite(p.tn)?Math.round(p.tn)+'°':''}</em></b><span>${ricoPointText('rain',p.rain)}</span><span>${ricoPointText('wind',p.wind)}</span></button>`}
+  for(const d of days){const p=ricoDayPts(d).find(x=>x.point?.n===ricoMapPlace);if(!p||!Number.isFinite(p.tx))continue;html+=`<button type="button" data-rmday="${d.date}" class="${d.date===ricoMapDate?'on':''}"><span>${dayShort(d.date)}</span><i>${ricoDayIcon(p.rain,p.sun,d.date,p.point.lat,p.point.lon,ricoKaartSneeuw(p))}</i><b>${Math.round(p.tx)}°<em>${Number.isFinite(p.tn)?Math.round(p.tn)+'°':''}</em></b><span>${ricoPointText('rain',p.rain)}</span><span>${ricoPointText('wind',p.wind)}</span></button>`}
   html+=`</div><button type="button" class="primary" id="rmUse">Volledige verwachting voor ${ricoEsc(ricoMapPlace)}</button></section>`;
  }
  side.innerHTML=html;
