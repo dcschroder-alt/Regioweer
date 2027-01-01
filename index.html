@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v138</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v139</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -2686,8 +2686,9 @@ function ricoPartInfo(rows,arrays,h0,h1,date){
  const st=date?ricoSunTimes(date):null,first=Math.min(...hours),last=Math.max(...hours)+1,light=st?Math.max(0,Math.min(last,st.down)-Math.max(first,st.up)):0;
  const sun=suns.length?modelMedianValue(suns):null,dark=st?light<(last-first)/4:(h0<6||h0>=18);
  let sky=ricoHourlyCloudSky(cloud);if(!dark&&Number.isFinite(sun)&&light>=1)sky=ricoSunSky(sun/light)||sky;
+ if(sky?.type==='sun'&&Number.isFinite(cloud)&&cloud>=40)sky=ricoSunSky(.7);
  const tq=q.map(r=>r.temp).filter(Number.isFinite),tm=tq.length?tq.reduce((a,b)=>a+b,0)/tq.length:null,ws=natte?wit/natte:0;
- const soort=natte&&ijs/natte>=.3?'ijzel':tm!==null&&tm>=4?'regen':ws>=.5?(tm!==null&&tm<.5?'sneeuw':'natte sneeuw'):ws>=.2?'regen of natte sneeuw':'regen';
+ const soort=natte&&ijs/natte>=.3?'ijzel':tm!==null&&tm>=4?'regen':ws>=.8||ws>=.5&&tm!==null&&tm<-.5?(tm!==null&&tm<.5?'sneeuw':'natte sneeuw'):ws>=.2?'regen of natte sneeuw':'regen';
  return {mm,share,level,cloud,sun,dark,sky,soort};
 }
 function ricoDayParts(rows,arrays,date){return RICO_PARTS.map(([name,a,b])=>({name,...(ricoPartInfo(rows,arrays,a,b,date)||{none:true})})).filter(x=>!x.none)}
@@ -2706,7 +2707,8 @@ function ricoRainText(parts,today,date){
  const wat=p=>p.level==='small'?(/sneeuw/.test(p.soort)?'een enkele winterse bui':'een enkele bui'):p.soort==='ijzel'?'regen, met kans op ijzel':p.mm<.5?'een beetje '+p.soort:p.soort;
  const zin=p=>p.level==='small'?`is ${wat(p)} mogelijk`:p.share>=80?`valt er waarschijnlijk ${wat(p)}`:`is er kans op ${wat(p)}`;
  const wanneer=a=>{const n=a.filter(x=>x!=='nacht'),rest=n.length?`in de ${ricoJoin(n)}`:'';return a.includes('nacht')?(today?'vannacht':dag?`in de nacht naar ${dag}`:'in de nacht')+(rest?' en '+rest:''):rest};
- const g=[];for(const p of parts){if(p.level==='dry')continue;const z=zin(p),x=g.find(y=>y.z===z);x?x.n.push(p.name):g.push({z,n:[p.name]})}
+ const klein=parts.filter(p=>p.level==='small'),wit=klein.filter(p=>/sneeuw/.test(p.soort)).map(p=>p.name),deels=wit.length>0&&wit.length<klein.length,kz=`is een enkele bui mogelijk, ${wanneer(wit)} misschien met natte sneeuw`;
+ const g=[];for(const p of parts){if(p.level==='dry')continue;const z=deels&&p.level==='small'?kz:zin(p),x=g.find(y=>y.z===z);x?x.n.push(p.name):g.push({z,n:[p.name]})}
  const droog=parts.some(p=>p.level==='dry'),hoofd=t=>t.charAt(0).toUpperCase()+t.slice(1);
  if(g.length===1&&!droog&&parts.length>1)return `${today?'De rest van de dag':'De hele dag'} ${g[0].z}.`;
  return g.map(x=>`${hoofd(wanneer(x.n))} ${x.z}.`).join(' ')+(droog?' Verder blijft het waarschijnlijk droog.':'');
