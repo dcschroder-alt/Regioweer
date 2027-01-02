@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v151</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v152</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -805,7 +805,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 <nav id="rwNav" aria-label="Snel naar onderdelen"></nav>
 
 
-<div class="modelForecastLabel"><b>Modelverwachting</b><span id="modelForecastFrom">vanaf vandaag · tik op een dag voor uurdetails</span></div><section class="panel" id="ricoMapSection"><div class="ricomapPanel"><div class="ricomapHeader"><strong>🗺️ Weerkaart Nederland</strong><span id="rmTitle"></span></div><div class="rmLayers" id="rmLayers" role="group" aria-label="Kies kaartlaag"></div><div class="rmDayBar"><button type="button" id="kaartPlay" aria-pressed="false">▶ Afspelen</button><div class="rmDays" id="kaartDagen" role="group" aria-label="Kies dag"></div></div><div class="rmGrid"><div class="rmMapCol"><div class="rmBlader"><button type="button" id="rmVorige" aria-label="Vorige dag">‹</button><b id="rmDagNaam" aria-live="polite"></b><button type="button" id="rmVolgende" aria-label="Volgende dag">›</button></div><div id="ricomapCanvas" role="group" aria-label="Kaart van Nederland met de verwachting per plaats"></div><div class="rmUnder"><span id="ricomapHint" class="note"></span><button type="button" id="rmReset">Heel Nederland</button></div></div><div id="rmSide" class="rmSide"></div></div><div id="ricomapStatus" class="note" aria-live="polite">De kaart verschijnt zodra de landelijke verwachting er is.</div><div class="ricomapControls rmData"><select id="ricomapDay" hidden aria-hidden="true"></select><select id="ricomapType" hidden aria-hidden="true"><option value="sky">Weerbeeld</option><option value="tx">Maximum</option><option value="tn">Minimum</option><option value="rain">Neerslag</option><option value="sun">Zon</option><option value="wind">Wind</option><option value="gust">Windstoten</option><option value="snow">Sneeuw</option></select><button id="ricomapRefresh" type="button" hidden>Kaart vernieuwen</button></div><div class="note">De waarden zijn modelmixverwachtingen voor 65 plaatsen, geen metingen. De middenwaarde is de mediaan van de 35 vaste landelijke punten.</div></div></section>
+<div class="modelForecastLabel"><b>Modelverwachting</b><span id="modelForecastFrom">vanaf vandaag · tik op een dag voor uurdetails</span></div><section class="panel" id="ricoMapSection"><div class="ricomapPanel"><div class="ricomapHeader"><strong>🗺️ Weerkaart Nederland</strong><span id="rmTitle"></span></div><div class="rmLayers" id="rmLayers" role="group" aria-label="Kies kaartlaag"></div><div class="rmDayBar"><button type="button" id="kaartPlay" aria-pressed="false">▶ Afspelen</button><div class="rmDays" id="kaartDagen" role="group" aria-label="Kies dag"></div></div><div class="rmGrid"><div class="rmMapCol"><div class="rmBlader"><button type="button" id="rmVorige" aria-label="Vorige dag">‹</button><b id="rmDagNaam" aria-live="polite"></b><button type="button" id="rmVolgende" aria-label="Volgende dag">›</button></div><div id="rmRegen" class="rmRegen" hidden></div><div id="ricomapCanvas" role="group" aria-label="Kaart van Nederland met de verwachting per plaats"></div><div class="rmUnder"><span id="ricomapHint" class="note"></span><button type="button" id="rmReset">Heel Nederland</button></div></div><div id="rmSide" class="rmSide"></div></div><div id="ricomapStatus" class="note" aria-live="polite">De kaart verschijnt zodra de landelijke verwachting er is.</div><div class="ricomapControls rmData"><select id="ricomapDay" hidden aria-hidden="true"></select><select id="ricomapType" hidden aria-hidden="true"><option value="sky">Weerbeeld</option><option value="tx">Maximum</option><option value="tn">Minimum</option><option value="rain">Neerslag</option><option value="sun">Zon</option><option value="wind">Wind</option><option value="gust">Windstoten</option><option value="snow">Sneeuw</option></select><button id="ricomapRefresh" type="button" hidden>Kaart vernieuwen</button></div><div class="note">De waarden zijn modelmixverwachtingen voor 65 plaatsen, geen metingen. De middenwaarde is de mediaan van de 35 vaste landelijke punten.</div></div></section>
 <section id="results" class="cards"></section>
 <section class="panel" id="rwControlPanel"><h2 class="rwControlTitle">Modelkeuze, vergelijken en delen</h2><details class="modelSettings"><summary id="modelSettingsSummary">⚙ Mix beste modellen · nieuwste runs</summary><div class="grid modelSettingsGrid">
 <div class="field"><label>Model</label><select id="model"><option value="mix">Mix beste modellen</option><option value="gfs">GFS Global</option><option value="gem">GEM Global (Canada · in modelmix)</option><option value="ecmwf">ECMWF IFS</option><option value="aifs">ECMWF AIFS</option><option value="icon">ICON-EU</option><option value="icon_d2">ICON-D2 2 km</option><option value="ukmo">UKMO Global 10 km</option><option value="arome">AROME France</option><option value="arpege">ARPEGE Europe</option><option value="harmonie">KNMI HARMONIE NL 2 km</option><option value="harmonie_eu">KNMI HARMONIE Europe</option><option value="dmi_harmonie">DMI HARMONIE Europe</option></select></div>
@@ -5751,7 +5751,7 @@ function ricoVal(x,key=ricoMapType){return x?.[key==='sky'?'tx':key]}
 function ricoPointText(key,v){if(!Number.isFinite(v))return '—';const s=ricoLayerStyle(key,v);return key==='wind'?`${s.label} Bft`:s.unit==='°C'?s.label:`${s.label} ${s.unit}`}
 function ricoDayPts(d){return [...(d?.pts||[]),...(d?.extra||[])]}
 function ricoMapDays(){return (nationalScanLastPack?.days||[]).filter(d=>d.date>=nlToday()).slice(0,15)}
-function ricoFitMap(){const el=document.getElementById('ricomapCanvas');if(!ricoLeafletMap||!el?.clientWidth)return;ricoLeafletMap.invalidateSize({pan:false});ricoLeafletMap.fitBounds([[50.74,3.33],[53.56,7.24]],{padding:el.clientWidth<500?[4,10]:[20,22],animate:false});ricoPasZoom=ricoLeafletMap.getZoom();ricoSleep()}
+function ricoFitMap(){const el=document.getElementById('ricomapCanvas');if(!ricoLeafletMap||!el?.clientWidth)return;ricoLeafletMap.invalidateSize({pan:false});ricoLeafletMap.fitBounds([[50.74,3.33],[53.56,7.24]],{paddingTopLeft:el.clientWidth<500?[4,8]:[20,8],paddingBottomRight:el.clientWidth<500?[4,18]:[20,40],animate:false});ricoPasZoom=ricoLeafletMap.getZoom();ricoSleep()}
 // Heel Nederland in beeld: vegen bladert door de dagen. Pas na inzoomen kun je de kaart schuiven.
 function ricoSleep(){if(!ricoLeafletMap)return;const in_=ricoPasZoom!==null&&ricoLeafletMap.getZoom()>ricoPasZoom+.05;ricoLeafletMap.dragging[in_?'enable':'disable']();document.getElementById('ricomapCanvas')?.classList.toggle('rmVeeg',!in_)}
 async function ricoEnsureMap(){
@@ -5769,11 +5769,64 @@ async function ricoEnsureMap(){
  let w=0;const fit=()=>{const n=el.clientWidth;if(!n||n===w)return;const first=!w;w=n;if(first||!ricoMapTouched){ricoFitMap();ricoDrawMapMarkers()}else ricoLeafletMap.invalidateSize()};
  if('ResizeObserver'in window)new ResizeObserver(fit).observe(el);fit();
 }
+// Regentijden: 3 modellen, blokken van 3 uur; aandeel modellen met minstens 0,2 mm. Dag 1 tot en met 5.
+const RW_REGENTIJD='rw-regentijd-v1';let ricoRegenData=null,ricoRegenBezig=false,ricoRegenFout=0;
+async function ricoHaalRegentijd(){
+ const vers=x=>x&&x.van===nlToday()&&Date.now()-x.at<3*36e5;
+ if(vers(ricoRegenData)||ricoRegenBezig||Date.now()-ricoRegenFout<6e5)return;
+ if(!ricoRegenData)try{ricoRegenData=JSON.parse(localStorage.getItem(RW_REGENTIJD)||'null')}catch(e){}
+ if(vers(ricoRegenData)){ricoDrawMapMarkers();ricoRegenZin();return}
+ ricoRegenBezig=true;
+ try{
+  const P=NATIONAL_POINTS,som=P.map(()=>Array.from({length:40},()=>[0,0])),van=nlToday();let goed=0;
+  for(const k of ['ecmwf','icon','gfs'])try{
+   const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${P.map(p=>p.lat).join(',')}&longitude=${P.map(p=>p.lon).join(',')}&models=${encodeURIComponent(MODELS[k].code)}&hourly=precipitation&timezone=Europe%2FAmsterdam&forecast_days=6`,{cache:'no-store'}),j=await r.json();
+   if(!r.ok||!Array.isArray(j)||j.length!==P.length||j[0]?.hourly?.time?.[0]?.slice(0,10)!==van)throw Error(j?.reason||'onvolledig');
+   j.forEach((x,i)=>{for(let b=0;b<40;b++){const u=x.hourly.precipitation.slice(b*3+1,b*3+4);if(u.length<3||!u.every(Number.isFinite))continue;som[i][b][1]++;if(u[0]+u[1]+u[2]>=.2)som[i][b][0]++}});goed++;
+  }catch(e){console.warn('Regentijd',k,e)}
+  if(goed<2)throw Error('te weinig modellen');
+  ricoRegenData={at:Date.now(),van,kans:som.map(a=>a.map(([w,n])=>n>=2?Math.round(100*w/n):-1))};
+  try{localStorage.setItem(RW_REGENTIJD,JSON.stringify(ricoRegenData))}catch(e){}
+  ricoDrawMapMarkers();ricoRegenZin();
+ }catch(e){ricoRegenFout=Date.now();console.warn('Regentijd',e)}finally{ricoRegenBezig=false}
+}
+// Natte blokken van een dag -> {soort:'vanaf'|'tot'|'tussen',a,b} in uren, of null als het (bijna) de hele dag nat, droog of rommelig is.
+function ricoNatteTijd(k,nu=0){
+ if(k.length!==8||k.some(v=>v<0))return null;
+ const start=Math.min(7,Math.floor(nu/3));let seg=[];
+ for(let b=start;b<8;b++){if(k[b]<50)continue;let e=b;while(e<7&&k[e+1]>=(k[e+1]>=50?50:30))e++;seg.push([b,e+1]);b=e}
+ if(seg.length>1)seg=seg.filter(x=>x[1]>2);
+ if(!seg.length)return null;
+ for(let i=seg.length-1;i>0;i--)if(seg[i][0]-seg[i-1][1]<=1)seg.splice(i-1,2,[seg[i-1][0],seg[i][1]]);
+ if(seg.length>1)return null;
+ const [a,b]=seg[0];if(a===start&&b===8)return null;
+ return b===8?{soort:'vanaf',a:a*3}:a===start?{soort:'tot',b:b*3}:{soort:'tussen',a:a*3,b:b*3};
+}
+function ricoRegentijd(x,datum=ricoMapDate){
+ const R=ricoRegenData;if(!R||!(x?.rain>=.3))return null;const dag=Math.round((Date.parse(datum+'T12:00:00Z')-Date.parse(R.van+'T12:00:00Z'))/864e5);if(!(dag>=0&&dag<5))return null;
+ let i=NATIONAL_POINTS.findIndex(p=>p.n===x.point.n);if(i<0){let best=1e9;NATIONAL_POINTS.forEach((p,j)=>{const d=(p.lat-x.point.lat)**2+((p.lon-x.point.lon)*.61)**2;if(d<best){best=d;i=j}})}
+ return ricoNatteTijd((R.kans[i]||[]).slice(dag*8,dag*8+8),datum===nlToday()?nlHourNow():0);
+}
+function ricoTijdTekst(t){return !t?'':t.soort==='vanaf'?`vanaf ${t.a} u`:t.soort==='tot'?`tot ${t.b} u`:`${t.a}–${t.b} u`}
+function ricoRegenZin(){
+ const el=document.getElementById('rmRegen');if(!el)return;el.hidden=true;if(!['sky','rain'].includes(ricoMapType))return;
+ const pts=ricoMapPoints.filter(x=>NATIONAL_POINTS.some(p=>p.n===x.point.n)),t=pts.map(x=>({x,t:ricoRegentijd(x)})).filter(o=>o.t);
+ const nat=pts.filter(x=>x.snow>=.2&&x.tx<6).length>pts.length*.3?'neerslag':'regen';
+ const streek=p=>p.lat>=52.75?'het noorden':p.lon<4.95?'het westen':p.lon>5.9&&p.lat>=51.75?'het oosten':p.lat<51.75?'het zuiden':'het midden';
+ const med=a=>{a=[...a].sort((p,q)=>p-q);return a[Math.floor((a.length-1)/2)]};
+ const maak=(soort,veld)=>{const a=t.filter(o=>soort.includes(o.t.soort));if(a.length<pts.length*.5)return null;const g={};a.forEach(o=>(g[streek(o.x.point)]??=[]).push(o.t[veld]));const r=Object.entries(g).filter(([,v])=>v.length>=2).map(([n,v])=>[n,med(v)]).sort((p,q)=>p[1]-q[1]);return r.length?{eerst:r[0],laatst:r.at(-1),alles:med(a.map(o=>o.t[veld]))}:null};
+ const v=maak(['vanaf','tussen'],'a'),e=v?null:maak(['tot'],'b'),H=nat[0].toUpperCase()+nat.slice(1);
+ if(!v&&!e)return;const r=v||e,uiteen=r.laatst[1]-r.eerst[1]>=3;
+ el.textContent=v?(uiteen?`Eerst op veel plaatsen droog. De ${nat} begint in ${r.eerst[0]} rond ${r.eerst[1]} uur en in ${r.laatst[0]} rond ${r.laatst[1]} uur.`:`Tot ongeveer ${r.alles} uur is het op veel plaatsen droog, daarna komt er ${nat}.`)
+  :(uiteen?`${H} trekt weg: in ${r.eerst[0]} is het vanaf ongeveer ${r.eerst[1]} uur droog, in ${r.laatst[0]} vanaf ${r.laatst[1]} uur.`:`${H} tot ongeveer ${r.alles} uur, daarna wordt het op veel plaatsen droog.`);
+ el.hidden=false;
+}
+(()=>{const el=document.getElementById('ricoMapSection');if(!el)return;if(!('IntersectionObserver'in window)){setTimeout(ricoHaalRegentijd,20000);return}new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))setTimeout(ricoHaalRegentijd,ricoRegenData?0:1500)},{rootMargin:'250px'}).observe(el)})();
 function ricoDrawMapMarkers(){
  if(!ricoLeafletMap||!ricoLeafletLayer)return;ricoLeafletLayer.clearLayers();
  const key=ricoMapType,names=true,groot=ricoLeafletMap.getSize().x>=430,valid=ricoMapPoints.filter(x=>Number.isFinite(ricoVal(x))),sorted=[...valid].sort((a,b)=>ricoVal(b)-ricoVal(a));
  const boxes=[];let shown=0;
- const box=x=>{const p=ricoLeafletMap.latLngToLayerPoint([x.point.lat,x.point.lon]),wide=(key==='sky'?58:key==='wind'?40:36)*(groot?1.15:1),w=Math.max(wide,x.point.n.length*(groot?6.8:5.7)),h=(key==='sky'?(groot?50:42):(groot?38:32));return {p,w,h,b:[p.x-w/2-1,p.y-15,p.x+w/2+1,p.y-15+h]}};
+ const box=x=>{const p=ricoLeafletMap.latLngToLayerPoint([x.point.lat,x.point.lon]),wide=(key==='sky'?58:key==='wind'?40:36)*(groot?1.15:1),w=Math.max(wide,x.point.n.length*(groot?6.8:5.7)),tijd=key==='sky'||key==='rain'?ricoTijdTekst(ricoRegentijd(x)):'',h=(key==='sky'?(groot?50:42):(groot?38:32))+(tijd?(groot?13:11):0);return {p,w,h,tijd,b:[p.x-w/2-1,p.y-15,p.x+w/2+1,p.y-15+h]}};
  const geo=new Map(valid.map(x=>[x,box(x)])),hits=(b,o)=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1],chosen=[];
  const tryAdd=x=>{const g=geo.get(x);if(!g||chosen.includes(x)||boxes.some(o=>hits(g.b,o)))return;boxes.push(g.b);chosen.push(x)};
  [valid.find(x=>x.point.n===ricoMapPlace),sorted[0],sorted.at(-1),...RICO_PRIORITY.map(n=>valid.find(x=>x.point.n===n))].filter(Boolean).forEach(tryAdd);
@@ -5784,11 +5837,11 @@ function ricoDrawMapMarkers(){
   const next=rest.reduce((a,b)=>gap(b)>gap(a)?b:a);tryAdd(next);rest=rest.filter(x=>x!==next);
  }
  for(const x of chosen){
-  const n=x.point.n,{w,h}=geo.get(x);shown++;
+  const n=x.point.n,{w,h,tijd}=geo.get(x);shown++;
   const v=ricoVal(x),s=ricoLayerStyle(key,v),dir=Number.isFinite(x.dir)?x.dir:null;
   const sym=t=>(typeof rwSym==='function'&&rwSym(t))||t,pre=key==='sky'?`<i>${sym(ricoDayIcon(x.rain,x.sun,ricoMapDate,x.point.lat,x.point.lon,ricoKaartSneeuw(x)))}</i>`:key==='wind'&&dir!==null?`<i class="rmArrow" style="transform:rotate(${Math.round(dir+180)}deg)">↑</i>`:'';
-  const html=`<div class="rmPin${groot?' rmGroot':''}${n===ricoMapPlace?' rmPicked':''}"><span class="rmVal">${pre}${s.label}</span>${names?`<span class="rmName">${ricoEsc(n)}</span>`:''}</div>`;
-  const m=L.marker([x.point.lat,x.point.lon],{icon:L.divIcon({className:'rmIcon',html,iconSize:[w,h],iconAnchor:[w/2,15]}),keyboard:true,title:`${n}: ${ricoPointText(key,v)}`,alt:`${n}: ${ricoPointText(key,v)}`,zIndexOffset:n===ricoMapPlace?1000:0});
+  const html=`<div class="rmPin${groot?' rmGroot':''}${n===ricoMapPlace?' rmPicked':''}"><span class="rmVal">${pre}${s.label}</span>${names?`<span class="rmName">${ricoEsc(n)}</span>`:''}${tijd?`<span class="rmTijd">${tijd}</span>`:''}</div>`;
+  const m=L.marker([x.point.lat,x.point.lon],{icon:L.divIcon({className:'rmIcon',html,iconSize:[w,h],iconAnchor:[w/2,15]}),keyboard:true,title:`${n}: ${ricoPointText(key,v)}${tijd?', nat '+tijd:''}`,alt:`${n}: ${ricoPointText(key,v)}${tijd?', nat '+tijd:''}`,zIndexOffset:n===ricoMapPlace?1000:0});
   m.on('click',()=>{ricoMapPlace=ricoMapPlace===n?'':n;ricoDrawMapMarkers();ricoMapSide()}).addTo(ricoLeafletLayer);
  }
  const hint=document.getElementById('ricomapHint');if(hint)hint.textContent=shown<valid.length?`${shown} van ${valid.length} plaatsen passen in beeld; zoom in voor meer.`:`Alle ${valid.length} plaatsen in beeld.`;
@@ -5846,7 +5899,7 @@ async function ricoRenderMap(){
  const n=(d.models||[]).length,has=ricoMapPoints.some(x=>Number.isFinite(ricoVal(x)));
  if(title)title.textContent=ricoLayerLabels[key];
  status.textContent=!has?'Voor deze kaartlaag zijn er op deze dag geen gegevens.':`${n} ${n===1?'model':'modellen'}${n<=3?' · lange termijn: lees de kaart als trend, niet als precieze waarde':''}`;
- ricoMapBars();ricoMapSide();
+ ricoMapBars();ricoMapSide();ricoRegenZin();
  try{await ricoEnsureMap();ricoKleurLand();ricoDrawMapMarkers()}catch(e){status.textContent='De kaartondergrond is niet beschikbaar ('+e.message+').'}
 }
 function ricoMapSync(){const sel=document.getElementById('ricomapDay');if(!sel)return;const days=ricoMapDays(),old=sel.value;sel.innerHTML=days.map(d=>'<option value="'+d.date+'">'+dayShort(d.date)+'</option>').join('');if(days.some(d=>d.date===old))sel.value=old;else if(nlHourNow()>=18){const m=isoDatePlus(nlToday(),1);if(days.some(d=>d.date===m))sel.value=m}ricoRenderMap().catch(console.warn)}
@@ -8185,6 +8238,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
 @media(max-width:700px){#results>.card.rwTint{background:linear-gradient(90deg,var(--tl),#fff 72%)!important}.dark #results>.card.rwTint{background:linear-gradient(90deg,var(--td),#16242f 72%)!important}}
 @media(min-width:701px){#results>.card>.meta.rwMetNacht{padding:0 0 30px;display:flex;flex-wrap:wrap;justify-content:center;gap:1px 9px}#results>.card>.meta>.rwKaartNacht{left:0;right:0;justify-content:center}}
 @media(min-width:1060px){#results.cards{grid-template-columns:repeat(7,minmax(0,1fr))!important}#results>.card>.meta{font-size:12px}#results>.card>.meta .rwDagStuk{white-space:normal}}
+.rmTijd{font-size:11px;line-height:11px;font-weight:800;color:#0f5fb4;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}.rmGroot .rmTijd{font-size:12.5px;line-height:13px}.rmRegen{margin:0 0 8px;padding:8px 11px;border-radius:10px;background:#e6f1fb;color:#12324a;font-size:14px;line-height:1.4}.rmRegen[hidden]{display:none}.dark .rmRegen{background:#1e3a50;color:#e2f0fa}
 .rvSchaal{display:flex;justify-content:space-between;border-radius:9px;padding:5px 10px;margin:10px 0;font-size:12px;font-weight:700;color:#12324a}.rvSchaal span:nth-last-child(-n+2){color:#fff}
 #rv57Panel #rv57Map #rv59MapCanvas.leaflet-container{height:min(570px,74vh)!important;max-height:none!important;background:#dcebf3}@media(max-width:650px){#rv57Panel #rv57Map #rv59MapCanvas.leaflet-container{height:min(470px,74vh)!important}}
 #results .rwDagStuk{white-space:nowrap}@media(max-width:700px){#results>.card>.meta.rwMetNacht{padding-right:78px;min-height:30px}#results>.card>.meta>.rwKaartNacht{right:14px}}#results>.card>.meta>.rwKaartNacht{position:absolute;bottom:8px}
