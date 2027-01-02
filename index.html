@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v155</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v156</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -8485,6 +8485,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
 #rwModelRegen p{margin:6px 0 0;font-size:15px;line-height:1.45}#rwModelRegen table{width:100%;max-width:720px;margin:12px auto 0;border-collapse:separate;border-spacing:3px;table-layout:fixed}
 #rwModelRegen th,#rwModelRegen td.weg{background:transparent!important;border:0!important}#rwModelRegen tr{background:transparent!important}#rwModelRegen th{font-size:12px;font-weight:700;line-height:1.2;padding:3px 1px;text-align:center;vertical-align:bottom;color:#17344a}#rwModelRegen th small{display:block;font-weight:500;font-size:10.5px;color:#5c6b76}#rwModelRegen th.m{text-align:left;width:23%;font-size:13px;vertical-align:middle;overflow-wrap:anywhere}
 #rwModelRegen td{height:31px;padding:0;text-align:center;border-radius:7px;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}#rwModelRegen td.weg{color:#8a98a3;font-weight:500}#rwModelRegen td.uit{outline:2px solid #e0861a;outline-offset:-1px}#rwModelRegen th.uit{color:#9a5200}#rwModelRegen tr.mid th,#rwModelRegen tr.mid td{border-top:0}#rwModelRegen tr.mid td{height:34px}#rwModelRegen tr.mid th{font-weight:850}#rwModelRegen td.som{font-weight:600;opacity:.92}
+.rwMrSoort{display:grid;grid-template-columns:1fr 1fr;max-width:720px;margin:10px 0 0;padding:3px;border-radius:12px;background:#e8eff5}.rwMrSoort button{min-height:44px;border:0;border-radius:10px;background:transparent;color:#17486a;font-size:15px;font-weight:750;cursor:pointer}.rwMrSoort button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #1c3f5733}.dark .rwMrSoort{background:#1b3040}.dark .rwMrSoort button{color:#e2f0fa}.dark .rwMrSoort button[aria-pressed=true]{background:#35536a}#rwModelRegen table.t th.m{width:22%}#rwModelRegen table.t th{font-size:11.5px}#rwModelRegen table.t th.m{font-size:13px}#rwModelRegen table.t{border-spacing:2px}
 .rwMrDagen{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0 10px;max-width:720px}.rwMrDagen button{min-height:50px;padding:6px 4px;border:1px solid #c3d8e5;border-radius:11px;background:#fff;color:#17486a;font-size:15px;font-weight:750;line-height:1.25;cursor:pointer}.rwMrDagen small{display:block;font-size:11.5px;font-weight:500;white-space:nowrap}.rwMrDagen i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0861a;margin-right:4px}.rwMrDagen button[aria-pressed=true]{background:#14598f;border-color:#14598f;color:#fff}.dark .rwMrDagen button{background:#1b3040;color:#e2f0fa;border-color:#3a566a}.dark .rwMrDagen button[aria-pressed=true]{background:#2b7cc0;border-color:#2b7cc0}
 .dark #rwModelRegen th{color:#e4f1fa}.dark #rwModelRegen th small{color:#b9cddb}.dark #rwModelRegen th.uit{color:#ffc27a}
 </style>
@@ -8519,29 +8520,44 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
    if(hi.mm<2||!laag.length)return;uit.push({i,s:(hi.mm-lo.mm)*Math.min(laag.length,a.length-laag.length+1),hi,lo:a.find(x=>x.k==='harmonie'&&x.mm<=lo.mm+.2)||lo,nat:a.filter(x=>x.mm>=.3).length,n:a.length})});
   return uit.sort((a,b)=>b.s-a.s);
  }
+ // Temperatuur: stand rond 3, 9, 15 en 21 uur, plus laagste en hoogste van de hele dag.
+ let soort='';
+ function tempDagen(h){
+  const u=nlHourNow();return dagen().map(x=>{const c=DEEL.filter(q=>x.naam!=='Vandaag'||u<=q[1]+3).map(([n,b])=>({n,t:b+3,kop:`${b+3} uur`,sub:n}));c.push({n:'laagste',kop:'min',sub:'dag',som:true,f:Math.min},{n:'hoogste',kop:'max',sub:'dag',som:true,f:Math.max});
+   const j0=h.time.indexOf(x.d+'T00:00'),R=[];
+   if(j0>=0)for(const k of CORE_MIX_MODELS){if(k==='harmonie'&&window.rwHarmonieOud)continue;const T=h['temperature_2m_'+MODELS[k].code]?.slice(j0,j0+24);if(!T)continue;const vol=T.length===24&&T.every(Number.isFinite);
+    const v=c.map(q=>q.som?(vol?{mm:q.f(...T)}:null):Number.isFinite(T[q.t])?{mm:T[q.t]}:null);if(v.some(Boolean))R.push({k,c:v})}
+   const ver=[];c.forEach((q,i)=>{const a=R.filter(r=>r.c[i]).map(r=>({k:r.k,mm:r.c[i].mm}));if(a.length<4)return;a.sort((m,n)=>n.mm-m.mm);const s=a[0].mm-a.at(-1).mm;if(s>=2.95)ver.push({i,s:q.som?s-10:s,hi:a[0],lo:a.at(-1)})});
+   return {...x,c,R,v:ver.sort((a,b)=>b.s-a.s)}});
+ }
+ const gr=v=>(Math.abs(v)<.05?'0':v.toFixed(1).replace('.',',').replace('-','−'));
  const WANNEER={nacht:'tussen 0 en 6 uur',ochtend:"'s ochtends",middag:"'s middags",avond:"'s avonds"};
  let getoond=null;
  function toon(h){
   getoond=h;  let p=document.getElementById('rwModelRegen');const D=dagen().map(x=>{const R=tabel(h,x.c);return {...x,R,v:verschil(x.c,R),top:Math.max(0,...R.flatMap(r=>r.c.map(c=>c?.mm||0)))}});
-  if(D.some(x=>x.R.length<3&&x===D[0])||!D.some(x=>x.top>=1)){if(p)p.hidden=true;return}
-  const X=D.find(x=>x.d===keus)||D.find(x=>x.v.length)||D[0],v=X.v[0];
+  const TD=tempDagen(h),natOk=D[0].R.length>=3&&D.some(x=>x.top>=1),warmOk=TD[0].R.length>=3;
+  if(!natOk&&!warmOk){if(p)p.hidden=true;return}
+  const temp=soort==='temp'&&warmOk||!natOk&&soort!=='nat'||D[0].R.length<3,lijst=temp?TD:D;
+  const X=lijst.find(x=>x.d===keus)||lijst.find(x=>x.v.length)||lijst[0],v=X.v[0];
   const wie=x=>x.mm<.1?`${NAAM[x.k]} blijft droog`:`${NAAM[x.k]} maar ${mm(x.mm)} mm`;
-  const rest=X.v.slice(1).map(x=>WANNEER[X.c[x.i].n]);
-  const zin=v?`<b>${X.naam} verschillen de modellen ${rest.length?'vooral '+WANNEER[X.c[v.i].n]:WANNEER[X.c[v.i].n]+' veel'}.</b> ${NAAM[v.hi.k]} geeft ${mm(v.hi.mm)} mm, ${wie(v.lo)}. ${v.nat===v.n?'Alle modellen geven dan neerslag.':`${v.nat} van de ${v.n} modellen ${v.nat===1?'geeft':'geven'} dan neerslag.`}${rest.length?` Ook ${rest.join(' en ')} lopen ze uiteen.`:''}`
+  const rest=X.v.slice(1).filter(x=>!X.c[x.i].som).map(x=>WANNEER[X.c[x.i].n]);
+  const tw=x=>X.c[x.i].n==='laagste'?'over de laagste temperatuur':X.c[x.i].n==='hoogste'?'over de hoogste temperatuur':X.c[x.i].n==='nacht'?'rond 3 uur':WANNEER[X.c[x.i].n];
+  const zin=temp?(v?`<b>${X.naam} verschillen de modellen ${rest.length?'vooral '+tw(v):tw(v)+' veel'}.</b> ${NAAM[v.hi.k]} geeft ${gr(v.hi.mm)}°, ${NAAM[v.lo.k]} ${gr(v.lo.mm)}°.${rest.length?` Ook ${X.v.slice(1).filter(x=>!X.c[x.i].som).map(tw).join(' en ')} schelen ze 3 graden of meer.`:''}`:`<b>${X.naam} zijn de modellen het redelijk eens over de temperatuur.</b>`):v?`<b>${X.naam} verschillen de modellen ${rest.length?'vooral '+WANNEER[X.c[v.i].n]:WANNEER[X.c[v.i].n]+' veel'}.</b> ${NAAM[v.hi.k]} geeft ${mm(v.hi.mm)} mm, ${wie(v.lo)}. ${v.nat===v.n?'Alle modellen geven dan neerslag.':`${v.nat} van de ${v.n} modellen ${v.nat===1?'geeft':'geven'} dan neerslag.`}${rest.length?` Ook ${rest.join(' en ')} lopen ze uiteen.`:''}`
    :X.top<.3?`<b>${X.naam} blijft het bij alle modellen zo goed als droog.</b>`:`<b>${X.naam} zijn de modellen het redelijk eens.</b>`;
-  const cel=(x,i)=>{if(!x)return '<td class="weg">–</td>';const k=kleur(x.mm),ver=X.v.some(q=>q.i===i);return `<td class="${ver?'uit':''}${X.c[i].som?' som':''}" style="background:${k};color:${ricoInk(k)}">${mm(x.mm)}${x.sn>=.5?' ❄':''}</td>`};
-  const kop=X.c.map((d,i)=>`<th scope="col"${X.v.some(q=>q.i===i)?' class="uit"':''}>${d.n}<small>${d.sub}</small></th>`).join('');
+  const cel=(x,i)=>{if(!x)return '<td class="weg">–</td>';const k=temp?ricoMapColor(x.mm):kleur(x.mm),ver=X.v.some(q=>q.i===i);return `<td class="${ver?'uit':''}${X.c[i].som?' som':''}" style="background:${k};color:${ricoInk(k)}">${temp?gr(x.mm):mm(x.mm)}${x.sn>=.5?' ❄':''}</td>`};
+  const kop=X.c.map((d,i)=>`<th scope="col"${X.v.some(q=>q.i===i)?' class="uit"':''}>${d.kop||d.n}<small>${d.sub}</small></th>`).join('');
   const rijen=X.R.map(r=>`<tr><th scope="row" class="m">${NAAM[r.k]}</th>${r.c.map(cel).join('')}</tr>`).join('');
   const mid=`<tr class="mid"><th scope="row" class="m">Midden</th>${X.c.map((_,i)=>{const a=X.R.filter(r=>r.c[i]).map(r=>r.c[i].mm);return cel(a.length?{mm:midden(a),sn:0}:null,i)}).join('')}</tr>`;
-  const knop=`<div class="rwMrDagen" role="group" aria-label="Kies dag">${D.map(x=>`<button type="button" data-d="${x.d}" aria-pressed="${x===X}">${x.kort}<small>${x.v.length?'<i></i>groot verschil':x.top<.3?'droog':'redelijk eens'}</small></button>`).join('')}</div>`;
-  const html=`${knop}<p>${zin}</p><table><thead><tr><th class="m"><small>mm</small></th>${kop}</tr></thead><tbody>${rijen}${mid}</tbody></table><div class="note">Hoe blauwer, hoe meer neerslag.${v?' Oranje rand: hier lopen de modellen uiteen.':''} ❄: (deels) sneeuw. Streepje: zo ver rekent het model niet.</div>`;
+  const knop=`<div class="rwMrDagen" role="group" aria-label="Kies dag">${lijst.map(x=>`<button type="button" data-d="${x.d}" aria-pressed="${x===X}">${x.kort}<small>${x.v.length?'<i></i>groot verschil':!temp&&x.top<.3?'droog':'redelijk eens'}</small></button>`).join('')}</div>`;
+  const kies=`<div class="rwMrSoort" role="group" aria-label="Kies wat je vergelijkt"><button type="button" data-s="nat" aria-pressed="${!temp}">🌧️ Neerslag</button><button type="button" data-s="temp" aria-pressed="${temp}">🌡️ Temperatuur</button></div>`;
+  const html=`${kies}${knop}<p>${zin}</p><table${temp?' class="t"':''}><thead><tr><th class="m"><small>${temp?'graden':'mm'}</small></th>${kop}</tr></thead><tbody>${rijen}${mid}</tbody></table><div class="note">${temp?'Zelfde kleuren als op de weerkaart.':'Hoe blauwer, hoe meer neerslag.'}${v?` Oranje rand: hier ${temp?'schelen de modellen 3 graden of meer':'lopen de modellen uiteen'}.`:''}${temp?'':' ❄: (deels) sneeuw.'} Streepje: zo ver rekent het model niet.</div>`;
   if(!p){p=document.createElement('section');p.id='rwModelRegen';p.className='panel';p.innerHTML='<details><summary><h2></h2></summary><div class="in"></div></details>';document.getElementById('results').before(p);p.querySelector('summary').addEventListener('click',()=>{eigenKeus=!p.querySelector('details').open});
-   p.querySelector('.in').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;keus=b.dataset.d;toon(getoond);p.querySelector(`button[data-d="${keus}"]`)?.focus({preventScroll:true})})}
+   p.querySelector('.in').addEventListener('click',e=>{const b=e.target.closest('button[data-d],button[data-s]');if(!b)return;if(b.dataset.s)soort=b.dataset.s;else keus=b.dataset.d;toon(getoond);p.querySelector(b.dataset.s?`button[data-s="${soort}"]`:`button[data-d="${keus}"]`)?.focus({preventScroll:true})})}
   p.hidden=false;const naam=(document.getElementById('place')?.value||'').split(',')[0];
   const plaats=document.querySelector('#rwUrenPanel h2')?.textContent.split('·')[1]?.trim()||naam;
-  p.querySelector('h2').textContent='🌧️ Neerslag per model'+(plaats?' · '+plaats:'');
+  p.querySelector('h2').textContent='🧭 Wat zeggen de modellen?'+(plaats?' · '+plaats:'');
   if(laatst!==html){laatst=html;p.querySelector('.in').innerHTML=html}
-  const open=eigenKeus??D.some(x=>x.v.length);if(p.querySelector('details').open!==open)p.querySelector('details').open=open;
+  const open=eigenKeus??(D.some(x=>x.v.length)||TD.some(x=>x.v.some(q=>!x.c[q.i].som)));if(p.querySelector('details').open!==open)p.querySelector('details').open=open;
  }
  async function haal(){
   const plek=mixLocationId();if(!/^-?\d/.test(plek)||bezig||document.hidden)return;
@@ -8550,7 +8566,7 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
   if(stand.plek!==plek){const p=document.getElementById('rwModelRegen');if(p)p.hidden=true;stand={plek,at:0,fout:0}}
   bezig=true;const [lat,lon]=plek.split(',');
   try{
-   let j=null;for(const ks of [CORE_MIX_MODELS,['ecmwf','gfs','aifs','gem']]){const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&models=${ks.map(k=>MODELS[k].code).join(',')}&hourly=precipitation,snowfall&timezone=Europe%2FAmsterdam&forecast_days=4`),x=await r.json();if(r.ok&&!x.error&&x.hourly?.time){j=x;break}}
+   let j=null;for(const ks of [CORE_MIX_MODELS,['ecmwf','gfs','aifs','gem']]){const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&models=${ks.map(k=>MODELS[k].code).join(',')}&hourly=precipitation,snowfall,temperature_2m&timezone=Europe%2FAmsterdam&forecast_days=4`),x=await r.json();if(r.ok&&!x.error&&x.hourly?.time){j=x;break}}
    if(!j)throw Error('geen gegevens');if(mixLocationId()!==plek)return;stand={plek,at:Date.now(),fout:0,h:j.hourly};toon(j.hourly);
   }catch(e){stand.fout=Date.now();console.warn('Neerslag per model',e)}finally{bezig=false;if(mixLocationId()!==plek)setTimeout(haal,300)}
  }
