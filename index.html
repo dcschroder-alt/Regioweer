@@ -789,7 +789,7 @@ function ricoHourlyCloudSky(cloud){return Number.isFinite(cloud)?ricoSunSky((100
 </style>
 </head>
 <body><div class="wrap">
-<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v153</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
+<section class="hero"><div class="heroTop"><div class="heroBrandWrap"><img class="appBrandIcon" src="./icon-192.png" alt=""><div class="heroBrand"><div class="heroEyebrow">RICOWEER</div><h1>Ricoweer</h1></div></div><span class="versionBadge">v154</span></div><p>Jouw weer in één oogopslag · modellen · verwachtingen · klimaat</p><details class="heroMore"><summary>⚙ Weergave & instellingen</summary><div class="v34toolbar heroToolsMain"><button class="ghost" id="themeToggle" type="button">🌙 Donker</button><button class="ghost" id="compactToggle" type="button">▦ Compact</button><button class="ghost" id="autoRefreshToggle" type="button">⏱ Auto verversen uit</button></div><div id="rwVisualHost"></div><div class="healthbar"><span class="healthpill" id="onlinePill">Netwerk controleren…</span><span class="healthpill" id="nextRefreshPill">Handmatig verversen</span></div><div class="v34toolbar"><button class="ghost" id="appRefresh" type="button">↻ App bijwerken</button><button class="ghost" id="jumpGfs" type="button">↓ GFS Excel</button></div></details><div class="healthbar"><span class="healthpill" id="freshPill">Nog geen nieuwe data</span></div></section>
 
 <section class="panel">
 <div class="grid">
@@ -8480,11 +8480,83 @@ function rwSym(tekst,nacht=false,klas='rwSym',ms=Date.now()){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<style id="rwModelRegenCss">
+#rwModelRegen{margin:12px 0 16px;padding:15px}#rwModelRegen summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}#rwModelRegen summary::-webkit-details-marker{display:none}#rwModelRegen summary h2{font-size:18px;margin:0}#rwModelRegen summary:after{content:'⌄';font-size:22px;line-height:1;color:#3c6e96}#rwModelRegen details[open]>summary:after{transform:rotate(180deg)}
+#rwModelRegen p{margin:6px 0 0;font-size:15px;line-height:1.45}#rwModelRegen table{width:100%;max-width:720px;margin:12px auto 0;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+#rwModelRegen th,#rwModelRegen td.weg{background:transparent!important;border:0!important}#rwModelRegen tr{background:transparent!important}#rwModelRegen th{font-size:12px;font-weight:700;line-height:1.2;padding:3px 1px;text-align:center;vertical-align:bottom;color:#17344a}#rwModelRegen th small{display:block;font-weight:500;font-size:10.5px;color:#5c6b76}#rwModelRegen th.m{text-align:left;width:23%;font-size:13px;vertical-align:middle;overflow-wrap:anywhere}
+#rwModelRegen td{height:31px;padding:0;text-align:center;border-radius:7px;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}#rwModelRegen td.weg{color:#8a98a3;font-weight:500}#rwModelRegen td.uit{outline:2px solid #e0861a;outline-offset:-1px}#rwModelRegen th.uit{color:#9a5200}#rwModelRegen tr.mid th,#rwModelRegen tr.mid td{border-top:0}#rwModelRegen tr.mid td{height:34px}#rwModelRegen tr.mid th{font-weight:850}
+.dark #rwModelRegen th{color:#e4f1fa}.dark #rwModelRegen th small{color:#b9cddb}.dark #rwModelRegen th.uit{color:#ffc27a}
+</style>
+<script id="rwModelRegenJs">
+(()=>{
+ const NAAM={harmonie:'Harmonie',icon_d2:'ICON-D2',arome:'AROME',icon:'ICON-EU',arpege:'ARPEGE',ecmwf:'ECMWF',gfs:'GFS',aifs:'AIFS',gem:'GEM'};
+ const TREDE=[[0,'#f3f6f8'],[.3,'#dcebfb'],[2,'#a9cff6'],[5,'#6aa6ec'],[10,'#3c72d4'],[20,'#5c36b0']];
+ const kleur=v=>{v=Math.min(20,Math.max(0,v));const i=Math.max(1,TREDE.findIndex(t=>v<=t[0])),[a,p]=TREDE[i-1],[b,q]=TREDE[i],f=(v-a)/(b-a),h=(k,n)=>parseInt(k.slice(1+2*n,3+2*n),16);return '#'+[0,1,2].map(n=>Math.round(h(p,n)+(h(q,n)-h(p,n))*f).toString(16).padStart(2,'0')).join('')};
+ const mm=v=>v<.1?'0':v>=10?String(Math.round(v)):v.toFixed(1).replace('.',','),som=a=>a.reduce((x,y)=>x+y,0);
+ const dag=(d,lang)=>new Date(d+'T12:00:00').toLocaleDateString('nl-NL',{weekday:lang?'long':'short'}).replace('.','');
+ let stand={plek:'',at:0,fout:0},bezig=false,laatst='',eigenKeus=null;
+ // Dagdelen: overdag 6-18 uur en de nacht 18-6 uur, vanaf nu, vijf stuks.
+ function delen(){
+  const nu=nlToday(),u=nlHourNow(),uit=[];let d=u<6?isoDatePlus(nu,-1):nu,nacht=u<6||u>=18;
+  for(let i=0;i<5;i++){const van=nacht?18:6,volg=isoDatePlus(d,1);
+   uit.push({a:d+'T'+String(van).padStart(2,'0')+':00',b:nacht?volg+'T06:00':d+'T18:00',nacht,kop:i===0?(nacht?'vannacht':'vandaag'):nacht?'nacht':dag(d),sub:nacht?(i===0?'tot 6 u':'naar '+dag(volg)):i===0?'tot 18 u':'overdag',
+    zin:i===0?(nacht?'Vannacht':'Vandaag tot 18 uur'):nacht?`In de nacht naar ${dag(volg,1)}`:`${dag(d,1)[0].toUpperCase()+dag(d,1).slice(1)} overdag`});
+   if(nacht)d=volg;nacht=!nacht}
+  return uit;
+ }
+ function tabel(h){
+  const D=delen(),nuT=nlToday()+'T'+String(nlHourNow()).padStart(2,'0')+':00',R=[];
+  for(const k of CORE_MIX_MODELS){if(k==='harmonie'&&window.rwHarmonieOud)continue;const P=h['precipitation_'+MODELS[k].code],S=h['snowfall_'+MODELS[k].code];if(!P)continue;
+   const c=D.map((x,i)=>{const from=i?x.a:(x.a>nuT?x.a:nuT),p=[],s=[];let n=0;h.time.forEach((t,j)=>{if(t>from&&t<=x.b){n++;if(Number.isFinite(P[j]))p.push(P[j]);if(Number.isFinite(S?.[j]))s.push(S[j])}});return n&&p.length===n?{mm:som(p),sn:som(s)}:null});
+   if(c.some(Boolean))R.push({k,c})}
+  return {D,R};
+ }
+ const midden=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+ // Het dagdeel waar de modellen het meest uiteenlopen: iemand geeft 2 mm of meer en een ander hooguit een kwart daarvan.
+ function verschil(D,R){
+  let best=null;D.forEach((d,i)=>{const a=R.filter(r=>r.c[i]).map(r=>({k:r.k,mm:r.c[i].mm}));if(a.length<4)return;a.sort((x,y)=>y.mm-x.mm);const hi=a[0],lo=a.at(-1),laag=a.filter(x=>x.mm<=hi.mm/4);
+   if(hi.mm<2||laag.length<2&&lo.mm>=.3||!laag.length)return;const s=(hi.mm-lo.mm)*Math.min(laag.length,a.length-laag.length+1);if(!best||s>best.s)best={i,s,hi,lo:a.find(x=>x.k==='harmonie'&&x.mm<=lo.mm+.2)||lo,nat:a.filter(x=>x.mm>=.3).length,n:a.length}});
+  return best;
+ }
+ function toon(h){
+  const {D,R}=tabel(h);let p=document.getElementById('rwModelRegen');
+  const som0=D.map((_,i)=>R.filter(r=>r.c[i]).map(r=>r.c[i].mm)),iets=som0.some(a=>a.some(v=>v>=1));
+  if(R.length<3||!iets){if(p)p.hidden=true;return}
+  const v=verschil(D,R);
+  const zin=v?`<b>${D[v.i].zin} verschillen de modellen veel.</b> ${NAAM[v.hi.k]} geeft ${mm(v.hi.mm)} mm, ${NAAM[v.lo.k]} ${v.lo.mm<.1?'blijft droog':`maar ${mm(v.lo.mm)} mm`}. ${v.nat===v.n?'Alle modellen geven wel neerslag.':`${v.nat} van de ${v.n} modellen geven neerslag.`}`:'De modellen zijn het redelijk eens over de neerslag.';
+  const cel=(x,i,c='')=>x?(k=>`<td class="${c}${v&&v.i===i?' uit':''}" style="background:${k};color:${ricoInk(k)}">${mm(x.mm)}${x.sn>=.5?' ❄':''}</td>`)(kleur(x.mm)):`<td class="weg">–</td>`;
+  const kop=D.map((d,i)=>`<th scope="col"${v&&v.i===i?' class="uit"':''}>${d.kop}<small>${d.sub}</small></th>`).join('');
+  const rijen=R.map(r=>`<tr><th scope="row" class="m">${NAAM[r.k]}</th>${r.c.map((x,i)=>cel(x,i)).join('')}</tr>`).join('');
+  const mid=`<tr class="mid"><th scope="row" class="m">Midden</th>${som0.map((a,i)=>cel(a.length?{mm:midden(a),sn:0}:null,i)).join('')}</tr>`;
+  const html=`<p>${zin}</p><table><thead><tr><th class="m"><small>mm</small></th>${kop}</tr></thead><tbody>${rijen}${mid}</tbody></table><div class="note">Hoe blauwer, hoe meer neerslag.${v?' Oranje rand: hier lopen de modellen het meest uiteen.':''} ❄: (deels) sneeuw. Streepje: zo ver rekent het model niet.</div>`;
+  if(!p){p=document.createElement('section');p.id='rwModelRegen';p.className='panel';p.innerHTML='<details><summary><h2></h2></summary><div class="in"></div></details>';document.getElementById('results').before(p);p.querySelector('summary').addEventListener('click',()=>{eigenKeus=!p.querySelector('details').open})}
+  p.hidden=false;const naam=(document.getElementById('place')?.value||'').split(',')[0];
+  const plaats=document.querySelector('#rwUrenPanel h2')?.textContent.split('·')[1]?.trim()||naam;
+  p.querySelector('h2').textContent='🌧️ Neerslag per model'+(plaats?' · '+plaats:'');
+  if(laatst!==html){laatst=html;p.querySelector('.in').innerHTML=html}
+  const open=eigenKeus??!!v;if(p.querySelector('details').open!==open)p.querySelector('details').open=open;
+ }
+ async function haal(){
+  const plek=mixLocationId();if(!/^-?\d/.test(plek)||bezig||document.hidden)return;
+  if(stand.plek===plek&&(Date.now()-stand.at<20*6e4)){toon(stand.h);return}
+  if(stand.plek===plek&&Date.now()-stand.fout<10*6e4)return;
+  if(stand.plek!==plek){const p=document.getElementById('rwModelRegen');if(p)p.hidden=true;stand={plek,at:0,fout:0}}
+  bezig=true;const [lat,lon]=plek.split(',');
+  try{
+   let j=null;for(const ks of [CORE_MIX_MODELS,['ecmwf','gfs','aifs','gem']]){const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&models=${ks.map(k=>MODELS[k].code).join(',')}&hourly=precipitation,snowfall&timezone=Europe%2FAmsterdam&forecast_days=4`),x=await r.json();if(r.ok&&!x.error&&x.hourly?.time){j=x;break}}
+   if(!j)throw Error('geen gegevens');if(mixLocationId()!==plek)return;stand={plek,at:Date.now(),fout:0,h:j.hourly};toon(j.hourly);
+  }catch(e){stand.fout=Date.now();console.warn('Neerslag per model',e)}finally{bezig=false;if(mixLocationId()!==plek)setTimeout(haal,300)}
+ }
+ function start(){const r=document.getElementById('results');if(!r)return;let t=0;const straks=()=>{clearTimeout(t);t=setTimeout(haal,2500)};new MutationObserver(straks).observe(r,{childList:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)straks()});setInterval(haal,10*6e4);straks()}
+ window.rwModelRegen={tabel,verschil,toon,delen};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 <script id="rwRustig">
 /* v102: het startscherm toont alleen de hoofdzaken. Alles daarbuiten staat ingeklapt onder 'Meer'. */
 (()=>{
  const $i=id=>document.getElementById(id);
- const hoofd=['rv67Forecast','rwUrenPanel','rwNachtPanel','rwSneeuwPanel','rwOudNieuw','rwOudMelding','results','rwStreep','rwMeerDagen','ricoMapSection','rv91Randstad','rwWijzer','rwLang','ricoRecords','weatherTextPanel','climateStoriesPanel','ricoMotionPanel','warningPanel','longRangePanel','rwEigen','gfsPanel','rwMeer'];
+ const hoofd=['rv67Forecast','rwUrenPanel','rwModelRegen','rwNachtPanel','rwSneeuwPanel','rwOudNieuw','rwOudMelding','results','rwStreep','rwMeerDagen','ricoMapSection','rv91Randstad','rwWijzer','rwLang','ricoRecords','weatherTextPanel','climateStoriesPanel','ricoMotionPanel','warningPanel','longRangePanel','rwEigen','gfsPanel','rwMeer'];
  const nov=new Date().getMonth()===10;
  const groepen=[
   ['rwGWeer','🌦️ Meer weer','Mist en gladheid, neerslagsom, landelijke scan, stormkans kust, favorieten',['fineSignalsPanel','ricoRainStorm','ricoRandstadOverview','nationalScanPanel','ricoCoastStorm','rwMeteoBox','favMiniPanel','comparePanel']],
